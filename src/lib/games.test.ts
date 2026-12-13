@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest'
+import { GAMES } from '@/lib/games'
+
+describe('game registry', () => {
+	it('lists every game once, in menu order, at a unique path', () => {
+		expect(GAMES.map((g) => `${g.name} ${g.path}`)).toEqual([
+			'Nertz /nertz',
+			'Phase 10 /phase10',
+			'Golf /golf',
+			'Yahtzee /yahtzee',
+			'Cribbage /cribbage',
+			'Spades /spades',
+			'Uno /uno',
+			'Rummy /rummy',
+			'Gin Rummy /gin',
+			'Rummikub /rummikub',
+		])
+	})
+})

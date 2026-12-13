@@ -1,8 +1,6 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
+import { createGameStore, newPlayer, type GamesState } from '@/lib/game-store'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
-import { mapAndDateStorage } from '@/lib/persist-storage'
 
 export type NertzPlayer = {
 	id: string
@@ -26,9 +24,7 @@ export type NertzGame = {
 	targetScore: number
 }
 
-type NertzState = {
-	games: Map<string, NertzGame>
-}
+type NertzState = GamesState<NertzGame>
 
 /**
  * The lowest and highest score one player can get in one round. You get +1 per
@@ -92,52 +88,18 @@ const migrate = (persistedState: unknown, version: number) => {
 	return { ...state, games }
 }
 
-export const useNertzStore = create<NertzState>()(
-	persist(
-		() => ({
-			games: new Map<string, NertzGame>(),
-		}),
-		{
-			name: 'scoreboard-nertz-games',
-			version: STORE_VERSION,
-			migrate,
-			storage: mapAndDateStorage<NertzState>(),
-		},
-	),
-)
+const store = createGameStore<NertzGame>({
+	name: 'scoreboard-nertz-games',
+	version: STORE_VERSION,
+	migrate,
+})
+const { getGame, updateGame } = store
 
-/** Runs `update` on a copy of the game and saves the result. */
-const updateGame = (id: string, update: (game: NertzGame) => NertzGame) => {
-	const games = new Map(useNertzStore.getState().games)
-	const game = games.get(id)
-	if (!game) return
+export const useNertzStore = store.useStore
+export const deleteGame = store.deleteGame
 
-	games.set(id, update(game))
-	useNertzStore.setState({ games })
-}
-
-export const addGame = () => {
-	const newGame: NertzGame = {
-		id: uuidv4(),
-		createdAt: new Date(),
-		rounds: 0,
-		players: [],
-		targetScore: DEFAULT_TARGET_SCORE,
-	}
-
-	const games = new Map(useNertzStore.getState().games)
-	games.set(newGame.id, newGame)
-	useNertzStore.setState({ games })
-
-	return newGame.id
-}
-
-export const deleteGame = (id: string) => {
-	const games = new Map(useNertzStore.getState().games)
-	games.delete(id)
-
-	useNertzStore.setState({ games })
-}
+export const addGame = () =>
+	store.addGame({ rounds: 0, players: [], targetScore: DEFAULT_TARGET_SCORE })
 
 /**
  * Returns the players who have won the game: once anyone's total reaches the
@@ -160,34 +122,21 @@ export const isTiedAtTarget = (game: NertzGame) =>
 export const isGameOver = (game: NertzGame) => getWinners(game).length > 0
 
 export const addPlayer = (name: string, id: string) => {
-	const game = useNertzStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 
-	const trimmedName = name.trim()
-	if (trimmedName === '') throw new Error('Enter a name')
-
-	const lowerName = trimmedName.toLowerCase()
-	const existing = game.players.find((p) => p.name.toLowerCase() === lowerName)
-	if (existing) throw new Error(`${existing.name} is already in this game`)
-
-	// The first color nobody at the table has, so each player keeps theirs.
-	const used = new Set(game.players.map((p) => p.colorIndex))
-	const free = Array.from({ length: PLAYER_COLOR_COUNT }, (_, i) => i).find((i) => !used.has(i))
-
-	const newPlayer: NertzPlayer = {
-		id: uuidv4(),
-		name: trimmedName,
+	const player: NertzPlayer = {
+		...newPlayer(name, game.players),
 		// They sat out every round played before they joined.
 		scores: Array<null>(game.rounds).fill(null),
 		total: 0,
-		colorIndex: free ?? game.players.length % PLAYER_COLOR_COUNT,
 	}
 
-	updateGame(id, (g) => ({ ...g, players: [...g.players, newPlayer] }))
+	updateGame(id, (g) => ({ ...g, players: [...g.players, player] }))
 }
 
 export const deletePlayer = (playerId: string, id: string) => {
-	const game = useNertzStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error("The game is over, so players can't be removed")
 
@@ -220,7 +169,7 @@ const validateScores = (scores: number[], game: NertzGame) => {
 }
 
 export const addRound = (scores: number[], id: string) => {
-	const game = useNertzStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 
 	validateScores(scores, game)
@@ -238,7 +187,7 @@ export const addRound = (scores: number[], id: string) => {
  * players; a `null` keeps a player's entry blank (they sat that round out).
  */
 export const editRound = (round: number, scores: (number | null)[], id: string) => {
-	const game = useNertzStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (round < 1 || round > game.rounds) throw new Error("That round doesn't exist")
 
@@ -263,7 +212,7 @@ export const editRound = (round: number, scores: (number | null)[], id: string) 
 
 /** Removes round `round` (1-based) from the game; later rounds move up. */
 export const deleteRound = (round: number, id: string) => {
-	const game = useNertzStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (round < 1 || round > game.rounds) throw new Error("That round doesn't exist")
 

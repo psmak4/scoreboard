@@ -1,0 +1,134 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+	addGame,
+	addPlayer,
+	addRound,
+	deleteGame,
+	deletePlayer,
+	deleteRound,
+	editRound,
+	getWinners,
+	isTiedAtTarget,
+	setTargetScore,
+	useNertzStore,
+} from '@/stores/nertz-store'
+
+const game = (id: string) => useNertzStore.getState().games.get(id)!
+
+beforeEach(() => {
+	useNertzStore.setState({ games: new Map() })
+})
+
+describe('Nertz store', () => {
+	it('adds and deletes games', () => {
+		const id = addGame()
+		expect(game(id)).toMatchObject({ rounds: 0, players: [], targetScore: 100 })
+		expect(game(id).createdAt).toBeInstanceOf(Date)
+		deleteGame(id)
+		expect(useNertzStore.getState().games.size).toBe(0)
+	})
+
+	it('trims names, refuses blanks and duplicates, and gives each player a free color', () => {
+		const id = addGame()
+		addPlayer('  Ann ', id)
+		expect(() => addPlayer('   ', id)).toThrow('Enter a name')
+		expect(() => addPlayer('ann', id)).toThrow('Ann is already in this game')
+		addPlayer('Bob', id)
+		addPlayer('Cy', id)
+		deletePlayer(game(id).players[1].id, id)
+		addPlayer('Dee', id)
+		expect(game(id).players.map((p) => [p.name, p.colorIndex])).toEqual([
+			['Ann', 0],
+			['Cy', 2],
+			['Dee', 1],
+		])
+	})
+
+	it('pads late joiners with nulls and keeps totals in step', () => {
+		const id = addGame()
+		addPlayer('Ann', id)
+		addRound([10], id)
+		addPlayer('Bob', id)
+		addRound([5, 7], id)
+		expect(game(id).players.map((p) => [p.scores, p.total])).toEqual([
+			[[10, 5], 15],
+			[[null, 7], 7],
+		])
+
+		editRound(1, [20, null], id)
+		expect(game(id).players[0].total).toBe(25)
+		deleteRound(1, id)
+		expect(game(id).rounds).toBe(1)
+		expect(game(id).players.map((p) => p.scores)).toEqual([[5], [7]])
+	})
+
+	it('checks the score range', () => {
+		const id = addGame()
+		addPlayer('Ann', id)
+		expect(() => addRound([53], id)).toThrow('between -26 and 52')
+		expect(() => addRound([1.5], id)).toThrow('whole-number')
+	})
+
+	it('needs an outright leader at the target to end', () => {
+		const id = addGame()
+		addPlayer('Ann', id)
+		addPlayer('Bob', id)
+		setTargetScore(50, id)
+		addRound([50, 50], id)
+		expect(isTiedAtTarget(game(id))).toBe(true)
+		expect(getWinners(game(id))).toEqual([])
+		addRound([1, 0], id)
+		expect(getWinners(game(id)).map((p) => p.name)).toEqual(['Ann'])
+		expect(() => addRound([1, 1], id)).toThrow('already over')
+		expect(() => deletePlayer(game(id).players[0].id, id)).toThrow('game is over')
+	})
+
+	it('drops rounds nobody left played when a player is removed', () => {
+		const id = addGame()
+		addPlayer('Ann', id)
+		addRound([3], id)
+		addPlayer('Bob', id)
+		addRound([4, 5], id)
+		deletePlayer(game(id).players[0].id, id)
+		expect(game(id).rounds).toBe(1)
+		expect(game(id).players[0].scores).toEqual([5])
+	})
+
+	it('migrates a version 0 save', async () => {
+		localStorage.setItem(
+			'scoreboard-nertz-games',
+			JSON.stringify({
+				state: {
+					games: {
+						__type: 'Map',
+						value: [
+							[
+								'old',
+								{
+									id: 'old',
+									createdAt: '2026-11-01T00:00:00.000Z',
+									rounds: 2,
+									targetScore: 100,
+									players: [
+										{ name: 'Ann', scores: [10, 20], total: 0 },
+										{ name: 'Bob', scores: [7], total: 7 },
+									],
+								},
+							],
+						],
+					},
+				},
+				version: 0,
+			}),
+		)
+		await useNertzStore.persist.rehydrate()
+
+		const old = game('old')
+		expect(old.createdAt).toBeInstanceOf(Date)
+		expect(old.players.every((p) => typeof p.id === 'string' && p.id.length > 0)).toBe(true)
+		expect(old.players.map((p) => [p.scores, p.total, p.colorIndex])).toEqual([
+			[[10, 20], 30, 0],
+			[[null, 7], 7, 1],
+		])
+	})
+})

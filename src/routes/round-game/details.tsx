@@ -1,3 +1,5 @@
+import BackLink from '@/components/game/back-link'
+import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
@@ -21,22 +23,12 @@ import {
 	scorePlayers,
 	type ScoredPlayer,
 } from '@/stores/round-game-store'
-import { ArrowLeftIcon, StarIcon } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { StarIcon } from 'lucide-react'
+import { useParams } from 'react-router'
 
 type Params = {
 	id: string
 }
-
-const BackLink = ({ to }: { to: string }) => (
-	<Link
-		to={to}
-		className="inline-flex items-center gap-1 rounded-lg font-extrabold underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/60"
-	>
-		<ArrowLeftIcon className="size-4" strokeWidth={3} />
-		All games
-	</Link>
-)
 
 const formatDelta = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0')
 
@@ -121,19 +113,7 @@ const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
 	const games = useStore((state) => state.games)
 	const game = games.get(id)
 
-	if (!game) {
-		return (
-			<section className="space-y-4">
-				<BackLink to={config.path} />
-				<div className="pop rounded-3xl bg-white p-6">
-					<h1 className="text-3xl">Game not found</h1>
-					<p className="mt-1 font-bold text-muted-foreground">
-						It may have been deleted on this device.
-					</p>
-				</div>
-			</section>
-		)
-	}
+	if (!game) return <GameNotFound backTo={config.path} />
 
 	const players = scorePlayers(config, game)
 	const winners = getWinners(config, game)

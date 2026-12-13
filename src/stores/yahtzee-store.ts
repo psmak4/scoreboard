@@ -1,8 +1,4 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { v4 as uuidv4 } from 'uuid'
-import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { createGameStore, newPlayer } from '@/lib/game-store'
 
 /**
  * How a box is scored at the table:
@@ -173,25 +169,19 @@ export type YahtzeeGame = {
 	players: YahtzeePlayer[]
 }
 
-type YahtzeeState = {
-	games: Map<string, YahtzeeGame>
-}
-
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
 
-export const useYahtzeeStore = create<YahtzeeState>()(
-	persist(
-		() => ({
-			games: new Map<string, YahtzeeGame>(),
-		}),
-		{
-			name: 'scoreboard-yahtzee-games',
-			version: STORE_VERSION,
-			storage: mapAndDateStorage<YahtzeeState>(),
-		},
-	),
-)
+const store = createGameStore<YahtzeeGame>({
+	name: 'scoreboard-yahtzee-games',
+	version: STORE_VERSION,
+})
+const { getGame, updateGame } = store
+
+export const useYahtzeeStore = store.useStore
+export const deleteGame = store.deleteGame
+
+export const addGame = () => store.addGame({ players: [] })
 
 export const getCategory = (id: CategoryId): Category =>
 	CATEGORIES.find((c) => c.id === id) as Category
@@ -250,16 +240,6 @@ export const getUpNext = (game: YahtzeeGame) => {
 	)
 }
 
-/** Runs `update` on a copy of the game and saves the result. */
-const updateGame = (id: string, update: (game: YahtzeeGame) => YahtzeeGame) => {
-	const games = new Map(useYahtzeeStore.getState().games)
-	const game = games.get(id)
-	if (!game) return
-
-	games.set(id, update(game))
-	useYahtzeeStore.setState({ games })
-}
-
 const updatePlayer = (
 	id: string,
 	playerId: string,
@@ -271,62 +251,28 @@ const updatePlayer = (
 	}))
 
 const findPlayer = (id: string, playerId: string) => {
-	const game = useYahtzeeStore.getState().games.get(id)
+	const game = getGame(id)
 	const player = game?.players.find((p) => p.id === playerId)
 	if (!game || !player) throw new Error("That player isn't in this game")
 	return { game, player }
 }
 
-export const addGame = () => {
-	const newGame: YahtzeeGame = {
-		id: uuidv4(),
-		createdAt: new Date(),
-		players: [],
-	}
-
-	const games = new Map(useYahtzeeStore.getState().games)
-	games.set(newGame.id, newGame)
-	useYahtzeeStore.setState({ games })
-
-	return newGame.id
-}
-
-export const deleteGame = (id: string) => {
-	const games = new Map(useYahtzeeStore.getState().games)
-	games.delete(id)
-
-	useYahtzeeStore.setState({ games })
-}
-
 export const addPlayer = (name: string, id: string) => {
-	const game = useYahtzeeStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error('This game is already over')
 
-	const trimmedName = name.trim()
-	if (trimmedName === '') throw new Error('Enter a name')
-
-	const lowerName = trimmedName.toLowerCase()
-	const existing = game.players.find((p) => p.name.toLowerCase() === lowerName)
-	if (existing) throw new Error(`${existing.name} is already in this game`)
-
-	// The first color nobody at the table has, so each player keeps theirs.
-	const used = new Set(game.players.map((p) => p.colorIndex))
-	const free = Array.from({ length: PLAYER_COLOR_COUNT }, (_, i) => i).find((i) => !used.has(i))
-
-	const newPlayer: YahtzeePlayer = {
-		id: uuidv4(),
-		name: trimmedName,
+	const player: YahtzeePlayer = {
+		...newPlayer(name, game.players),
 		scores: {},
 		yahtzeeBonuses: 0,
-		colorIndex: free ?? game.players.length % PLAYER_COLOR_COUNT,
 	}
 
-	updateGame(id, (g) => ({ ...g, players: [...g.players, newPlayer] }))
+	updateGame(id, (g) => ({ ...g, players: [...g.players, player] }))
 }
 
 export const deletePlayer = (playerId: string, id: string) => {
-	const game = useYahtzeeStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error("The game is over, so players can't be removed")
 

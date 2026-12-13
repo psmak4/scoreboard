@@ -1,8 +1,4 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { v4 as uuidv4 } from 'uuid'
-import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { createGameStore, newPlayer } from '@/lib/game-store'
 
 export type GolfPlayer = {
 	id: string
@@ -25,10 +21,6 @@ export type GolfGame = {
 	players: GolfPlayer[]
 }
 
-type GolfState = {
-	games: Map<string, GolfGame>
-}
-
 /**
  * The lowest and highest score one player can get on one hole. Hands are scored
  * at the table and house rules vary (jokers, bonuses for matching columns,
@@ -47,51 +39,17 @@ const STORE_VERSION = 1
 const withTotals = (players: GolfPlayer[]) =>
 	players.map((p) => ({ ...p, total: p.scores.reduce((sum, s) => sum + s, 0) }))
 
-export const useGolfStore = create<GolfState>()(
-	persist(
-		() => ({
-			games: new Map<string, GolfGame>(),
-		}),
-		{
-			name: 'scoreboard-golf-games',
-			version: STORE_VERSION,
-			storage: mapAndDateStorage<GolfState>(),
-		},
-	),
-)
+const store = createGameStore<GolfGame>({
+	name: 'scoreboard-golf-games',
+	version: STORE_VERSION,
+})
+const { getGame, updateGame } = store
 
-/** Runs `update` on a copy of the game and saves the result. */
-const updateGame = (id: string, update: (game: GolfGame) => GolfGame) => {
-	const games = new Map(useGolfStore.getState().games)
-	const game = games.get(id)
-	if (!game) return
+export const useGolfStore = store.useStore
+export const deleteGame = store.deleteGame
 
-	games.set(id, update(game))
-	useGolfStore.setState({ games })
-}
-
-export const addGame = () => {
-	const newGame: GolfGame = {
-		id: uuidv4(),
-		createdAt: new Date(),
-		holesPlayed: 0,
-		holeCount: DEFAULT_HOLE_COUNT,
-		players: [],
-	}
-
-	const games = new Map(useGolfStore.getState().games)
-	games.set(newGame.id, newGame)
-	useGolfStore.setState({ games })
-
-	return newGame.id
-}
-
-export const deleteGame = (id: string) => {
-	const games = new Map(useGolfStore.getState().games)
-	games.delete(id)
-
-	useGolfStore.setState({ games })
-}
+export const addGame = () =>
+	store.addGame({ holesPlayed: 0, holeCount: DEFAULT_HOLE_COUNT, players: [] })
 
 export const isGameOver = (game: GolfGame) =>
 	game.players.length > 0 && game.holesPlayed >= game.holeCount
@@ -105,7 +63,7 @@ export const getWinners = (game: GolfGame): GolfPlayer[] => {
 }
 
 export const addPlayer = (name: string, id: string) => {
-	const game = useGolfStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 
 	// Low score wins, so someone who skipped holes would be ahead for free.
@@ -113,30 +71,13 @@ export const addPlayer = (name: string, id: string) => {
 		throw new Error('Players can only join before the first hole is scored.')
 	}
 
-	const trimmedName = name.trim()
-	if (trimmedName === '') throw new Error('Enter a name')
+	const player: GolfPlayer = { ...newPlayer(name, game.players), scores: [], total: 0 }
 
-	const lowerName = trimmedName.toLowerCase()
-	const existing = game.players.find((p) => p.name.toLowerCase() === lowerName)
-	if (existing) throw new Error(`${existing.name} is already in this game`)
-
-	// The first color nobody at the table has, so each player keeps theirs.
-	const used = new Set(game.players.map((p) => p.colorIndex))
-	const free = Array.from({ length: PLAYER_COLOR_COUNT }, (_, i) => i).find((i) => !used.has(i))
-
-	const newPlayer: GolfPlayer = {
-		id: uuidv4(),
-		name: trimmedName,
-		scores: [],
-		total: 0,
-		colorIndex: free ?? game.players.length % PLAYER_COLOR_COUNT,
-	}
-
-	updateGame(id, (g) => ({ ...g, players: [...g.players, newPlayer] }))
+	updateGame(id, (g) => ({ ...g, players: [...g.players, player] }))
 }
 
 export const deletePlayer = (playerId: string, id: string) => {
-	const game = useGolfStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error("The game is over, so players can't be removed")
 
@@ -158,7 +99,7 @@ const validateScores = (scores: number[], game: GolfGame) => {
 }
 
 export const addHole = (scores: number[], id: string) => {
-	const game = useGolfStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 
 	validateScores(scores, game)
@@ -173,7 +114,7 @@ export const addHole = (scores: number[], id: string) => {
 
 /** Replaces the scores of hole `hole` (1-based); `scores` lines up with the players. */
 export const editHole = (hole: number, scores: number[], id: string) => {
-	const game = useGolfStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (hole < 1 || hole > game.holesPlayed) throw new Error("That hole doesn't exist")
 
@@ -192,7 +133,7 @@ export const editHole = (hole: number, scores: number[], id: string) => {
 
 /** Removes hole `hole` (1-based) from the game; later holes move up. */
 export const deleteHole = (hole: number, id: string) => {
-	const game = useGolfStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (hole < 1 || hole > game.holesPlayed) throw new Error("That hole doesn't exist")
 
@@ -207,7 +148,7 @@ export const deleteHole = (hole: number, id: string) => {
 
 /** Changes how many holes the game lasts. It can't be fewer than the holes already played. */
 export const setHoleCount = (holeCount: number, id: string) => {
-	const game = useGolfStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 
 	if (!Number.isInteger(holeCount) || holeCount < MIN_HOLE_COUNT || holeCount > MAX_HOLE_COUNT) {

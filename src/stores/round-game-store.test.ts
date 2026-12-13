@@ -1,0 +1,129 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { GIN, ROUND_GAMES, RUMMIKUB, RUMMY, UNO, scoreRound } from '@/lib/round-games'
+import {
+	addGame,
+	addPlayer,
+	addRound,
+	canAddPlayer,
+	deletePlayer,
+	editRound,
+	getWinners,
+	isTiedAtTarget,
+	roundGameStore,
+	scorePlayers,
+	setGoal,
+} from '@/stores/round-game-store'
+
+const game = (config: (typeof ROUND_GAMES)[number], id: string) =>
+	roundGameStore(config).getState().games.get(id)!
+
+beforeEach(() => {
+	for (const config of ROUND_GAMES) roundGameStore(config).setState({ games: new Map() })
+})
+
+describe('scoreRound', () => {
+	it('collect: the winner takes the sum, doubled for going rummy', () => {
+		expect(scoreRound(UNO, { winnerId: 'a', points: { b: 20, c: 30 } })).toEqual({
+			a: 50,
+			b: 0,
+			c: 0,
+		})
+		expect(scoreRound(RUMMY, { winnerId: 'a', points: { b: 20 }, doubled: true })).toEqual({
+			a: 40,
+			b: 0,
+		})
+	})
+
+	it('zero-sum: losers pay what they hold over the winner', () => {
+		expect(scoreRound(RUMMIKUB, { winnerId: 'a', points: { a: 0, b: 12, c: 5 } })).toEqual({
+			a: 17,
+			b: -12,
+			c: -5,
+		})
+		expect(scoreRound(RUMMIKUB, { winnerId: 'a', points: { a: 4, b: 4, c: 10 } })).toEqual({
+			a: 6,
+			b: 0,
+			c: -6,
+		})
+	})
+
+	it('single: only the winner scores', () => {
+		expect(scoreRound(GIN, { winnerId: 'a', points: { a: 25, b: 0 } })).toEqual({ a: 25, b: 0 })
+	})
+})
+
+describe('Round game store', () => {
+	it('keeps each game in its own store with its own default goal', () => {
+		const uno = addGame(UNO)
+		const kub = addGame(RUMMIKUB)
+		expect(game(UNO, uno).goal).toBe(500)
+		expect(game(RUMMIKUB, kub).goal).toBe(4)
+		expect(roundGameStore(RUMMY).getState().games.size).toBe(0)
+	})
+
+	it('plays Uno to the target and needs an outright leader', () => {
+		const id = addGame(UNO)
+		addPlayer(UNO, 'Ann', id)
+		addPlayer(UNO, 'Bob', id)
+		const [ann, bob] = game(UNO, id).players
+		setGoal(UNO, 50, id)
+		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 30 } }, id)
+		addPlayer(UNO, 'Cy', id)
+		const cy = game(UNO, id).players[2]
+		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 50, [cy.id]: 5 } }, id)
+		expect(getWinners(UNO, game(UNO, id)).map((p) => p.name)).toEqual(['Bob'])
+		// Fixing an old hand can leave two players level over the target: play on.
+		editRound(UNO, 1, { winnerId: ann.id, points: { [bob.id]: 55 } }, id)
+		expect(isTiedAtTarget(UNO, game(UNO, id))).toBe(true)
+		expect(getWinners(UNO, game(UNO, id))).toEqual([])
+		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 1, [cy.id]: 0 } }, id)
+		expect(getWinners(UNO, game(UNO, id)).map((p) => p.name)).toEqual(['Ann'])
+		expect(scorePlayers(UNO, game(UNO, id)).map((p) => [p.name, p.scores, p.total])).toEqual([
+			['Ann', [55, 0, 1], 56],
+			['Bob', [0, 55, 0], 55],
+			['Cy', [null, 0, 0], 0],
+		])
+	})
+
+	it('ends Rummikub after the set number of rounds and only lets players join first', () => {
+		const id = addGame(RUMMIKUB)
+		addPlayer(RUMMIKUB, 'Ann', id)
+		addPlayer(RUMMIKUB, 'Bob', id)
+		const [ann, bob] = game(RUMMIKUB, id).players
+		setGoal(RUMMIKUB, 1, id)
+		expect(() =>
+			addRound(RUMMIKUB, { winnerId: ann.id, points: { [ann.id]: 9, [bob.id]: 3 } }, id),
+		).toThrow('Bob has fewer tiles left')
+		addRound(RUMMIKUB, { winnerId: ann.id, points: { [ann.id]: 0, [bob.id]: 3 } }, id)
+		expect(canAddPlayer(RUMMIKUB, game(RUMMIKUB, id))).toBe(false)
+		expect(getWinners(RUMMIKUB, game(RUMMIKUB, id)).map((p) => p.total)).toEqual([3])
+		expect(() => setGoal(RUMMIKUB, 51, id)).toThrow('1 to 50')
+	})
+
+	it('keeps Gin Rummy to two players and edits only who was in a hand', () => {
+		const id = addGame(GIN)
+		addPlayer(GIN, 'Ann', id)
+		addPlayer(GIN, 'Bob', id)
+		expect(() => addPlayer(GIN, 'Cy', id)).toThrow('at most 2 players')
+		const [ann, bob] = game(GIN, id).players
+		expect(() => addRound(GIN, { winnerId: ann.id, points: {} }, id)).toThrow(
+			'Enter the points',
+		)
+		addRound(GIN, { winnerId: ann.id, points: { [ann.id]: 30, [bob.id]: 99 } }, id)
+		expect(game(GIN, id).rounds[0].points).toEqual({ [ann.id]: 30, [bob.id]: 0 })
+		editRound(GIN, 1, { winnerId: bob.id, points: { [bob.id]: 12 } }, id)
+		expect(scorePlayers(GIN, game(GIN, id)).map((p) => p.total)).toEqual([0, 12])
+	})
+
+	it('removes hands a deleted player won', () => {
+		const id = addGame(UNO)
+		addPlayer(UNO, 'Ann', id)
+		addPlayer(UNO, 'Bob', id)
+		addPlayer(UNO, 'Cy', id)
+		const [ann, bob, cy] = game(UNO, id).players
+		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 5, [cy.id]: 5 } }, id)
+		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 5, [cy.id]: 5 } }, id)
+		deletePlayer(UNO, ann.id, id)
+		expect(game(UNO, id).rounds).toEqual([{ winnerId: bob.id, points: { [cy.id]: 5 } }])
+	})
+})

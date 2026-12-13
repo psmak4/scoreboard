@@ -1,3 +1,5 @@
+import BackLink from '@/components/game/back-link'
+import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import AddHoleDialog from '@/components/golf/add-hole-dialog'
 import EditHoleDialog from '@/components/golf/edit-hole-dialog'
@@ -14,22 +16,11 @@ import {
 	useGolfStore,
 	type GolfGame,
 } from '@/stores/golf-store'
-import { ArrowLeftIcon } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 
 type Params = {
 	id: string
 }
-
-const BackLink = () => (
-	<Link
-		to={'/golf'}
-		className="inline-flex items-center gap-1 rounded-lg font-extrabold underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/60"
-	>
-		<ArrowLeftIcon className="size-4" strokeWidth={3} />
-		All games
-	</Link>
-)
 
 const formatDelta = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0')
 
@@ -64,19 +55,7 @@ const GolfDetails = () => {
 	const games = useGolfStore((state) => state.games)
 	const game = games.get(id)
 
-	if (!game) {
-		return (
-			<section className="space-y-4">
-				<BackLink />
-				<div className="pop rounded-3xl bg-white p-6">
-					<h1 className="text-3xl">Game not found</h1>
-					<p className="mt-1 font-bold text-muted-foreground">
-						It may have been deleted on this device.
-					</p>
-				</div>
-			</section>
-		)
-	}
+	if (!game) return <GameNotFound backTo="/golf" />
 
 	const winners = getWinners(game)
 	const isOver = winners.length > 0
@@ -87,7 +66,7 @@ const GolfDetails = () => {
 
 	return (
 		<section className="space-y-6">
-			<BackLink />
+			<BackLink to="/golf" />
 
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Golf</h1>

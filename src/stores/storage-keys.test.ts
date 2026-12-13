@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { ROUND_GAMES } from '@/lib/round-games'
+import { useCribbageStore } from '@/stores/cribbage-store'
+import { useGolfStore } from '@/stores/golf-store'
+import { useNertzStore } from '@/stores/nertz-store'
+import { usePhase10Store } from '@/stores/phase10-store'
+import { roundGameStore } from '@/stores/round-game-store'
+import { useSpadesStore } from '@/stores/spades-store'
+import { useYahtzeeStore } from '@/stores/yahtzee-store'
+
+/**
+ * Saved games live under these localStorage keys and versions. Changing one
+ * would hide or break games people already have, so it should be deliberate.
+ */
+describe('saved-game storage', () => {
+	it('keeps every store on its existing key and version', () => {
+		const stores = [
+			useNertzStore,
+			usePhase10Store,
+			useGolfStore,
+			useYahtzeeStore,
+			useCribbageStore,
+			useSpadesStore,
+			...ROUND_GAMES.map(roundGameStore),
+		]
+		expect(
+			stores.map((s) => {
+				const { name, version } = s.persist.getOptions()
+				return `${name} v${version}`
+			}),
+		).toEqual([
+			'scoreboard-nertz-games v2',
+			'scoreboard-phase10-games v1',
+			'scoreboard-golf-games v1',
+			'scoreboard-yahtzee-games v1',
+			'scoreboard-cribbage-games v1',
+			'scoreboard-spades-games v1',
+			'scoreboard-uno-games v1',
+			'scoreboard-rummy-games v1',
+			'scoreboard-gin-games v1',
+			'scoreboard-rummikub-games v1',
+		])
+	})
+})
