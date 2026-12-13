@@ -9,6 +9,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '@/components/ui/dialog'
+import { Trash2Icon } from 'lucide-react'
 import { deleteGame, type NertzGame } from '@/stores/nertz-store'
 
 type Params = {
@@ -23,11 +24,11 @@ const DeleteGameDialog = ({ game }: Params) => {
 			<DialogTrigger
 				render={
 					<Button
-						variant="destructive"
-						size="sm"
+						variant="outline"
+						size="icon-sm"
 						aria-label={`Delete game from ${startedAt}`}
 					>
-						Delete
+						<Trash2Icon />
 					</Button>
 				}
 			/>

@@ -13,13 +13,15 @@ import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { addPlayer } from '@/stores/nertz-store'
+import { UserPlusIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 
 type Params = {
 	id: string
+	className?: string
 }
 
-const AddPlayerDialog = ({ id }: Params) => {
+const AddPlayerDialog = ({ id, className }: Params) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [name, setName] = useState<string>('')
 	const [error, setError] = useState<string>('')
@@ -55,16 +57,17 @@ const AddPlayerDialog = ({ id }: Params) => {
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
 			<DialogTrigger
 				render={
-					<Button variant="outline" onClick={() => setIsOpen(true)}>
-						Add New Player
+					<Button variant="outline" className={className} onClick={() => setIsOpen(true)}>
+						<UserPlusIcon />
+						Add player
 					</Button>
 				}
 			/>
 			<DialogContent className="sm:max-w-sm">
-				<form onSubmit={handleFormSubmit}>
+				<form onSubmit={handleFormSubmit} className="grid gap-5">
 					<DialogHeader>
-						<DialogTitle>Add New Player</DialogTitle>
-						<DialogDescription>Add a new player to the game.</DialogDescription>
+						<DialogTitle>New player</DialogTitle>
+						<DialogDescription>Who's joining the table?</DialogDescription>
 					</DialogHeader>
 					<FieldGroup>
 						<Field data-invalid={error ? true : undefined}>
@@ -83,7 +86,7 @@ const AddPlayerDialog = ({ id }: Params) => {
 					</FieldGroup>
 					<DialogFooter>
 						<DialogClose render={<Button variant="outline">Cancel</Button>} />
-						<Button type="submit">Save</Button>
+						<Button type="submit">Add to game</Button>
 					</DialogFooter>
 				</form>
 			</DialogContent>

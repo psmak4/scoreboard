@@ -13,14 +13,17 @@ import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { addRound, type NertzGame } from '@/stores/nertz-store'
+import { playerColor } from '@/lib/player-colors'
+import { PlusIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 
 type Params = {
 	game: NertzGame
 	disabled?: boolean
+	className?: string
 }
 
-const AddRoundDialog = ({ game, disabled = false }: Params) => {
+const AddRoundDialog = ({ game, disabled = false, className }: Params) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [scores, setScores] = useState<string[]>([])
 	const [error, setError] = useState<string>('')
@@ -63,13 +66,18 @@ const AddRoundDialog = ({ game, disabled = false }: Params) => {
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
 			<DialogTrigger
 				render={
-					<Button disabled={disabled || game.players.length === 0}>
-						Add Round {roundNumber} Scores
+					<Button
+						size="lg"
+						className={className}
+						disabled={disabled || game.players.length === 0}
+					>
+						<PlusIcon className="size-6" strokeWidth={3} />
+						Score round {roundNumber}
 					</Button>
 				}
 			/>
 			<DialogContent className="sm:max-w-sm">
-				<form onSubmit={handleFormSubmit}>
+				<form onSubmit={handleFormSubmit} className="grid gap-5">
 					<DialogHeader>
 						<DialogTitle>Round {roundNumber}</DialogTitle>
 						<DialogDescription>
@@ -79,11 +87,19 @@ const AddRoundDialog = ({ game, disabled = false }: Params) => {
 					<FieldGroup>
 						{game.players.map((player, index) => (
 							<Field key={player.id}>
-								<Label htmlFor={`score-${index}`}>{player.name}</Label>
+								<Label htmlFor={`score-${index}`}>
+									<span
+										aria-hidden="true"
+										className="size-4 rounded-full border-2 border-ink"
+										style={{ background: playerColor(index) }}
+									/>
+									{player.name}
+								</Label>
 								<Input
 									id={`score-${index}`}
 									name={`score-${index}`}
 									type="number"
+									inputMode="numeric"
 									step={1}
 									autoComplete="off"
 									autoFocus={index === 0}
@@ -100,7 +116,7 @@ const AddRoundDialog = ({ game, disabled = false }: Params) => {
 					)}
 					<DialogFooter>
 						<DialogClose render={<Button variant="outline">Cancel</Button>} />
-						<Button type="submit">Save Round</Button>
+						<Button type="submit">Save round</Button>
 					</DialogFooter>
 				</form>
 			</DialogContent>

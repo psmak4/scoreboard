@@ -1,39 +1,39 @@
-import { NavLink, Outlet } from 'react-router'
-import { cn } from '@/lib/utils'
-
-const links = [
-  { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
-]
+import { Link, Outlet } from 'react-router'
+import GamesMenu from '@/components/games-menu'
 
 const RootLayout = () => {
-  return (
-    <div className="min-h-svh bg-background text-foreground">
-      <header className="border-b">
-        <nav className="mx-auto flex max-w-4xl items-center gap-6 px-6 py-4">
-          <span className="font-heading font-semibold">Scoreboard</span>
-          {links.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end
-              className={({ isActive }) =>
-                cn(
-                  'text-sm text-muted-foreground transition-colors hover:text-foreground',
-                  isActive && 'text-foreground',
-                )
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-      </header>
-      <main className="mx-auto max-w-4xl px-6 py-10">
-        <Outlet />
-      </main>
-    </div>
-  )
+	return (
+		<div className="flex min-h-svh flex-col bg-background text-foreground">
+			<header>
+				<nav className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 pt-4 sm:px-6">
+					<Link
+						to="/"
+						className="group flex items-center gap-2 rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
+					>
+						<span
+							aria-hidden="true"
+							className="grid size-9 -rotate-8 place-items-center rounded-[10px] border-3 border-ink bg-tomato font-heading text-xl text-ink transition-transform group-hover:rotate-6"
+						>
+							S
+						</span>
+						<span className="font-heading text-2xl tracking-wide">Scoreboard</span>
+					</Link>
+					<GamesMenu />
+				</nav>
+			</header>
+			<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+				<Outlet />
+			</main>
+			<footer className="mx-auto w-full max-w-4xl px-4 pb-6 text-sm font-bold text-muted-foreground sm:px-6">
+				<Link
+					to="/about"
+					className="underline-offset-4 hover:text-foreground hover:underline"
+				>
+					About Scoreboard
+				</Link>
+			</footer>
+		</div>
+	)
 }
 
 export default RootLayout

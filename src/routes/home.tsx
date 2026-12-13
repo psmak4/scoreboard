@@ -1,31 +1,47 @@
+import { CardFan } from '@/components/game/icons'
 import { Button } from '@/components/ui/button'
-import { useCounterStore } from '@/stores/counter-store'
+import { useNertzStore } from '@/stores/nertz-store'
 import { Link } from 'react-router'
 
 const HomePage = () => {
-	const count = useCounterStore((state) => state.count)
-	const increment = useCounterStore((state) => state.increment)
-	const decrement = useCounterStore((state) => state.decrement)
-	const reset = useCounterStore((state) => state.reset)
+	const gameCount = useNertzStore((state) => state.games.size)
 
 	return (
 		<section className="space-y-6">
-			<h1 className="font-heading text-3xl font-semibold">Home</h1>
+			<div>
+				<h1 className="text-4xl sm:text-5xl">Pick a game</h1>
+				<p className="mt-1 text-lg font-bold text-muted-foreground">
+					Keep score, crown a winner, skip the pencil.
+				</p>
+			</div>
 
-			<Link to={'/nertz'}>Nertz</Link>
+			<div className="grid gap-5 sm:grid-cols-2">
+				<article className="pop relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-tomato p-5 shadow-[6px_6px_0_var(--ink)]">
+					<CardFan className="absolute -top-2 -right-4 w-36 rotate-6" />
+					<div className="pr-28">
+						<h2 className="text-4xl">Nertz</h2>
+						<p className="mt-1 font-bold">
+							Fast, frantic solitaire where everyone plays at once. First to 100 wins.
+						</p>
+					</div>
+					<div className="mt-auto flex items-center justify-between gap-3">
+						<span className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+							{gameCount === 0
+								? 'No games yet'
+								: `${gameCount} saved ${gameCount === 1 ? 'game' : 'games'}`}
+						</span>
+						<Button size="lg" nativeButton={false} render={<Link to="/nertz" />}>
+							Play
+						</Button>
+					</div>
+				</article>
 
-			<p className="text-muted-foreground">
-				Count is held in a Zustand store, so it survives navigating between routes.
-			</p>
-			<p className="text-5xl font-semibold tabular-nums">{count}</p>
-			<div className="flex gap-2">
-				<Button variant="outline" onClick={decrement}>
-					−
-				</Button>
-				<Button onClick={increment}>+</Button>
-				<Button variant="ghost" onClick={reset}>
-					Reset
-				</Button>
+				<article className="flex min-h-48 flex-col items-center justify-center gap-1 rounded-3xl border-3 border-dashed border-ink/40 p-5 text-center">
+					<h2 className="text-2xl text-ink/70">More games soon</h2>
+					<p className="font-bold text-muted-foreground">
+						Got a favorite? Shuffle it in later.
+					</p>
+				</article>
 			</div>
 		</section>
 	)
