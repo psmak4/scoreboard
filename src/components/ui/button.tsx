@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border-3 border-ink bg-clip-padding font-extrabold whitespace-nowrap shadow-[4px_4px_0_var(--ink)] transition-[transform,box-shadow,background-color] duration-100 outline-none select-none hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_var(--ink)] focus-visible:ring-4 focus-visible:ring-ring/60 active:translate-x-[3px] active:translate-y-[3px] active:shadow-[1px_1px_0_var(--ink)] disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none aria-invalid:ring-4 aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border-3 border-ink bg-clip-padding font-extrabold whitespace-nowrap shadow-[4px_4px_0_var(--ink)] transition-[transform,box-shadow,background-color] duration-100 outline-none select-none focus-visible:ring-4 focus-visible:ring-ring/60 active:translate-x-[3px] active:translate-y-[3px] active:shadow-[1px_1px_0_var(--ink)] disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none aria-invalid:ring-4 aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
@@ -11,7 +11,7 @@ const buttonVariants = cva(
         outline: "bg-white text-ink hover:bg-butter aria-expanded:bg-butter",
         secondary: "bg-sun text-ink",
         ghost:
-          "border-transparent bg-transparent shadow-none hover:translate-0 hover:bg-ink/8 hover:shadow-none active:translate-0 active:shadow-none",
+          "border-transparent bg-transparent shadow-none hover:bg-ink/8 active:translate-0 active:shadow-none",
         destructive: "bg-tomato text-ink",
         link: "border-transparent bg-transparent text-ink underline-offset-4 shadow-none hover:underline hover:shadow-none",
       },
