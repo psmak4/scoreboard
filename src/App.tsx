@@ -9,6 +9,8 @@ import Phase10List from './routes/phase10/list'
 import Phase10Details from './routes/phase10/details'
 import GolfList from './routes/golf/list'
 import GolfDetails from './routes/golf/details'
+import SpadesList from './routes/spades/list'
+import SpadesDetails from './routes/spades/details'
 
 const App = () => {
 	return (
@@ -27,6 +29,10 @@ const App = () => {
 				<Route path="golf">
 					<Route index element={<GolfList />} />
 					<Route path={':id'} element={<GolfDetails />} />
+				</Route>
+				<Route path="spades">
+					<Route index element={<SpadesList />} />
+					<Route path={':id'} element={<SpadesDetails />} />
 				</Route>
 				<Route path="*" element={<NotFoundPage />} />
 			</Route>
