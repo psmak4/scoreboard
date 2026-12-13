@@ -4,4 +4,5 @@ export const GAMES = [
 	{ path: '/phase10', name: 'Phase 10', color: 'var(--mint)' },
 	{ path: '/golf', name: 'Golf', color: 'var(--sky)' },
 	{ path: '/yahtzee', name: 'Yahtzee', color: 'var(--grape)' },
+	{ path: '/cribbage', name: 'Cribbage', color: 'var(--tangerine)' },
 ] as const

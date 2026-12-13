@@ -11,6 +11,8 @@ import GolfList from './routes/golf/list'
 import GolfDetails from './routes/golf/details'
 import YahtzeeList from './routes/yahtzee/list'
 import YahtzeeDetails from './routes/yahtzee/details'
+import CribbageList from './routes/cribbage/list'
+import CribbageDetails from './routes/cribbage/details'
 
 const App = () => {
 	return (
@@ -33,6 +35,10 @@ const App = () => {
 				<Route path="yahtzee">
 					<Route index element={<YahtzeeList />} />
 					<Route path={':id'} element={<YahtzeeDetails />} />
+				</Route>
+				<Route path="cribbage">
+					<Route index element={<CribbageList />} />
+					<Route path={':id'} element={<CribbageDetails />} />
 				</Route>
 				<Route path="*" element={<NotFoundPage />} />
 			</Route>
