@@ -12,6 +12,12 @@ import GolfDetails from './routes/golf/details'
 import RoundGameList from './routes/round-game/list'
 import RoundGameDetails from './routes/round-game/details'
 import { ROUND_GAMES } from './lib/round-games'
+import YahtzeeList from './routes/yahtzee/list'
+import YahtzeeDetails from './routes/yahtzee/details'
+import CribbageList from './routes/cribbage/list'
+import CribbageDetails from './routes/cribbage/details'
+import SpadesList from './routes/spades/list'
+import SpadesDetails from './routes/spades/details'
 
 const App = () => {
 	return (
@@ -41,6 +47,18 @@ const App = () => {
 						/>
 					</Route>
 				))}
+				<Route path="yahtzee">
+					<Route index element={<YahtzeeList />} />
+					<Route path={':id'} element={<YahtzeeDetails />} />
+				</Route>
+				<Route path="cribbage">
+					<Route index element={<CribbageList />} />
+					<Route path={':id'} element={<CribbageDetails />} />
+				</Route>
+				<Route path="spades">
+					<Route index element={<SpadesList />} />
+					<Route path={':id'} element={<SpadesDetails />} />
+				</Route>
 				<Route path="*" element={<NotFoundPage />} />
 			</Route>
 		</Routes>
