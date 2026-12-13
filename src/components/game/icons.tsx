@@ -168,3 +168,38 @@ export const CribbageBoardArt = (props: SVGProps<SVGSVGElement>) => (
 		</g>
 	</svg>
 )
+
+/** Two cards with a big spade on top, used as the Spades game art. */
+export const SpadeCards = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 120 96" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round">
+			<rect
+				x="28"
+				y="14"
+				width="50"
+				height="70"
+				rx="8"
+				fill="var(--tomato)"
+				transform="rotate(-12 53 84)"
+			/>
+			<rect
+				x="44"
+				y="10"
+				width="50"
+				height="70"
+				rx="8"
+				fill="#fff"
+				transform="rotate(8 69 80)"
+			/>
+		</g>
+		<g
+			transform="rotate(8 69 80)"
+			stroke="var(--ink)"
+			strokeWidth={3}
+			strokeLinejoin="round"
+			fill="var(--ink)"
+		>
+			<path d="M69 26c-6 9-17 14-17 23 0 6 5 9 10 9 3 0 5-1 6-3-1 5-3 8-6 10h14c-3-2-5-5-6-10 1 2 3 3 6 3 5 0 10-3 10-9 0-9-11-14-17-23z" />
+		</g>
+	</svg>
+)

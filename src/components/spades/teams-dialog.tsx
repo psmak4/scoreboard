@@ -1,0 +1,140 @@
+import { Button } from '@/components/ui/button'
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { playerColor } from '@/lib/player-colors'
+import { updateTeams, type SpadesGame } from '@/stores/spades-store'
+import { UsersIcon } from 'lucide-react'
+import { useState, type SubmitEvent } from 'react'
+
+type TeamForm = { name: string; players: [string, string] }
+
+type Params = {
+	game: SpadesGame
+	/** Show the big "Name the teams" button instead of the small one. */
+	prominent?: boolean
+}
+
+/** Renames the teams and partners. Names never change the score, so this works any time. */
+const TeamsDialog = ({ game, prominent = false }: Params) => {
+	const [isOpen, setIsOpen] = useState<boolean>(false)
+	const [teams, setTeams] = useState<TeamForm[]>([])
+	const [error, setError] = useState<string>('')
+
+	const update = (t: number, change: Partial<TeamForm>) => {
+		setTeams((prev) => prev.map((f, i) => (i === t ? { ...f, ...change } : f)))
+		setError('')
+	}
+
+	const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+		e.preventDefault()
+
+		try {
+			updateTeams(teams, game.id)
+			setIsOpen(false)
+		} catch (error) {
+			if (error instanceof Error) setError(error.message)
+		}
+	}
+
+	const handleOpenChange = (open: boolean) => {
+		if (open) {
+			setTeams(game.teams.map((t) => ({ name: t.name, players: [...t.players] })))
+			setError('')
+		}
+		setIsOpen(open)
+	}
+
+	return (
+		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
+			<DialogTrigger
+				render={
+					prominent ? (
+						<Button size="lg" variant="secondary">
+							<UsersIcon />
+							Name the teams
+						</Button>
+					) : (
+						<Button variant="outline" size="sm">
+							<UsersIcon />
+							Teams
+						</Button>
+					)
+				}
+			/>
+			<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+				<form onSubmit={handleFormSubmit} className="grid gap-5">
+					<DialogHeader>
+						<DialogTitle>Teams</DialogTitle>
+						<DialogDescription>
+							Partners sit across from each other. Player names are optional.
+						</DialogDescription>
+					</DialogHeader>
+					{teams.map((team, t) => (
+						<fieldset
+							key={game.teams[t].id}
+							className="grid gap-3 rounded-2xl border-3 border-ink p-3"
+							style={{
+								background: `color-mix(in oklab, ${playerColor(game.teams[t].colorIndex)} 22%, white)`,
+							}}
+						>
+							<legend className="sr-only">Team {t + 1}</legend>
+							<div className="grid gap-1.5">
+								<Label htmlFor={`team-${t}-name`}>Team {t + 1} name</Label>
+								<Input
+									id={`team-${t}-name`}
+									autoComplete="off"
+									autoFocus={t === 0}
+									value={team.name}
+									onChange={(e) => update(t, { name: e.target.value })}
+								/>
+							</div>
+							<div className="grid grid-cols-2 gap-3">
+								{team.players.map((player, s) => (
+									<div key={s} className="grid gap-1.5">
+										<Label htmlFor={`team-${t}-player-${s}`}>
+											Partner {s + 1}
+										</Label>
+										<Input
+											id={`team-${t}-player-${s}`}
+											autoComplete="off"
+											placeholder="Optional"
+											value={player}
+											onChange={(e) =>
+												update(t, {
+													players: team.players.map((p, i) =>
+														i === s ? e.target.value : p,
+													) as [string, string],
+												})
+											}
+										/>
+									</div>
+								))}
+							</div>
+						</fieldset>
+					))}
+					{error && (
+						<p role="alert" className="text-destructive text-sm">
+							{error}
+						</p>
+					)}
+					<DialogFooter>
+						<DialogClose render={<Button variant="outline">Cancel</Button>} />
+						<Button type="submit">Save</Button>
+					</DialogFooter>
+				</form>
+			</DialogContent>
+		</Dialog>
+	)
+}
+
+export default TeamsDialog
