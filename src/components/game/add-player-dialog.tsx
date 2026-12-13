@@ -12,16 +12,16 @@ import {
 import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { addPlayer } from '@/stores/nertz-store'
 import { UserPlusIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 
 type Params = {
-	id: string
+	/** Adds the player; throws an Error whose message is shown if the name isn't allowed. */
+	onAdd: (name: string) => void
 	className?: string
 }
 
-const AddPlayerDialog = ({ id, className }: Params) => {
+const AddPlayerDialog = ({ onAdd, className }: Params) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [name, setName] = useState<string>('')
 	const [error, setError] = useState<string>('')
@@ -37,7 +37,7 @@ const AddPlayerDialog = ({ id, className }: Params) => {
 		e.preventDefault()
 
 		try {
-			addPlayer(name, id)
+			onAdd(name)
 			setName('')
 			setIsOpen(false)
 		} catch (error) {

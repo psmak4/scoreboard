@@ -57,3 +57,40 @@ export const CardFan = (props: SVGProps<SVGSVGElement>) => (
 		/>
 	</svg>
 )
+
+/** Two stacked cards with a big 10, used as the Phase 10 game art. */
+export const PhaseTenCards = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 120 96" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round">
+			<rect
+				x="30"
+				y="12"
+				width="50"
+				height="70"
+				rx="8"
+				fill="var(--sky)"
+				transform="rotate(-14 55 82)"
+			/>
+			<rect
+				x="46"
+				y="12"
+				width="50"
+				height="70"
+				rx="8"
+				fill="#fff"
+				transform="rotate(10 71 82)"
+			/>
+		</g>
+		<text
+			x="71"
+			y="58"
+			textAnchor="middle"
+			fontFamily="'Lilita One', sans-serif"
+			fontSize="30"
+			fill="var(--ink)"
+			transform="rotate(10 71 82)"
+		>
+			10
+		</text>
+	</svg>
+)

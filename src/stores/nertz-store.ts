@@ -1,7 +1,8 @@
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
+import { mapAndDateStorage } from '@/lib/persist-storage'
 
 export type NertzPlayer = {
 	id: string
@@ -100,27 +101,7 @@ export const useNertzStore = create<NertzState>()(
 			name: 'scoreboard-nertz-games',
 			version: STORE_VERSION,
 			migrate,
-			storage: createJSONStorage(() => localStorage, {
-				replacer: (_key, value) => {
-					if (value instanceof Map) {
-						return {
-							__type: 'Map',
-							value: Array.from(value.entries()),
-						}
-					}
-					return value
-				},
-				reviver: (key, value: any) => {
-					if (value && value.__type === 'Map') {
-						return new Map(value.value)
-					}
-					// JSON has no Date type, so createdAt is saved as an ISO string.
-					if (key === 'createdAt' && typeof value === 'string') {
-						return new Date(value)
-					}
-					return value
-				},
-			}),
+			storage: mapAndDateStorage<NertzState>(),
 		},
 	),
 )
