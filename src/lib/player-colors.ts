@@ -1,6 +1,6 @@
 /**
- * Each player gets a color by their seat (join order), so they can spot their
- * own tile across the table. All of these keep ink text above 4.5:1 contrast.
+ * Each player gets a color when they join (saved as `colorIndex`), so they can
+ * spot their own tile across the table and it never shifts. All of these keep ink text above 4.5:1 contrast.
  */
 const PLAYER_COLORS = [
 	'var(--tomato)',
@@ -12,7 +12,9 @@ const PLAYER_COLORS = [
 	'var(--bubblegum)',
 ] as const
 
-export const playerColor = (seat: number) => PLAYER_COLORS[seat % PLAYER_COLORS.length]
+export const PLAYER_COLOR_COUNT = PLAYER_COLORS.length
+
+export const playerColor = (colorIndex: number) => PLAYER_COLORS[colorIndex % PLAYER_COLORS.length]
 
 /** Ranks by total, highest first; tied players share a rank (1, 2, 2, 4). */
 export const rankByTotal = <T extends { total: number }>(players: T[]) => {

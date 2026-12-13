@@ -1,10 +1,12 @@
 import AddPlayerDialog from '@/components/nertz/add-player-dialog'
 import AddRoundDialog from '@/components/nertz/add-round-dialog'
+import EditRoundDialog from '@/components/nertz/edit-round-dialog'
 import RemovePlayerDialog from '@/components/nertz/remove-player-dialog'
+import TargetScoreDialog from '@/components/nertz/target-score-dialog'
 import Confetti from '@/components/game/confetti'
 import { TrophyIcon } from '@/components/game/icons'
 import { ordinal, playerColor, rankByTotal } from '@/lib/player-colors'
-import { getWinners, useNertzStore, type NertzGame } from '@/stores/nertz-store'
+import { getWinners, isTiedAtTarget, useNertzStore, type NertzGame } from '@/stores/nertz-store'
 import { ArrowLeftIcon } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 
@@ -29,14 +31,14 @@ const RaceTrack = ({ game }: { game: NertzGame }) => (
 	<div className="pop flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
 		<span className="shrink-0 text-sm font-extrabold">Race to {game.targetScore}</span>
 		<div className="relative h-4 flex-1 rounded-full border-2 border-ink bg-butter">
-			{game.players.map((player, seat) => {
+			{game.players.map((player) => {
 				const pct = Math.min(100, Math.max(0, (player.total / game.targetScore) * 100))
 				return (
 					<span
 						key={player.id}
 						title={`${player.name}: ${player.total}`}
 						className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink transition-[left] duration-700 ease-out"
-						style={{ left: `${pct}%`, background: playerColor(seat) }}
+						style={{ left: `${pct}%`, background: playerColor(player.colorIndex) }}
 					/>
 				)
 			})}
@@ -65,9 +67,9 @@ const NertzDetails = () => {
 
 	const winners = getWinners(game)
 	const isOver = winners.length > 0
+	const isTied = isTiedAtTarget(game)
 	const winnerIds = new Set(winners.map((p) => p.id))
 	const roundNumbers = Array.from({ length: game.rounds }, (_, idx) => idx + 1)
-	const seatOf = new Map(game.players.map((p, seat) => [p.id, seat]))
 	const standings = rankByTotal(game.players)
 
 	return (
@@ -76,10 +78,12 @@ const NertzDetails = () => {
 
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Nertz!</h1>
-				<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
-					{game.rounds === 0 ? 'Not started' : `Round ${game.rounds}`} · to{' '}
-					{game.targetScore}
-				</span>
+				<div className="flex items-center gap-2">
+					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+						{game.rounds === 0 ? 'Not started' : `Round ${game.rounds}`}
+					</span>
+					<TargetScoreDialog game={game} />
+				</div>
 			</div>
 
 			{isOver && (
@@ -94,9 +98,7 @@ const NertzDetails = () => {
 						</span>
 						<div>
 							<p className="font-heading text-3xl leading-none tracking-wide sm:text-4xl">
-								{winners.length === 1
-									? `${winners[0].name} wins!`
-									: `It's a tie: ${winners.map((p) => p.name).join(' & ')}!`}
+								{winners[0].name} wins!
 							</p>
 							<p className="mt-1 text-lg font-extrabold">
 								{winners[0].total} points in {game.rounds}{' '}
@@ -104,6 +106,15 @@ const NertzDetails = () => {
 							</p>
 						</div>
 					</div>
+				</div>
+			)}
+
+			{isTied && (
+				<div role="status" className="pop rounded-3xl bg-sun p-4 font-extrabold">
+					<p className="font-heading text-2xl leading-none tracking-wide">
+						Tied for the lead!
+					</p>
+					<p className="mt-1">Play another hand to break the tie.</p>
 				</div>
 			)}
 
@@ -122,25 +133,23 @@ const NertzDetails = () => {
 						aria-label="Standings"
 					>
 						{standings.map(({ player, rank }) => {
-							const seat = seatOf.get(player.id) ?? 0
-							const missedRounds = game.rounds - player.scores.length
-							const lastScore =
-								player.scores.length > 0 && missedRounds === 0
-									? player.scores[player.scores.length - 1]
-									: undefined
+							const lastScore = player.scores[player.scores.length - 1]
+							const hasPlayed = player.scores.some((s) => s !== null)
 							const isWinner = winnerIds.has(player.id)
 
 							return (
 								<li
 									key={player.id}
 									className="pop relative flex min-w-0 flex-col rounded-2xl p-3 transition-transform sm:p-4"
-									style={{ background: playerColor(seat) }}
+									style={{ background: playerColor(player.colorIndex) }}
 								>
 									<div className="flex items-center justify-between gap-2">
 										<span className="truncate text-lg font-black">
 											{player.name}
 										</span>
-										<RemovePlayerDialog gameId={game.id} player={player} />
+										{!isOver && (
+											<RemovePlayerDialog gameId={game.id} player={player} />
+										)}
 									</div>
 									<span
 										key={player.total}
@@ -150,9 +159,11 @@ const NertzDetails = () => {
 									</span>
 									<div className="flex items-center justify-between gap-2 text-sm font-extrabold">
 										<span>
-											{lastScore === undefined
+											{!hasPlayed
 												? 'No rounds yet'
-												: `Last ${formatDelta(lastScore)}`}
+												: lastScore === null || lastScore === undefined
+													? 'Sat out last round'
+													: `Last ${formatDelta(lastScore)}`}
 										</span>
 										{game.rounds > 0 && (
 											<span className="inline-flex items-center gap-0.5">
@@ -168,14 +179,21 @@ const NertzDetails = () => {
 
 					{game.rounds > 0 && <RaceTrack game={game} />}
 
-					<div className="flex flex-col gap-3 sm:flex-row">
-						{!isOver && <AddRoundDialog game={game} className="w-full sm:flex-1" />}
-						<AddPlayerDialog id={game.id} className="h-14 sm:w-48" />
-					</div>
+					{!isOver && (
+						<div className="flex flex-col gap-3 sm:flex-row">
+							<AddRoundDialog game={game} className="w-full sm:flex-1" />
+							<AddPlayerDialog id={game.id} className="h-14 sm:w-48" />
+						</div>
+					)}
 
 					{game.rounds > 0 && (
 						<div className="space-y-3">
-							<h2 className="text-2xl">Round by round</h2>
+							<div className="flex flex-wrap items-baseline justify-between gap-2">
+								<h2 className="text-2xl">Round by round</h2>
+								<p className="text-sm font-bold text-muted-foreground">
+									Tap a round to fix or delete it.
+								</p>
+							</div>
 							<div className="pop overflow-x-auto rounded-2xl bg-white">
 								<table className="w-full border-collapse text-base">
 									<thead>
@@ -192,7 +210,7 @@ const NertzDetails = () => {
 													scope="col"
 													className="px-3 py-2 text-right font-black whitespace-nowrap"
 												>
-													R{round}
+													<EditRoundDialog game={game} round={round} />
 												</th>
 											))}
 											<th
@@ -204,10 +222,7 @@ const NertzDetails = () => {
 										</tr>
 									</thead>
 									<tbody>
-										{game.players.map((player, seat) => {
-											// A player who joined mid-game has no scores for the earlier rounds.
-											const missedRounds = game.rounds - player.scores.length
-
+										{game.players.map((player) => {
 											return (
 												<tr
 													key={player.id}
@@ -222,7 +237,9 @@ const NertzDetails = () => {
 																aria-hidden="true"
 																className="size-3.5 rounded-full border-2 border-ink"
 																style={{
-																	background: playerColor(seat),
+																	background: playerColor(
+																		player.colorIndex,
+																	),
 																}}
 															/>
 															{player.name}
@@ -233,11 +250,8 @@ const NertzDetails = () => {
 															key={`round-${round}`}
 															className="px-3 py-2 text-right font-bold tabular-nums"
 														>
-															{round > missedRounds
-																? player.scores[
-																		round - 1 - missedRounds
-																	]
-																: '–'}
+															{/* Blank for rounds they sat out (e.g. before joining). */}
+															{player.scores[round - 1] ?? '–'}
 														</td>
 													))}
 													<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-white px-3 py-2 text-right font-heading text-xl tabular-nums">

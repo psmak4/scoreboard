@@ -74,9 +74,7 @@ const NertzList = () => {
 										{winners.length > 0 ? (
 											<span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-sun px-2.5 py-0.5">
 												<TrophyIcon className="size-4" />
-												{winners.length === 1
-													? `${winners[0].name} won`
-													: `Tie: ${winners.map((p) => p.name).join(', ')}`}
+												{winners[0].name} won
 											</span>
 										) : (
 											<span className="rounded-full border-2 border-ink bg-butter px-2.5 py-0.5">
@@ -88,11 +86,13 @@ const NertzList = () => {
 									</div>
 									{game.players.length > 0 ? (
 										<ul className="flex flex-wrap gap-1.5" aria-label="Players">
-											{game.players.map((player, seat) => (
+											{game.players.map((player) => (
 												<li
 													key={player.id}
 													className="rounded-full border-2 border-ink px-2 py-0.5 text-xs font-extrabold"
-													style={{ background: playerColor(seat) }}
+													style={{
+														background: playerColor(player.colorIndex),
+													}}
 												>
 													{player.name}
 												</li>

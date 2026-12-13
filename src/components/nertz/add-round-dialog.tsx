@@ -81,7 +81,8 @@ const AddRoundDialog = ({ game, disabled = false, className }: Params) => {
 					<DialogHeader>
 						<DialogTitle>Round {roundNumber}</DialogTitle>
 						<DialogDescription>
-							Enter each player's score for this round. Scores can be negative.
+							+1 per card you played to the center, −2 per card left in your Nertz
+							pile.
 						</DialogDescription>
 					</DialogHeader>
 					<FieldGroup>
@@ -91,7 +92,7 @@ const AddRoundDialog = ({ game, disabled = false, className }: Params) => {
 									<span
 										aria-hidden="true"
 										className="size-4 rounded-full border-2 border-ink"
-										style={{ background: playerColor(index) }}
+										style={{ background: playerColor(player.colorIndex) }}
 									/>
 									{player.name}
 								</Label>
