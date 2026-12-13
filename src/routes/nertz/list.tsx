@@ -1,6 +1,6 @@
+import DeleteGameDialog from '@/components/nertz/delete-game-dialog'
 import { useNertzStore, addGame } from '@/stores/nertz-store'
 import { Button } from '@base-ui/react/button'
-import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 const NertzList = () => {
@@ -12,10 +12,6 @@ const NertzList = () => {
 
 		navigate(`/nertz/${newGameId}`)
 	}
-
-	useEffect(() => {
-		console.log('games', games)
-	}, [games])
 
 	if (games.size === 0) {
 		return (
@@ -31,9 +27,12 @@ const NertzList = () => {
 			<Button onClick={handleStartNewGameClick}>Start a new game!</Button>
 			<ul>
 				{[...games.entries()].map(([id, game]) => (
-					<li key={id}>
-						<Link to={`/nertz/${id}`}>{game.createdAt.toLocaleString()}</Link>
-						<div>Players: {game.players.length}</div>
+					<li key={id} className="flex items-center gap-4">
+						<div>
+							<Link to={`/nertz/${id}`}>{game.createdAt.toLocaleString()}</Link>
+							<div>Players: {game.players.length}</div>
+						</div>
+						<DeleteGameDialog game={game} />
 					</li>
 				))}
 			</ul>
