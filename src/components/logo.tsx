@@ -30,11 +30,10 @@ const Logo = () => {
 						<span
 							key={i}
 							className={cn(
-								'grid size-7 place-items-center rounded-[8px] border-2 border-ink font-heading text-lg leading-none text-ink transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-0 sm:size-9 sm:rounded-[10px] sm:border-3 sm:text-xl',
+								'grid size-7 place-items-center rounded-[8px] border-2 border-ink font-heading text-lg leading-none text-ink sm:size-9 sm:rounded-[10px] sm:border-3 sm:text-xl',
 								color,
 								tilt,
 							)}
-							style={{ transitionDelay: `${(w * tiles.length + i) * 25}ms` }}
 						>
 							{letter}
 						</span>
