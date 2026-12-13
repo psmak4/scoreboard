@@ -9,6 +9,10 @@ import Phase10List from './routes/phase10/list'
 import Phase10Details from './routes/phase10/details'
 import GolfList from './routes/golf/list'
 import GolfDetails from './routes/golf/details'
+import YahtzeeList from './routes/yahtzee/list'
+import YahtzeeDetails from './routes/yahtzee/details'
+import CribbageList from './routes/cribbage/list'
+import CribbageDetails from './routes/cribbage/details'
 import SpadesList from './routes/spades/list'
 import SpadesDetails from './routes/spades/details'
 
@@ -29,6 +33,14 @@ const App = () => {
 				<Route path="golf">
 					<Route index element={<GolfList />} />
 					<Route path={':id'} element={<GolfDetails />} />
+				</Route>
+				<Route path="yahtzee">
+					<Route index element={<YahtzeeList />} />
+					<Route path={':id'} element={<YahtzeeDetails />} />
+				</Route>
+				<Route path="cribbage">
+					<Route index element={<CribbageList />} />
+					<Route path={':id'} element={<CribbageDetails />} />
 				</Route>
 				<Route path="spades">
 					<Route index element={<SpadesList />} />

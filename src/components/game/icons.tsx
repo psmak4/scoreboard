@@ -131,6 +131,44 @@ export const GolfFlagCard = (props: SVGProps<SVGSVGElement>) => (
 	</svg>
 )
 
+/** A cribbage board with pegs and a card behind it, used as the Cribbage game art. */
+export const CribbageBoardArt = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 120 96" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round">
+			<rect
+				x="44"
+				y="8"
+				width="46"
+				height="66"
+				rx="8"
+				fill="#fff"
+				transform="rotate(14 67 74)"
+			/>
+			<rect
+				x="14"
+				y="40"
+				width="96"
+				height="34"
+				rx="12"
+				fill="var(--tangerine)"
+				transform="rotate(-8 62 57)"
+			/>
+		</g>
+		<g transform="rotate(-8 62 57)" fill="var(--ink)">
+			{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+				<g key={i}>
+					<circle cx={26 + i * 9} cy="51" r="2" />
+					<circle cx={26 + i * 9} cy="63" r="2" />
+				</g>
+			))}
+		</g>
+		<g transform="rotate(-8 62 57)" stroke="var(--ink)" strokeWidth={2.5}>
+			<rect x="49" y="35" width="7" height="17" rx="3.5" fill="var(--tomato)" />
+			<rect x="76" y="47" width="7" height="17" rx="3.5" fill="var(--sky)" />
+		</g>
+	</svg>
+)
+
 /** Two cards with a big spade on top, used as the Spades game art. */
 export const SpadeCards = (props: SVGProps<SVGSVGElement>) => (
 	<svg viewBox="0 0 120 96" aria-hidden="true" {...props}>

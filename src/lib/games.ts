@@ -3,5 +3,7 @@ export const GAMES = [
 	{ path: '/nertz', name: 'Nertz', color: 'var(--tomato)' },
 	{ path: '/phase10', name: 'Phase 10', color: 'var(--mint)' },
 	{ path: '/golf', name: 'Golf', color: 'var(--sky)' },
+	{ path: '/yahtzee', name: 'Yahtzee', color: 'var(--grape)' },
+	{ path: '/cribbage', name: 'Cribbage', color: 'var(--tangerine)' },
 	{ path: '/spades', name: 'Spades', color: 'var(--bubblegum)' },
 ] as const
