@@ -30,3 +30,16 @@ export const ordinal = (n: number) => {
 	const v = n % 100
 	return n + (suffixes[(v - 20) % 10] ?? suffixes[v] ?? suffixes[0])
 }
+
+/** Ranks by total, lowest first (for games where low score wins); ties share a rank. */
+export const rankByLowestTotal = <T extends { total: number }>(players: T[]) => {
+	const sorted = [...players].sort((a, b) => a.total - b.total)
+	return sorted.map((player) => ({
+		player,
+		rank: sorted.findIndex((p) => p.total === player.total) + 1,
+	}))
+}
+
+/** "Ann", "Ann & Bob", "Ann, Bob & Cy" */
+export const joinNames = (names: string[]) =>
+	names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} & ${names.at(-1)}`

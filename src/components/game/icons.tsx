@@ -94,3 +94,39 @@ export const PhaseTenCards = (props: SVGProps<SVGSVGElement>) => (
 		</text>
 	</svg>
 )
+
+/** A card with a golf flag on it, used as the Golf game art. */
+export const GolfFlagCard = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 120 96" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round">
+			<rect
+				x="26"
+				y="14"
+				width="50"
+				height="70"
+				rx="8"
+				fill="var(--mint)"
+				transform="rotate(-12 51 84)"
+			/>
+			<rect
+				x="44"
+				y="10"
+				width="50"
+				height="70"
+				rx="8"
+				fill="#fff"
+				transform="rotate(8 69 80)"
+			/>
+		</g>
+		<g
+			transform="rotate(8 69 80)"
+			stroke="var(--ink)"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		>
+			<ellipse cx="69" cy="64" rx="15" ry="5" fill="var(--mint)" strokeWidth={3} />
+			<path d="M66 64V26" strokeWidth={3.5} />
+			<path d="M66 26l17 7-17 7z" fill="var(--tomato)" strokeWidth={3} />
+		</g>
+	</svg>
+)
