@@ -1,10 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router'
-import { cn } from '@/lib/utils'
-
-const links = [
-	{ to: '/', label: 'Games', end: true },
-	{ to: '/nertz', label: 'Nertz', end: false },
-]
+import { Link, Outlet } from 'react-router'
+import GamesMenu from '@/components/games-menu'
 
 const RootLayout = () => {
 	return (
@@ -23,25 +18,7 @@ const RootLayout = () => {
 						</span>
 						<span className="font-heading text-2xl tracking-wide">Scoreboard</span>
 					</Link>
-					<div className="flex items-center gap-1.5">
-						{links.map(({ to, label, end }) => (
-							<NavLink
-								key={to}
-								to={to}
-								end={end}
-								className={({ isActive }) =>
-									cn(
-										'rounded-xl border-3 px-3 py-1.5 text-base font-extrabold outline-none transition-colors focus-visible:ring-4 focus-visible:ring-ring/60',
-										isActive
-											? 'border-ink bg-sun shadow-[3px_3px_0_var(--ink)]'
-											: 'border-transparent hover:bg-ink/8',
-									)
-								}
-							>
-								{label}
-							</NavLink>
-						))}
-					</div>
+					<GamesMenu />
 				</nav>
 			</header>
 			<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
