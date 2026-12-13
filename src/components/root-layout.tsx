@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router'
 import GamesMenu from '@/components/games-menu'
+import Logo from '@/components/logo'
 
 const RootLayout = () => {
 	return (
@@ -8,15 +9,10 @@ const RootLayout = () => {
 				<nav className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 pt-4 sm:px-6">
 					<Link
 						to="/"
-						className="group flex items-center gap-2 rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
+						aria-label="Scoreboard home"
+						className="group flex items-center rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
 					>
-						<span
-							aria-hidden="true"
-							className="grid size-9 -rotate-8 place-items-center rounded-[10px] border-3 border-ink bg-tomato font-heading text-xl text-ink transition-transform group-hover:rotate-6"
-						>
-							S
-						</span>
-						<span className="font-heading text-2xl tracking-wide">Scoreboard</span>
+						<Logo />
 					</Link>
 					<GamesMenu />
 				</nav>
