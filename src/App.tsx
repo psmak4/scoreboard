@@ -9,6 +9,9 @@ import Phase10List from './routes/phase10/list'
 import Phase10Details from './routes/phase10/details'
 import GolfList from './routes/golf/list'
 import GolfDetails from './routes/golf/details'
+import RoundGameList from './routes/round-game/list'
+import RoundGameDetails from './routes/round-game/details'
+import { ROUND_GAMES } from './lib/round-games'
 
 const App = () => {
 	return (
@@ -28,6 +31,16 @@ const App = () => {
 					<Route index element={<GolfList />} />
 					<Route path={':id'} element={<GolfDetails />} />
 				</Route>
+				{/* Uno, Rummy, Gin Rummy and Rummikub share one set of screens. */}
+				{ROUND_GAMES.map((config) => (
+					<Route key={config.key} path={config.path.slice(1)}>
+						<Route index element={<RoundGameList key={config.key} config={config} />} />
+						<Route
+							path={':id'}
+							element={<RoundGameDetails key={config.key} config={config} />}
+						/>
+					</Route>
+				))}
 				<Route path="*" element={<NotFoundPage />} />
 			</Route>
 		</Routes>

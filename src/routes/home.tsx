@@ -4,6 +4,8 @@ import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { useGolfStore } from '@/stores/golf-store'
 import { Link } from 'react-router'
+import RoundGameHomeCard from '@/components/round-game/home-card'
+import { ROUND_GAMES } from '@/lib/round-games'
 
 const HomePage = () => {
 	const gameCount = useNertzStore((state) => state.games.size)
@@ -80,6 +82,10 @@ const HomePage = () => {
 						</Button>
 					</div>
 				</article>
+
+				{ROUND_GAMES.map((config) => (
+					<RoundGameHomeCard key={config.key} config={config} />
+				))}
 
 				<article className="flex min-h-48 flex-col items-center justify-center gap-1 rounded-3xl border-3 border-dashed border-ink/40 p-5 text-center">
 					<h2 className="text-2xl text-ink/70">More games soon</h2>
