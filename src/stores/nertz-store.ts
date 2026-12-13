@@ -4,11 +4,11 @@ import { v4 as uuidv4 } from 'uuid'
 
 type NertzPlayer = {
 	name: string
-	scores: Number[]
+	scores: number[]
 	total: number
 }
 
-type NertzGame = {
+export type NertzGame = {
 	id: string
 	createdAt: Date
 	rounds: number
@@ -110,10 +110,28 @@ export const deletePlayer = (name: string, id: string) => {
 	useNertzStore.setState({ games })
 }
 
+/**
+ * Returns the players who have won the game: once anyone's total reaches the
+ * target score, the player(s) with the highest total win. Empty while the game
+ * is still going.
+ */
+export const getWinners = (game: NertzGame): NertzPlayer[] => {
+	const reachedTarget = game.players.some((p) => p.total >= game.targetScore)
+	if (!reachedTarget) return []
+
+	const highest = Math.max(...game.players.map((p) => p.total))
+	return game.players.filter((p) => p.total === highest)
+}
+
 export const addRound = (scores: number[], id: string) => {
 	const games = new Map(useNertzStore.getState().games)
 	const game = games.get(id)
 	if (!game) return
+
+	if (scores.length !== game.players.length || scores.some((s) => !Number.isFinite(s))) {
+		throw new Error('Enter a score for every player')
+	}
+	if (getWinners(game).length > 0) throw new Error('This game is already over')
 
 	// Map over players to create new player and scores references
 	const updatedPlayers = game.players.map((player, index) => {
