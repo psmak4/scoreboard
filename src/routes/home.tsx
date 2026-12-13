@@ -83,7 +83,7 @@ const HomePage = () => {
 					</div>
 				</article>
 
-				<article className="pop relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-grape p-5 shadow-[6px_6px_0_var(--ink)]">
+				<article className="pop relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-bubblegum p-5 shadow-[6px_6px_0_var(--ink)]">
 					<SpadeCards className="absolute -top-2 -right-4 w-36 rotate-6" />
 					<div className="pr-28">
 						<h2 className="text-4xl">Spades</h2>
