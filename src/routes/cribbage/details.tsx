@@ -1,3 +1,5 @@
+import BackLink from '@/components/game/back-link'
+import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
@@ -19,8 +21,8 @@ import {
 	useCribbageStore,
 	type CribbageGame,
 } from '@/stores/cribbage-store'
-import { ArrowLeftIcon, Undo2Icon } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Undo2Icon } from 'lucide-react'
+import { useParams } from 'react-router'
 
 type Params = {
 	id: string
@@ -28,16 +30,6 @@ type Params = {
 
 /** Pegging scores come in small steps, so these are one tap. */
 const QUICK_POINTS = [1, 2, 3, 4, 5, 6]
-
-const BackLink = () => (
-	<Link
-		to={'/cribbage'}
-		className="inline-flex items-center gap-1 rounded-lg font-extrabold underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/60"
-	>
-		<ArrowLeftIcon className="size-4" strokeWidth={3} />
-		All games
-	</Link>
-)
 
 /** Every peg move, newest first, with the running total after it. Tap one to fix it. */
 const History = ({ game }: { game: CribbageGame }) => {
@@ -98,19 +90,7 @@ const CribbageDetails = () => {
 	const games = useCribbageStore((state) => state.games)
 	const game = games.get(id)
 
-	if (!game) {
-		return (
-			<section className="space-y-4">
-				<BackLink />
-				<div className="pop rounded-3xl bg-white p-6">
-					<h1 className="text-3xl">Game not found</h1>
-					<p className="mt-1 font-bold text-muted-foreground">
-						It may have been deleted on this device.
-					</p>
-				</div>
-			</section>
-		)
-	}
+	if (!game) return <GameNotFound backTo="/cribbage" />
 
 	const { scores, winnerId } = tallyPegs(game)
 	const winner = game.players.find((p) => p.id === winnerId)
@@ -123,7 +103,7 @@ const CribbageDetails = () => {
 
 	return (
 		<section className="space-y-6">
-			<BackLink />
+			<BackLink to="/cribbage" />
 
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Cribbage</h1>

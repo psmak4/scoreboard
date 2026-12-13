@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Link, Outlet } from 'react-router'
 import GamesMenu from '@/components/games-menu'
 import Logo from '@/components/logo'
@@ -18,7 +19,10 @@ const RootLayout = () => {
 				</nav>
 			</header>
 			<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
-				<Outlet />
+				{/* Each game's pages load on first visit; they're small, so show nothing meanwhile. */}
+				<Suspense fallback={null}>
+					<Outlet />
+				</Suspense>
 			</main>
 			<footer className="mx-auto w-full max-w-4xl px-4 pb-6 text-sm font-bold text-muted-foreground sm:px-6">
 				<Link

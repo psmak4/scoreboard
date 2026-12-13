@@ -1,3 +1,5 @@
+import BackLink from '@/components/game/back-link'
+import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import Confetti from '@/components/game/confetti'
 import { TrophyIcon } from '@/components/game/icons'
@@ -21,22 +23,12 @@ import {
 	type Phase10Game,
 	type Phase10Player,
 } from '@/stores/phase10-store'
-import { ArrowLeftIcon, CheckIcon } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { CheckIcon } from 'lucide-react'
+import { useParams } from 'react-router'
 
 type Params = {
 	id: string
 }
-
-const BackLink = () => (
-	<Link
-		to={'/phase10'}
-		className="inline-flex items-center gap-1 rounded-lg font-extrabold underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/60"
-	>
-		<ArrowLeftIcon className="size-4" strokeWidth={3} />
-		All games
-	</Link>
-)
 
 const pointsLabel = (n: number) => `${n} ${n === 1 ? 'pt' : 'pts'}`
 
@@ -107,19 +99,7 @@ const Phase10Details = () => {
 	const games = usePhase10Store((state) => state.games)
 	const game = games.get(id)
 
-	if (!game) {
-		return (
-			<section className="space-y-4">
-				<BackLink />
-				<div className="pop rounded-3xl bg-white p-6">
-					<h1 className="text-3xl">Game not found</h1>
-					<p className="mt-1 font-bold text-muted-foreground">
-						It may have been deleted on this device.
-					</p>
-				</div>
-			</section>
-		)
-	}
+	if (!game) return <GameNotFound backTo="/phase10" />
 
 	const outcome = getOutcome(game)
 	const isOver = outcome.status !== 'playing'
@@ -129,7 +109,7 @@ const Phase10Details = () => {
 
 	return (
 		<section className="space-y-6">
-			<BackLink />
+			<BackLink to="/phase10" />
 
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Phase 10</h1>
