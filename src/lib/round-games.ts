@@ -1,0 +1,195 @@
+/**
+ * Uno, Rummy, Gin Rummy and Rummikub all score the same way at heart: one
+ * player wins each hand and the points come from what's left in the other
+ * players' hands. They share one store and one set of screens; this file holds
+ * what makes each game different.
+ */
+
+export type RoundGameKey = 'uno' | 'rummy' | 'gin' | 'rummikub'
+
+/**
+ * How one hand is entered and scored.
+ * - `collect`: pick who went out, enter what's left in everyone else's hand;
+ *   the winner scores the sum (Uno, Rummy).
+ * - `zero-sum`: like `collect`, but the losers also lose their own count, and
+ *   the winner may hold tiles too when the pool ran dry (Rummikub).
+ * - `single`: pick who won the hand and enter the points they scored, bonuses
+ *   included (Gin Rummy).
+ */
+export type EntryMode = 'collect' | 'zero-sum' | 'single'
+
+/**
+ * How the game ends.
+ * - `target`: first to reach the target with the outright highest total wins;
+ *   a tie for the lead keeps play going.
+ * - `rounds`: after a set number of hands the highest total wins; ties share.
+ */
+export type GoalKind = 'target' | 'rounds'
+
+export type RoundGameConfig = {
+	key: RoundGameKey
+	path: string
+	name: string
+	color: string
+	/** Picture on the home card and empty list: a playing card or a tile, with a label. */
+	art: { shape: 'card' | 'tile'; label: string; fill: string }
+	/** One line for the home page card. */
+	blurb: string
+	/** Shown on the empty list page. */
+	emptyHint: string
+	/** "hand" or "round": what the game calls one deal. */
+	handWord: string
+	minPlayers: number
+	maxPlayers: number
+	entry: EntryMode
+	/** What the entered numbers are, e.g. "card points left in hand". */
+	pointsLabel: string
+	/** Help text in the score dialog. */
+	entryHint: string
+	/** Highest number one field accepts; only catches typos. */
+	maxPoints: number
+	/** Rummy only: going out in one turn ("going rummy") doubles the hand. */
+	canDouble?: boolean
+	goal: {
+		kind: GoalKind
+		default: number
+		min: number
+		max: number
+		presets: number[]
+	}
+}
+
+export const UNO: RoundGameConfig = {
+	key: 'uno',
+	path: '/uno',
+	name: 'Uno',
+	color: 'var(--sun)',
+	art: { shape: 'card', label: '+2', fill: 'var(--tomato)' },
+	blurb: 'Match colors and numbers, then shed your hand. Win hands to bank your rivals’ cards. First to 500 wins.',
+	emptyHint: 'Deal seven cards each and flip the top card.',
+	handWord: 'hand',
+	minPlayers: 2,
+	maxPlayers: 10,
+	entry: 'collect',
+	pointsLabel: 'Card points left',
+	entryHint:
+		'Pick who went out, then count each other hand: number cards at face value, Skip, Reverse and Draw Two 20, Wilds 50. The winner scores it all.',
+	maxPoints: 2000,
+	goal: { kind: 'target', default: 500, min: 50, max: 5000, presets: [250, 500, 1000] },
+}
+
+export const RUMMY: RoundGameConfig = {
+	key: 'rummy',
+	path: '/rummy',
+	name: 'Rummy',
+	color: 'var(--grape)',
+	art: { shape: 'card', label: 'A♠', fill: 'var(--sun)' },
+	blurb: 'Meld sets and runs, then go out. Win hands to collect what’s left in everyone else’s. First to 100 wins.',
+	emptyHint: 'Deal the cards, flip one to start the discard pile.',
+	handWord: 'hand',
+	minPlayers: 2,
+	maxPlayers: 6,
+	entry: 'collect',
+	pointsLabel: 'Card points left',
+	entryHint:
+		'Pick who went out, then count each other hand: face cards 10, aces 1, the rest at face value. The winner scores it all.',
+	maxPoints: 500,
+	canDouble: true,
+	goal: { kind: 'target', default: 100, min: 25, max: 2000, presets: [100, 150, 250, 500] },
+}
+
+/** Gin Rummy end-of-game bonuses; they don't count toward reaching the target. */
+export const GIN_GAME_BONUS = 100
+export const GIN_SHUTOUT_GAME_BONUS = 200
+export const GIN_BOX_BONUS = 25
+
+export const GIN: RoundGameConfig = {
+	key: 'gin',
+	path: '/gin',
+	name: 'Gin Rummy',
+	color: 'var(--bubblegum)',
+	art: { shape: 'card', label: 'Gin', fill: 'var(--mint)' },
+	blurb: 'Two players race to knock or go gin. First to 100 wins, then the bonuses pile on.',
+	emptyHint: 'Deal ten cards each and turn the top card up.',
+	handWord: 'hand',
+	minPlayers: 2,
+	maxPlayers: 2,
+	entry: 'single',
+	pointsLabel: 'Points for the hand',
+	entryHint:
+		'Pick who scored and enter their points for the hand: the deadwood difference on a knock, plus 25 for gin or an undercut. Skip hands that end in a draw.',
+	maxPoints: 250,
+	goal: { kind: 'target', default: 100, min: 25, max: 1000, presets: [100, 150, 250] },
+}
+
+export const RUMMIKUB: RoundGameConfig = {
+	key: 'rummikub',
+	path: '/rummikub',
+	name: 'Rummikub',
+	color: 'var(--tangerine)',
+	art: { shape: 'tile', label: '13', fill: '#fff' },
+	blurb: 'Build runs and groups of tiles. Losers pay for what’s left on their rack. Highest total after the last round wins.',
+	emptyHint: 'Everyone draws fourteen tiles and sets up their rack.',
+	handWord: 'round',
+	minPlayers: 2,
+	maxPlayers: 4,
+	entry: 'zero-sum',
+	pointsLabel: 'Tiles left on rack',
+	entryHint:
+		'Pick who went out and add up each rack (jokers 30). Everyone else loses their total and the winner gains it all. If the pool ran out, pick the lowest rack and enter it too.',
+	maxPoints: 500,
+	goal: { kind: 'rounds', default: 4, min: 1, max: 50, presets: [3, 4, 5, 8] },
+}
+
+export const ROUND_GAMES = [UNO, RUMMY, GIN, RUMMIKUB] as const
+
+/** One hand as entered; per-player scores are derived with `scoreRound`. */
+export type RoundEntry = {
+	/** Who went out (or scored, in Gin Rummy). */
+	winnerId: string
+	/**
+	 * The numbers typed in, by player id. `collect`: every player but the winner.
+	 * `zero-sum`: everyone, the winner too (0 unless the pool ran out).
+	 * `single`: everyone; only the winner's number is above 0.
+	 */
+	points: Record<string, number>
+	/** Rummy: the winner went out in one turn, so the hand counts double. */
+	doubled?: boolean
+}
+
+/** What each player scored on one hand, by player id. Players who weren't in it are left out. */
+export const scoreRound = (config: RoundGameConfig, round: RoundEntry): Record<string, number> => {
+	const { winnerId, points } = round
+	const scores: Record<string, number> = {}
+
+	switch (config.entry) {
+		case 'collect': {
+			let sum = 0
+			for (const [id, p] of Object.entries(points)) {
+				if (id === winnerId) continue
+				scores[id] = 0
+				sum += p
+			}
+			scores[winnerId] = sum * (round.doubled ? 2 : 1)
+			break
+		}
+		case 'zero-sum': {
+			const base = points[winnerId] ?? 0
+			let sum = 0
+			for (const [id, p] of Object.entries(points)) {
+				if (id === winnerId) continue
+				const owed = Math.max(0, p - base)
+				scores[id] = owed === 0 ? 0 : -owed
+				sum += owed
+			}
+			scores[winnerId] = sum
+			break
+		}
+		case 'single':
+			for (const id of Object.keys(points)) scores[id] = 0
+			scores[winnerId] = points[winnerId] ?? 0
+			break
+	}
+
+	return scores
+}
