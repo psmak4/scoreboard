@@ -7,6 +7,8 @@ import NertzList from './routes/nertz/list'
 import NertzDetails from './routes/nertz/details'
 import Phase10List from './routes/phase10/list'
 import Phase10Details from './routes/phase10/details'
+import GolfList from './routes/golf/list'
+import GolfDetails from './routes/golf/details'
 
 const App = () => {
 	return (
@@ -21,6 +23,10 @@ const App = () => {
 				<Route path="phase10">
 					<Route index element={<Phase10List />} />
 					<Route path={':id'} element={<Phase10Details />} />
+				</Route>
+				<Route path="golf">
+					<Route index element={<GolfList />} />
+					<Route path={':id'} element={<GolfDetails />} />
 				</Route>
 				<Route path="*" element={<NotFoundPage />} />
 			</Route>

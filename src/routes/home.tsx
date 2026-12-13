@@ -1,12 +1,14 @@
-import { CardFan, PhaseTenCards } from '@/components/game/icons'
+import { CardFan, GolfFlagCard, PhaseTenCards } from '@/components/game/icons'
 import { Button } from '@/components/ui/button'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
+import { useGolfStore } from '@/stores/golf-store'
 import { Link } from 'react-router'
 
 const HomePage = () => {
 	const gameCount = useNertzStore((state) => state.games.size)
 	const phase10Count = usePhase10Store((state) => state.games.size)
+	const golfCount = useGolfStore((state) => state.games.size)
 
 	return (
 		<section className="space-y-6">
@@ -53,6 +55,27 @@ const HomePage = () => {
 								: `${phase10Count} saved ${phase10Count === 1 ? 'game' : 'games'}`}
 						</span>
 						<Button size="lg" nativeButton={false} render={<Link to="/phase10" />}>
+							Play
+						</Button>
+					</div>
+				</article>
+
+				<article className="pop relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-sky p-5 shadow-[6px_6px_0_var(--ink)]">
+					<GolfFlagCard className="absolute -top-2 -right-4 w-36 rotate-6" />
+					<div className="pr-28">
+						<h2 className="text-4xl">Golf</h2>
+						<p className="mt-1 font-bold">
+							Swap and flip to build the lowest hand. Fewest points after the last
+							hole wins.
+						</p>
+					</div>
+					<div className="mt-auto flex items-center justify-between gap-3">
+						<span className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+							{golfCount === 0
+								? 'No games yet'
+								: `${golfCount} saved ${golfCount === 1 ? 'game' : 'games'}`}
+						</span>
+						<Button size="lg" nativeButton={false} render={<Link to="/golf" />}>
 							Play
 						</Button>
 					</div>
