@@ -1,8 +1,5 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
-import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { createGameStore, newPlayer } from '@/lib/game-store'
 
 /** One side of the board: a single player, or a team of two sharing a peg. */
 export type CribbagePlayer = {
@@ -27,10 +24,6 @@ export type CribbageGame = {
 	pegs: CribbagePeg[]
 }
 
-type CribbageState = {
-	games: Map<string, CribbageGame>
-}
-
 /** Once around the board twice plus the game hole. */
 export const WINNING_SCORE = 121
 /** Losers who haven't passed this line when the game ends are skunked. */
@@ -48,28 +41,16 @@ export const MAX_PEG_POINTS = 29
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
 
-export const useCribbageStore = create<CribbageState>()(
-	persist(
-		() => ({
-			games: new Map<string, CribbageGame>(),
-		}),
-		{
-			name: 'scoreboard-cribbage-games',
-			version: STORE_VERSION,
-			storage: mapAndDateStorage<CribbageState>(),
-		},
-	),
-)
+const store = createGameStore<CribbageGame>({
+	name: 'scoreboard-cribbage-games',
+	version: STORE_VERSION,
+})
+const { getGame, updateGame } = store
 
-/** Runs `update` on a copy of the game and saves the result. */
-const updateGame = (id: string, update: (game: CribbageGame) => CribbageGame) => {
-	const games = new Map(useCribbageStore.getState().games)
-	const game = games.get(id)
-	if (!game) return
+export const useCribbageStore = store.useStore
+export const deleteGame = store.deleteGame
 
-	games.set(id, update(game))
-	useCribbageStore.setState({ games })
-}
+export const addGame = () => store.addGame({ players: [], pegs: [] })
 
 export type CribbageScore = {
 	/** Where the front peg is, capped at 121. */
@@ -117,30 +98,8 @@ export const getWinner = (game: CribbageGame) => {
 
 export const isGameOver = (game: CribbageGame) => getWinner(game) !== undefined
 
-export const addGame = () => {
-	const newGame: CribbageGame = {
-		id: uuidv4(),
-		createdAt: new Date(),
-		players: [],
-		pegs: [],
-	}
-
-	const games = new Map(useCribbageStore.getState().games)
-	games.set(newGame.id, newGame)
-	useCribbageStore.setState({ games })
-
-	return newGame.id
-}
-
-export const deleteGame = (id: string) => {
-	const games = new Map(useCribbageStore.getState().games)
-	games.delete(id)
-
-	useCribbageStore.setState({ games })
-}
-
 export const addPlayer = (name: string, id: string) => {
-	const game = useCribbageStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 
 	// It's a race, so nobody can start partway around the board.
@@ -151,28 +110,13 @@ export const addPlayer = (name: string, id: string) => {
 		throw new Error(`Cribbage has at most ${MAX_SIDES} pegs. Play in teams for four or six.`)
 	}
 
-	const trimmedName = name.trim()
-	if (trimmedName === '') throw new Error('Enter a name')
+	const player: CribbagePlayer = newPlayer(name, game.players)
 
-	const lowerName = trimmedName.toLowerCase()
-	const existing = game.players.find((p) => p.name.toLowerCase() === lowerName)
-	if (existing) throw new Error(`${existing.name} is already in this game`)
-
-	// The first color nobody at the table has, so each player keeps theirs.
-	const used = new Set(game.players.map((p) => p.colorIndex))
-	const free = Array.from({ length: PLAYER_COLOR_COUNT }, (_, i) => i).find((i) => !used.has(i))
-
-	const newPlayer: CribbagePlayer = {
-		id: uuidv4(),
-		name: trimmedName,
-		colorIndex: free ?? game.players.length % PLAYER_COLOR_COUNT,
-	}
-
-	updateGame(id, (g) => ({ ...g, players: [...g.players, newPlayer] }))
+	updateGame(id, (g) => ({ ...g, players: [...g.players, player] }))
 }
 
 export const deletePlayer = (playerId: string, id: string) => {
-	const game = useCribbageStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error("The game is over, so players can't be removed")
 
@@ -192,7 +136,7 @@ const validatePoints = (points: number) => {
 
 /** Moves a player's peg forward. */
 export const addPeg = (playerId: string, points: number, id: string) => {
-	const game = useCribbageStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 
 	validatePoints(points)
@@ -212,7 +156,7 @@ export const undoLastPeg = (id: string) => {
  * it, those moves couldn't have happened, so it's refused.
  */
 export const editPeg = (pegId: string, points: number, playerId: string, id: string) => {
-	const game = useCribbageStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 
 	validatePoints(points)

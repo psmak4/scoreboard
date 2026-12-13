@@ -1,8 +1,4 @@
-import { create, type StoreApi, type UseBoundStore } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { v4 as uuidv4 } from 'uuid'
-import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { createGameStore, newPlayer } from '@/lib/game-store'
 import {
 	ROUND_GAMES,
 	scoreRound,
@@ -37,72 +33,29 @@ export type ScoredPlayer = RoundPlayer & {
 	handsWon: number
 }
 
-type RoundGameState = {
-	games: Map<string, RoundGame>
-}
-
-type RoundGameStore = UseBoundStore<StoreApi<RoundGameState>>
-
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
 
-const makeStore = (key: RoundGameKey): RoundGameStore =>
-	create<RoundGameState>()(
-		persist(() => ({ games: new Map<string, RoundGame>() }), {
-			name: `scoreboard-${key}-games`,
-			version: STORE_VERSION,
-			storage: mapAndDateStorage<RoundGameState>(),
-		}),
-	)
+const makeStore = (key: RoundGameKey) =>
+	createGameStore<RoundGame>({ name: `scoreboard-${key}-games`, version: STORE_VERSION })
 
 const STORES = Object.fromEntries(ROUND_GAMES.map((c) => [c.key, makeStore(c.key)])) as Record<
 	RoundGameKey,
-	RoundGameStore
+	ReturnType<typeof makeStore>
 >
 
 /** The store hook for one game: `const useStore = roundGameStore(UNO)`. */
-export const roundGameStore = (config: RoundGameConfig) => STORES[config.key]
+export const roundGameStore = (config: RoundGameConfig) => STORES[config.key].useStore
 
-/** Runs `update` on a copy of the game and saves the result. */
-const updateGame = (
-	config: RoundGameConfig,
-	id: string,
-	update: (game: RoundGame) => RoundGame,
-) => {
-	const store = STORES[config.key]
-	const games = new Map(store.getState().games)
-	const game = games.get(id)
-	if (!game) return
+const getGame = (config: RoundGameConfig, id: string) => STORES[config.key].getGame(id)
 
-	games.set(id, update(game))
-	store.setState({ games })
-}
+const updateGame = (config: RoundGameConfig, id: string, update: (game: RoundGame) => RoundGame) =>
+	STORES[config.key].updateGame(id, update)
 
-const getGame = (config: RoundGameConfig, id: string) => STORES[config.key].getState().games.get(id)
+export const addGame = (config: RoundGameConfig) =>
+	STORES[config.key].addGame({ players: [], rounds: [], goal: config.goal.default })
 
-export const addGame = (config: RoundGameConfig) => {
-	const newGame: RoundGame = {
-		id: uuidv4(),
-		createdAt: new Date(),
-		players: [],
-		rounds: [],
-		goal: config.goal.default,
-	}
-
-	const store = STORES[config.key]
-	const games = new Map(store.getState().games)
-	games.set(newGame.id, newGame)
-	store.setState({ games })
-
-	return newGame.id
-}
-
-export const deleteGame = (config: RoundGameConfig, id: string) => {
-	const store = STORES[config.key]
-	const games = new Map(store.getState().games)
-	games.delete(id)
-	store.setState({ games })
-}
+export const deleteGame = (config: RoundGameConfig, id: string) => STORES[config.key].deleteGame(id)
 
 /** Everyone's per-hand scores and totals, in seat order. */
 export const scorePlayers = (config: RoundGameConfig, game: RoundGame): ScoredPlayer[] => {
@@ -161,24 +114,9 @@ export const addPlayer = (config: RoundGameConfig, name: string, id: string) => 
 		throw new Error(`Players can only join before the first ${config.handWord} is scored.`)
 	}
 
-	const trimmedName = name.trim()
-	if (trimmedName === '') throw new Error('Enter a name')
+	const player: RoundPlayer = newPlayer(name, game.players)
 
-	const lowerName = trimmedName.toLowerCase()
-	const existing = game.players.find((p) => p.name.toLowerCase() === lowerName)
-	if (existing) throw new Error(`${existing.name} is already in this game`)
-
-	// The first color nobody at the table has, so each player keeps theirs.
-	const used = new Set(game.players.map((p) => p.colorIndex))
-	const free = Array.from({ length: PLAYER_COLOR_COUNT }, (_, i) => i).find((i) => !used.has(i))
-
-	const newPlayer: RoundPlayer = {
-		id: uuidv4(),
-		name: trimmedName,
-		colorIndex: free ?? game.players.length % PLAYER_COLOR_COUNT,
-	}
-
-	updateGame(config, id, (g) => ({ ...g, players: [...g.players, newPlayer] }))
+	updateGame(config, id, (g) => ({ ...g, players: [...g.players, player] }))
 }
 
 /** True when players can still be added to this game. */

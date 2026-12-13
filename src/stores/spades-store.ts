@@ -1,7 +1,5 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { createGameStore } from '@/lib/game-store'
 
 /** Spades is played by two teams of two partners. */
 export type SpadesTeam = {
@@ -42,10 +40,6 @@ export type SpadesGame = {
 	targetScore: number
 }
 
-type SpadesState = {
-	games: Map<string, SpadesGame>
-}
-
 export const TRICKS_PER_HAND = 13
 export const DEFAULT_TARGET_SCORE = 500
 export const MIN_TARGET_SCORE = 100
@@ -58,28 +52,14 @@ export const BLIND_NIL_POINTS = 200
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
 
-export const useSpadesStore = create<SpadesState>()(
-	persist(
-		() => ({
-			games: new Map<string, SpadesGame>(),
-		}),
-		{
-			name: 'scoreboard-spades-games',
-			version: STORE_VERSION,
-			storage: mapAndDateStorage<SpadesState>(),
-		},
-	),
-)
+const store = createGameStore<SpadesGame>({
+	name: 'scoreboard-spades-games',
+	version: STORE_VERSION,
+})
+const { getGame, updateGame } = store
 
-/** Runs `update` on a copy of the game and saves the result. */
-const updateGame = (id: string, update: (game: SpadesGame) => SpadesGame) => {
-	const games = new Map(useSpadesStore.getState().games)
-	const game = games.get(id)
-	if (!game) return
-
-	games.set(id, update(game))
-	useSpadesStore.setState({ games })
-}
+export const useSpadesStore = store.useStore
+export const deleteGame = store.deleteGame
 
 const newTeam = (name: string, colorIndex: number): SpadesTeam => ({
 	id: uuidv4(),
@@ -88,29 +68,13 @@ const newTeam = (name: string, colorIndex: number): SpadesTeam => ({
 	colorIndex,
 })
 
-export const addGame = () => {
-	const newGame: SpadesGame = {
-		id: uuidv4(),
-		createdAt: new Date(),
+export const addGame = () =>
+	store.addGame({
 		// Tomato and sky: the two player colors furthest apart.
 		teams: [newTeam('Team 1', 0), newTeam('Team 2', 3)],
 		hands: [],
 		targetScore: DEFAULT_TARGET_SCORE,
-	}
-
-	const games = new Map(useSpadesStore.getState().games)
-	games.set(newGame.id, newGame)
-	useSpadesStore.setState({ games })
-
-	return newGame.id
-}
-
-export const deleteGame = (id: string) => {
-	const games = new Map(useSpadesStore.getState().games)
-	games.delete(id)
-
-	useSpadesStore.setState({ games })
-}
+	})
 
 /** A partner's name, or "Partner 1"/"Partner 2" when it was left blank. */
 export const seatName = (team: SpadesTeam, seat: number) =>
@@ -282,7 +246,7 @@ const validateHand = (hand: SpadesHand, game: SpadesGame) => {
 }
 
 export const addHand = (hand: SpadesHand, id: string) => {
-	const game = useSpadesStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error('This game is already over')
 
@@ -292,7 +256,7 @@ export const addHand = (hand: SpadesHand, id: string) => {
 
 /** Replaces hand `number` (1-based). */
 export const editHand = (number: number, hand: SpadesHand, id: string) => {
-	const game = useSpadesStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (number < 1 || number > game.hands.length) throw new Error("That hand doesn't exist")
 
@@ -305,7 +269,7 @@ export const editHand = (number: number, hand: SpadesHand, id: string) => {
 
 /** Removes hand `number` (1-based); later hands move up. */
 export const deleteHand = (number: number, id: string) => {
-	const game = useSpadesStore.getState().games.get(id)
+	const game = getGame(id)
 	if (!game) return
 	if (number < 1 || number > game.hands.length) throw new Error("That hand doesn't exist")
 

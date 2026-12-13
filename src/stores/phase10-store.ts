@@ -1,8 +1,4 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { v4 as uuidv4 } from 'uuid'
-import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { createGameStore, newPlayer } from '@/lib/game-store'
 
 /** The ten phases, in order, as printed on the official Mattel rules. */
 export const PHASES = [
@@ -50,10 +46,6 @@ export type Phase10Game = {
 	tiebreakWinnerId: string | null
 }
 
-type Phase10State = {
-	games: Map<string, Phase10Game>
-}
-
 /**
  * Cards left in hand cost 5 (1–9), 10 (10–12), 15 (Skip) or 25 (Wild), so a
  * hand's points are always a multiple of 5. The cap is generous: a full
@@ -65,18 +57,14 @@ export const MAX_ROUND_POINTS = 500
 /** Bump this and add a `migrate` whenever the persisted shape changes. */
 const STORE_VERSION = 1
 
-export const usePhase10Store = create<Phase10State>()(
-	persist(
-		() => ({
-			games: new Map<string, Phase10Game>(),
-		}),
-		{
-			name: 'scoreboard-phase10-games',
-			version: STORE_VERSION,
-			storage: mapAndDateStorage<Phase10State>(),
-		},
-	),
-)
+const store = createGameStore<Phase10Game>({
+	name: 'scoreboard-phase10-games',
+	version: STORE_VERSION,
+})
+const { getGame, saveGame } = store
+
+export const usePhase10Store = store.useStore
+export const deleteGame = store.deleteGame
 
 /* ---------- Derived values ---------- */
 
@@ -173,66 +161,27 @@ const withTiebreakChecked = (game: Phase10Game): Phase10Game => {
 }
 
 /** Runs `update` on a copy of the game, checks it, and saves the result. */
-const updateGame = (id: string, update: (game: Phase10Game) => Phase10Game) => {
-	const games = new Map(usePhase10Store.getState().games)
-	const game = games.get(id)
-	if (!game) return
+const updateGame = (id: string, update: (game: Phase10Game) => Phase10Game) =>
+	store.updateGame(id, (game) => {
+		const updated = withTiebreakChecked(update(game))
+		validateGame(updated)
+		return updated
+	})
 
-	const updated = withTiebreakChecked(update(game))
-	validateGame(updated)
-	games.set(id, updated)
-	usePhase10Store.setState({ games })
-}
-
-const getGame = (id: string) => usePhase10Store.getState().games.get(id)
-
-export const addGame = () => {
-	const newGame: Phase10Game = {
-		id: uuidv4(),
-		createdAt: new Date(),
-		rounds: 0,
-		players: [],
-		tiebreakWinnerId: null,
-	}
-
-	const games = new Map(usePhase10Store.getState().games)
-	games.set(newGame.id, newGame)
-	usePhase10Store.setState({ games })
-
-	return newGame.id
-}
-
-export const deleteGame = (id: string) => {
-	const games = new Map(usePhase10Store.getState().games)
-	games.delete(id)
-	usePhase10Store.setState({ games })
-}
+export const addGame = () => store.addGame({ rounds: 0, players: [], tiebreakWinnerId: null })
 
 export const addPlayer = (name: string, id: string) => {
 	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error("The game is over, so players can't join")
 
-	const trimmedName = name.trim()
-	if (trimmedName === '') throw new Error('Enter a name')
-
-	const lowerName = trimmedName.toLowerCase()
-	const existing = game.players.find((p) => p.name.toLowerCase() === lowerName)
-	if (existing) throw new Error(`${existing.name} is already in this game`)
-
-	// The first color nobody at the table has, so each player keeps theirs.
-	const used = new Set(game.players.map((p) => p.colorIndex))
-	const free = Array.from({ length: PLAYER_COLOR_COUNT }, (_, i) => i).find((i) => !used.has(i))
-
-	const newPlayer: Phase10Player = {
-		id: uuidv4(),
-		name: trimmedName,
+	const player: Phase10Player = {
+		...newPlayer(name, game.players),
 		// They sat out every round played before they joined, and start on phase 1.
 		results: Array<null>(game.rounds).fill(null),
-		colorIndex: free ?? game.players.length % PLAYER_COLOR_COUNT,
 	}
 
-	updateGame(id, (g) => ({ ...g, players: [...g.players, newPlayer] }))
+	updateGame(id, (g) => ({ ...g, players: [...g.players, player] }))
 }
 
 export const deletePlayer = (playerId: string, id: string) => {
@@ -336,7 +285,5 @@ export const setTiebreakWinner = (playerId: string | null, id: string) => {
 		}
 	}
 
-	const games = new Map(usePhase10Store.getState().games)
-	games.set(id, { ...game, tiebreakWinnerId: playerId })
-	usePhase10Store.setState({ games })
+	saveGame({ ...game, tiebreakWinnerId: playerId })
 }
