@@ -1,0 +1,59 @@
+import type { SVGProps } from 'react'
+
+export const TrophyIcon = (props: SVGProps<SVGSVGElement>) => (
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2.4}
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+		{...props}
+	>
+		<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
+		<path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
+	</svg>
+)
+
+/** A little fanned hand of cards, used as the Nertz game art. */
+export const CardFan = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 120 96" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round">
+			<rect
+				x="22"
+				y="14"
+				width="46"
+				height="66"
+				rx="8"
+				fill="#fff"
+				transform="rotate(-18 45 80)"
+			/>
+			<rect
+				x="37"
+				y="10"
+				width="46"
+				height="66"
+				rx="8"
+				fill="var(--sun)"
+				transform="rotate(-2 60 76)"
+			/>
+			<rect
+				x="52"
+				y="14"
+				width="46"
+				height="66"
+				rx="8"
+				fill="#fff"
+				transform="rotate(16 75 80)"
+			/>
+		</g>
+		<path
+			d="M80 40c-4-5-11-1-7 5l7 8 7-8c4-6-3-10-7-5z"
+			fill="var(--tomato)"
+			stroke="var(--ink)"
+			strokeWidth={2.5}
+			transform="rotate(16 75 80)"
+		/>
+	</svg>
+)
