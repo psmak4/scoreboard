@@ -2,7 +2,8 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
 
-type NertzPlayer = {
+export type NertzPlayer = {
+	id: string
 	name: string
 	scores: number[]
 	total: number
@@ -20,6 +21,28 @@ type NertzState = {
 	games: Map<string, NertzGame>
 }
 
+/** Bump this and extend `migrate` below whenever the persisted shape changes. */
+const STORE_VERSION = 1
+
+/**
+ * Brings saved state from an older version up to date.
+ * v0 -> v1: players had no id (they were keyed by name), so give each one an id.
+ */
+const migrate = (persistedState: unknown, version: number) => {
+	const state = persistedState as NertzState
+	if (version < 1 && state?.games instanceof Map) {
+		const games = new Map<string, NertzGame>()
+		for (const [gameId, game] of state.games) {
+			games.set(gameId, {
+				...game,
+				players: game.players.map((p) => ({ ...p, id: p.id ?? uuidv4() })),
+			})
+		}
+		return { ...state, games }
+	}
+	return state
+}
+
 export const useNertzStore = create<NertzState>()(
 	persist(
 		() => ({
@@ -27,6 +50,8 @@ export const useNertzStore = create<NertzState>()(
 		}),
 		{
 			name: 'scoreboard-nertz-games',
+			version: STORE_VERSION,
+			migrate,
 			storage: createJSONStorage(() => localStorage, {
 				replacer: (_key, value) => {
 					if (value instanceof Map) {
@@ -37,9 +62,13 @@ export const useNertzStore = create<NertzState>()(
 					}
 					return value
 				},
-				reviver: (_key, value: any) => {
+				reviver: (key, value: any) => {
 					if (value && value.__type === 'Map') {
 						return new Map(value.value)
+					}
+					// JSON has no Date type, so createdAt is saved as an ISO string.
+					if (key === 'createdAt' && typeof value === 'string') {
+						return new Date(value)
 					}
 					return value
 				},
@@ -78,11 +107,16 @@ export const addPlayer = (name: string, id: string) => {
 	const game = games.get(id)
 	if (!game) return
 
-	const player = game.players.find((p) => p.name === name)
-	if (player) throw new Error('A player with that name already exists')
+	const trimmedName = name.trim()
+	if (trimmedName === '') throw new Error('Enter a name')
+
+	const lowerName = trimmedName.toLowerCase()
+	const existing = game.players.find((p) => p.name.toLowerCase() === lowerName)
+	if (existing) throw new Error(`${existing.name} is already in this game`)
 
 	const newPlayer: NertzPlayer = {
-		name,
+		id: uuidv4(),
+		name: trimmedName,
 		scores: [],
 		total: 0,
 	}
@@ -96,7 +130,7 @@ export const addPlayer = (name: string, id: string) => {
 	useNertzStore.setState({ games })
 }
 
-export const deletePlayer = (name: string, id: string) => {
+export const deletePlayer = (playerId: string, id: string) => {
 	const games = new Map(useNertzStore.getState().games)
 	const game = games.get(id)
 	if (!game) return
@@ -104,7 +138,7 @@ export const deletePlayer = (name: string, id: string) => {
 	// Create a new game object with the filtered players array
 	games.set(id, {
 		...game,
-		players: game.players.filter((p) => p.name !== name),
+		players: game.players.filter((p) => p.id !== playerId),
 	})
 
 	useNertzStore.setState({ games })

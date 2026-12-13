@@ -78,7 +78,7 @@ const AddRoundDialog = ({ game, disabled = false }: Params) => {
 					</DialogHeader>
 					<FieldGroup>
 						{game.players.map((player, index) => (
-							<Field key={player.name}>
+							<Field key={player.id}>
 								<Label htmlFor={`score-${index}`}>{player.name}</Label>
 								<Input
 									id={`score-${index}`}

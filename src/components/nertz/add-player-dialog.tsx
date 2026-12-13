@@ -9,7 +9,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '@/components/ui/dialog'
-import { Field, FieldGroup } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { addPlayer } from '@/stores/nertz-store'
@@ -22,31 +22,32 @@ type Params = {
 const AddPlayerDialog = ({ id }: Params) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [name, setName] = useState<string>('')
+	const [error, setError] = useState<string>('')
 
 	const handleNameChange = (e: ChangeEvent<HTMLInputElement>) => {
 		e.preventDefault()
 
 		setName(e.target.value)
+		setError('')
 	}
 
 	const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
-
-		if (name === '') return
 
 		try {
 			addPlayer(name, id)
 			setName('')
 			setIsOpen(false)
 		} catch (error) {
-			if (error instanceof Error) {
-				console.log(error.message)
-			}
+			if (error instanceof Error) setError(error.message)
 		}
 	}
 
 	const handleOpenChange = (open: boolean) => {
-		if (!open) setName('')
+		if (!open) {
+			setName('')
+			setError('')
+		}
 		setIsOpen(open)
 	}
 
@@ -66,9 +67,18 @@ const AddPlayerDialog = ({ id }: Params) => {
 						<DialogDescription>Add a new player to the game.</DialogDescription>
 					</DialogHeader>
 					<FieldGroup>
-						<Field>
+						<Field data-invalid={error ? true : undefined}>
 							<Label htmlFor="name">Name</Label>
-							<Input id="name" name="name" value={name} onChange={handleNameChange} />
+							<Input
+								id="name"
+								name="name"
+								autoComplete="off"
+								value={name}
+								onChange={handleNameChange}
+								aria-invalid={error ? true : undefined}
+								aria-describedby={error ? 'name-error' : undefined}
+							/>
+							<FieldError id="name-error">{error}</FieldError>
 						</Field>
 					</FieldGroup>
 					<DialogFooter>

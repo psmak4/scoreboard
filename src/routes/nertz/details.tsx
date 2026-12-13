@@ -32,7 +32,7 @@ const NertzDetails = () => {
 
 	const winners = getWinners(game)
 	const isOver = winners.length > 0
-	const winnerNames = new Set(winners.map((p) => p.name))
+	const winnerIds = new Set(winners.map((p) => p.id))
 	const roundNumbers = Array.from({ length: game.rounds }, (_, idx) => idx + 1)
 
 	return (
@@ -65,11 +65,11 @@ const NertzDetails = () => {
 					{game.players.map((player) => {
 						// A player who joined mid-game has no scores for the earlier rounds.
 						const missedRounds = game.rounds - player.scores.length
-						const isWinner = winnerNames.has(player.name)
+						const isWinner = winnerIds.has(player.id)
 
 						return (
 							<TableRow
-								key={player.name}
+								key={player.id}
 								className={isWinner ? 'font-semibold' : undefined}
 							>
 								<TableCell>
@@ -85,7 +85,7 @@ const NertzDetails = () => {
 								))}
 								<TableCell>{player.total}</TableCell>
 								<TableCell>
-									<Button onClick={() => deletePlayer(player.name, game.id)}>
+									<Button onClick={() => deletePlayer(player.id, game.id)}>
 										Delete
 									</Button>
 								</TableCell>
