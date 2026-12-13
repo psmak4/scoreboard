@@ -1,0 +1,342 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import { v4 as uuidv4 } from 'uuid'
+import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
+import { mapAndDateStorage } from '@/lib/persist-storage'
+
+/** The ten phases, in order, as printed on the official Mattel rules. */
+export const PHASES = [
+	'2 sets of 3',
+	'1 set of 3 + 1 run of 4',
+	'1 set of 4 + 1 run of 4',
+	'1 run of 7',
+	'1 run of 8',
+	'1 run of 9',
+	'2 sets of 4',
+	'7 cards of 1 color',
+	'1 set of 5 + 1 set of 2',
+	'1 set of 5 + 1 set of 3',
+] as const
+
+export const PHASE_COUNT = PHASES.length
+
+/** One player's hand: the penalty points left in their hand, and whether they made their phase. */
+export type Phase10Result = {
+	points: number
+	completed: boolean
+}
+
+export type Phase10Player = {
+	id: string
+	name: string
+	/**
+	 * One entry per round of the game, so `results[i]` is round i + 1. A player
+	 * who joined mid-game has `null` for the rounds before they joined.
+	 */
+	results: (Phase10Result | null)[]
+	/** Which player color they got when they joined, so it never shifts. */
+	colorIndex: number
+}
+
+export type Phase10Game = {
+	id: string
+	createdAt: Date
+	rounds: number
+	players: Phase10Player[]
+	/**
+	 * When players finish phase 10 in the same hand with the same lowest total,
+	 * they replay phase 10 and the first to go out wins. This is that player.
+	 */
+	tiebreakWinnerId: string | null
+}
+
+type Phase10State = {
+	games: Map<string, Phase10Game>
+}
+
+/**
+ * Cards left in hand cost 5 (1–9), 10 (10–12), 15 (Skip) or 25 (Wild), so a
+ * hand's points are always a multiple of 5. The cap is generous: a full
+ * 11-card hand of Wilds is 275.
+ */
+export const POINTS_STEP = 5
+export const MAX_ROUND_POINTS = 500
+
+/** Bump this and add a `migrate` whenever the persisted shape changes. */
+const STORE_VERSION = 1
+
+export const usePhase10Store = create<Phase10State>()(
+	persist(
+		() => ({
+			games: new Map<string, Phase10Game>(),
+		}),
+		{
+			name: 'scoreboard-phase10-games',
+			version: STORE_VERSION,
+			storage: mapAndDateStorage<Phase10State>(),
+		},
+	),
+)
+
+/* ---------- Derived values ---------- */
+
+export const totalPoints = (player: Phase10Player) =>
+	player.results.reduce((sum, r) => sum + (r?.points ?? 0), 0)
+
+/** How many phases the player has made, counting only the first `rounds` rounds. */
+export const phasesDone = (player: Phase10Player, rounds = player.results.length) =>
+	Math.min(PHASE_COUNT, player.results.slice(0, rounds).filter((r) => r?.completed).length)
+
+/** The phase the player is working on (1–10), or 10 once they've made it. */
+export const currentPhase = (player: Phase10Player, rounds?: number) =>
+	Math.min(PHASE_COUNT, phasesDone(player, rounds) + 1)
+
+export const hasFinished = (player: Phase10Player) => phasesDone(player) >= PHASE_COUNT
+
+export type Phase10Outcome =
+	| { status: 'playing' }
+	/** Finishers tied on the lowest total; they replay phase 10. */
+	| { status: 'tied'; tied: Phase10Player[] }
+	| { status: 'won'; winner: Phase10Player; viaTiebreak: boolean }
+
+/**
+ * The game ends at the end of the hand in which anyone makes phase 10. Of the
+ * players who made it, the lowest total wins. If those totals tie, the tied
+ * players replay phase 10 and the first one to go out wins.
+ */
+export const getOutcome = (game: Phase10Game): Phase10Outcome => {
+	const finishers = game.players.filter(hasFinished)
+	if (finishers.length === 0) return { status: 'playing' }
+
+	const lowest = Math.min(...finishers.map(totalPoints))
+	const leaders = finishers.filter((p) => totalPoints(p) === lowest)
+	if (leaders.length === 1) return { status: 'won', winner: leaders[0], viaTiebreak: false }
+
+	const tiebreakWinner = leaders.find((p) => p.id === game.tiebreakWinnerId)
+	if (tiebreakWinner) return { status: 'won', winner: tiebreakWinner, viaTiebreak: true }
+	return { status: 'tied', tied: leaders }
+}
+
+export const isGameOver = (game: Phase10Game) => getOutcome(game).status !== 'playing'
+
+/**
+ * Ranks players: more phases made is better, then fewer points. Players level
+ * on both share a rank (1, 2, 2, 4); a game's winner is always ranked first.
+ */
+export const rankPlayers = (game: Phase10Game) => {
+	const outcome = getOutcome(game)
+	const winnerId = outcome.status === 'won' ? outcome.winner.id : null
+	const key = (p: Phase10Player) => ({
+		won: p.id === winnerId ? 1 : 0,
+		done: phasesDone(p),
+		points: totalPoints(p),
+	})
+	const compare = (a: Phase10Player, b: Phase10Player) => {
+		const ka = key(a)
+		const kb = key(b)
+		return kb.won - ka.won || kb.done - ka.done || ka.points - kb.points
+	}
+	const sorted = [...game.players].sort(compare)
+	return sorted.map((player) => ({
+		player,
+		rank: sorted.findIndex((p) => compare(p, player) === 0) + 1,
+	}))
+}
+
+/* ---------- Updates ---------- */
+
+/**
+ * Throws a message to show the user if the game's rounds don't add up: once
+ * anyone makes phase 10 the game is over, so that has to be the last round.
+ */
+const validateGame = (game: Phase10Game) => {
+	for (const player of game.players) {
+		if (!hasFinished(player)) continue
+		const finishedInRound = player.results.findIndex(
+			(_, i) => phasesDone(player, i + 1) >= PHASE_COUNT,
+		)
+		if (finishedInRound + 1 < game.rounds) {
+			throw new Error(
+				`That has ${player.name} making phase 10 in round ${finishedInRound + 1}, which would have ended the game. Delete the rounds after it first.`,
+			)
+		}
+	}
+}
+
+/** Clears a tiebreak result that no longer applies after the rounds changed. */
+const withTiebreakChecked = (game: Phase10Game): Phase10Game => {
+	if (game.tiebreakWinnerId === null) return game
+	const outcome = getOutcome({ ...game, tiebreakWinnerId: null })
+	const stillTied =
+		outcome.status === 'tied' && outcome.tied.some((p) => p.id === game.tiebreakWinnerId)
+	return stillTied ? game : { ...game, tiebreakWinnerId: null }
+}
+
+/** Runs `update` on a copy of the game, checks it, and saves the result. */
+const updateGame = (id: string, update: (game: Phase10Game) => Phase10Game) => {
+	const games = new Map(usePhase10Store.getState().games)
+	const game = games.get(id)
+	if (!game) return
+
+	const updated = withTiebreakChecked(update(game))
+	validateGame(updated)
+	games.set(id, updated)
+	usePhase10Store.setState({ games })
+}
+
+const getGame = (id: string) => usePhase10Store.getState().games.get(id)
+
+export const addGame = () => {
+	const newGame: Phase10Game = {
+		id: uuidv4(),
+		createdAt: new Date(),
+		rounds: 0,
+		players: [],
+		tiebreakWinnerId: null,
+	}
+
+	const games = new Map(usePhase10Store.getState().games)
+	games.set(newGame.id, newGame)
+	usePhase10Store.setState({ games })
+
+	return newGame.id
+}
+
+export const deleteGame = (id: string) => {
+	const games = new Map(usePhase10Store.getState().games)
+	games.delete(id)
+	usePhase10Store.setState({ games })
+}
+
+export const addPlayer = (name: string, id: string) => {
+	const game = getGame(id)
+	if (!game) return
+	if (isGameOver(game)) throw new Error("The game is over, so players can't join")
+
+	const trimmedName = name.trim()
+	if (trimmedName === '') throw new Error('Enter a name')
+
+	const lowerName = trimmedName.toLowerCase()
+	const existing = game.players.find((p) => p.name.toLowerCase() === lowerName)
+	if (existing) throw new Error(`${existing.name} is already in this game`)
+
+	// The first color nobody at the table has, so each player keeps theirs.
+	const used = new Set(game.players.map((p) => p.colorIndex))
+	const free = Array.from({ length: PLAYER_COLOR_COUNT }, (_, i) => i).find((i) => !used.has(i))
+
+	const newPlayer: Phase10Player = {
+		id: uuidv4(),
+		name: trimmedName,
+		// They sat out every round played before they joined, and start on phase 1.
+		results: Array<null>(game.rounds).fill(null),
+		colorIndex: free ?? game.players.length % PLAYER_COLOR_COUNT,
+	}
+
+	updateGame(id, (g) => ({ ...g, players: [...g.players, newPlayer] }))
+}
+
+export const deletePlayer = (playerId: string, id: string) => {
+	const game = getGame(id)
+	if (!game) return
+	if (isGameOver(game)) throw new Error("The game is over, so players can't be removed")
+
+	updateGame(id, (g) => {
+		const players = g.players.filter((p) => p.id !== playerId)
+		// Drop rounds nobody left at the table played (all of them, if no one is left).
+		const keep = Array.from({ length: g.rounds }, (_, i) =>
+			players.some((p) => p.results[i] !== null && p.results[i] !== undefined),
+		)
+		return {
+			...g,
+			rounds: keep.filter(Boolean).length,
+			players: players.map((p) => ({
+				...p,
+				results: p.results.filter((_, i) => keep[i]),
+			})),
+		}
+	})
+}
+
+/** Throws a message to show the user if any points aren't allowed. */
+const validateResults = (results: Phase10Result[]) => {
+	if (results.some((r) => !Number.isInteger(r.points))) {
+		throw new Error('Enter whole-number points for every player.')
+	}
+	if (results.some((r) => r.points < 0 || r.points > MAX_ROUND_POINTS)) {
+		throw new Error(`Points must be between 0 and ${MAX_ROUND_POINTS}.`)
+	}
+	if (results.some((r) => r.points % POINTS_STEP !== 0)) {
+		throw new Error('Points come in fives: 5 per 1–9, 10 per 10–12, 15 per Skip, 25 per Wild.')
+	}
+}
+
+/** Scores the next round. `results` lines up with the game's players. */
+export const addRound = (results: Phase10Result[], id: string) => {
+	const game = getGame(id)
+	if (!game) return
+	if (isGameOver(game)) throw new Error('This game is already over')
+	if (results.length !== game.players.length) {
+		throw new Error('Enter points for every player.')
+	}
+	validateResults(results)
+
+	updateGame(id, (g) => ({
+		...g,
+		rounds: g.rounds + 1,
+		players: g.players.map((p, i) => ({ ...p, results: [...p.results, results[i]] })),
+	}))
+}
+
+/**
+ * Replaces round `round` (1-based). `results` lines up with the players; a
+ * `null` keeps a player's entry blank (they sat that round out).
+ */
+export const editRound = (round: number, results: (Phase10Result | null)[], id: string) => {
+	const game = getGame(id)
+	if (!game) return
+	if (round < 1 || round > game.rounds) throw new Error("That round doesn't exist")
+	if (results.length !== game.players.length || results.every((r) => r === null)) {
+		throw new Error('Enter points for at least one player.')
+	}
+	validateResults(results.filter((r): r is Phase10Result => r !== null))
+
+	updateGame(id, (g) => ({
+		...g,
+		players: g.players.map((p, i) => ({
+			...p,
+			results: p.results.map((r, idx) => (idx === round - 1 ? results[i] : r)),
+		})),
+	}))
+}
+
+/** Removes round `round` (1-based) from the game; later rounds move up. */
+export const deleteRound = (round: number, id: string) => {
+	const game = getGame(id)
+	if (!game) return
+	if (round < 1 || round > game.rounds) throw new Error("That round doesn't exist")
+
+	updateGame(id, (g) => ({
+		...g,
+		rounds: g.rounds - 1,
+		players: g.players.map((p) => ({
+			...p,
+			results: p.results.filter((_, idx) => idx !== round - 1),
+		})),
+	}))
+}
+
+/** Records who went out first when tied players replayed phase 10 (or `null` to undo it). */
+export const setTiebreakWinner = (playerId: string | null, id: string) => {
+	const game = getGame(id)
+	if (!game) return
+	if (playerId !== null) {
+		const outcome = getOutcome({ ...game, tiebreakWinnerId: null })
+		if (outcome.status !== 'tied' || !outcome.tied.some((p) => p.id === playerId)) {
+			throw new Error('Only a player tied for the win can win the replay.')
+		}
+	}
+
+	const games = new Map(usePhase10Store.getState().games)
+	games.set(id, { ...game, tiebreakWinnerId: playerId })
+	usePhase10Store.setState({ games })
+}

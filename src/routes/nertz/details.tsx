@@ -1,12 +1,19 @@
-import AddPlayerDialog from '@/components/nertz/add-player-dialog'
+import AddPlayerDialog from '@/components/game/add-player-dialog'
 import AddRoundDialog from '@/components/nertz/add-round-dialog'
 import EditRoundDialog from '@/components/nertz/edit-round-dialog'
-import RemovePlayerDialog from '@/components/nertz/remove-player-dialog'
+import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import TargetScoreDialog from '@/components/nertz/target-score-dialog'
 import Confetti from '@/components/game/confetti'
 import { TrophyIcon } from '@/components/game/icons'
 import { ordinal, playerColor, rankByTotal } from '@/lib/player-colors'
-import { getWinners, isTiedAtTarget, useNertzStore, type NertzGame } from '@/stores/nertz-store'
+import {
+	addPlayer,
+	deletePlayer,
+	getWinners,
+	isTiedAtTarget,
+	useNertzStore,
+	type NertzGame,
+} from '@/stores/nertz-store'
 import { ArrowLeftIcon } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 
@@ -124,7 +131,7 @@ const NertzDetails = () => {
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add everyone at the table, then score the first round.
 					</p>
-					<AddPlayerDialog id={game.id} />
+					<AddPlayerDialog onAdd={(name) => addPlayer(name, game.id)} />
 				</div>
 			) : (
 				<>
@@ -148,7 +155,11 @@ const NertzDetails = () => {
 											{player.name}
 										</span>
 										{!isOver && (
-											<RemovePlayerDialog gameId={game.id} player={player} />
+											<RemovePlayerDialog
+												name={player.name}
+												losing={`their ${player.total} points`}
+												onRemove={() => deletePlayer(player.id, game.id)}
+											/>
 										)}
 									</div>
 									<span
@@ -182,7 +193,10 @@ const NertzDetails = () => {
 					{!isOver && (
 						<div className="flex flex-col gap-3 sm:flex-row">
 							<AddRoundDialog game={game} className="w-full sm:flex-1" />
-							<AddPlayerDialog id={game.id} className="h-14 sm:w-48" />
+							<AddPlayerDialog
+								onAdd={(name) => addPlayer(name, game.id)}
+								className="h-14 sm:w-48"
+							/>
 						</div>
 					)}
 

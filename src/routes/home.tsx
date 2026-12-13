@@ -1,10 +1,12 @@
-import { CardFan } from '@/components/game/icons'
+import { CardFan, PhaseTenCards } from '@/components/game/icons'
 import { Button } from '@/components/ui/button'
 import { useNertzStore } from '@/stores/nertz-store'
+import { usePhase10Store } from '@/stores/phase10-store'
 import { Link } from 'react-router'
 
 const HomePage = () => {
 	const gameCount = useNertzStore((state) => state.games.size)
+	const phase10Count = usePhase10Store((state) => state.games.size)
 
 	return (
 		<section className="space-y-6">
@@ -31,6 +33,26 @@ const HomePage = () => {
 								: `${gameCount} saved ${gameCount === 1 ? 'game' : 'games'}`}
 						</span>
 						<Button size="lg" nativeButton={false} render={<Link to="/nertz" />}>
+							Play
+						</Button>
+					</div>
+				</article>
+
+				<article className="pop relative flex flex-col gap-4 overflow-hidden rounded-3xl bg-mint p-5 shadow-[6px_6px_0_var(--ink)]">
+					<PhaseTenCards className="absolute -top-2 -right-4 w-36 rotate-6" />
+					<div className="pr-28">
+						<h2 className="text-4xl">Phase 10</h2>
+						<p className="mt-1 font-bold">
+							Work through ten phases of sets and runs. First to finish phase 10 wins.
+						</p>
+					</div>
+					<div className="mt-auto flex items-center justify-between gap-3">
+						<span className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+							{phase10Count === 0
+								? 'No games yet'
+								: `${phase10Count} saved ${phase10Count === 1 ? 'game' : 'games'}`}
+						</span>
+						<Button size="lg" nativeButton={false} render={<Link to="/phase10" />}>
 							Play
 						</Button>
 					</div>

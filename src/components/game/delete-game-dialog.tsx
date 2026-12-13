@@ -10,14 +10,14 @@ import {
 	DialogTrigger,
 } from '@/components/ui/dialog'
 import { Trash2Icon } from 'lucide-react'
-import { deleteGame, type NertzGame } from '@/stores/nertz-store'
 
 type Params = {
-	game: NertzGame
+	createdAt: Date
+	onDelete: () => void
 }
 
-const DeleteGameDialog = ({ game }: Params) => {
-	const startedAt = game.createdAt.toLocaleString()
+const DeleteGameDialog = ({ createdAt, onDelete }: Params) => {
+	const startedAt = createdAt.toLocaleString()
 
 	return (
 		<Dialog>
@@ -42,7 +42,7 @@ const DeleteGameDialog = ({ game }: Params) => {
 				</DialogHeader>
 				<DialogFooter>
 					<DialogClose render={<Button variant="outline">Cancel</Button>} />
-					<Button variant="destructive" onClick={() => deleteGame(game.id)}>
+					<Button variant="destructive" onClick={onDelete}>
 						Delete Game
 					</Button>
 				</DialogFooter>

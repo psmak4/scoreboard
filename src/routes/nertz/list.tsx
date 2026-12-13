@@ -1,8 +1,8 @@
-import DeleteGameDialog from '@/components/nertz/delete-game-dialog'
+import DeleteGameDialog from '@/components/game/delete-game-dialog'
 import { CardFan, TrophyIcon } from '@/components/game/icons'
 import { Button } from '@/components/ui/button'
 import { playerColor } from '@/lib/player-colors'
-import { useNertzStore, addGame, getWinners } from '@/stores/nertz-store'
+import { useNertzStore, addGame, deleteGame, getWinners } from '@/stores/nertz-store'
 import { Link, useNavigate } from 'react-router'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
@@ -105,7 +105,10 @@ const NertzList = () => {
 									)}
 								</div>
 								<div className="relative z-10">
-									<DeleteGameDialog game={game} />
+									<DeleteGameDialog
+										createdAt={game.createdAt}
+										onDelete={() => deleteGame(game.id)}
+									/>
 								</div>
 							</li>
 						)

@@ -9,35 +9,35 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '@/components/ui/dialog'
-import { deletePlayer, type NertzPlayer } from '@/stores/nertz-store'
 import { XIcon } from 'lucide-react'
 
 type Params = {
-	gameId: string
-	player: NertzPlayer
+	name: string
+	/** What leaves the game with them, e.g. "their 42 points". */
+	losing: string
+	onRemove: () => void
 }
 
-const RemovePlayerDialog = ({ gameId, player }: Params) => {
+const RemovePlayerDialog = ({ name, losing, onRemove }: Params) => {
 	return (
 		<Dialog>
 			<DialogTrigger
 				render={
-					<Button variant="outline" size="icon-xs" aria-label={`Remove ${player.name}`}>
+					<Button variant="outline" size="icon-xs" aria-label={`Remove ${name}`}>
 						<XIcon strokeWidth={3} />
 					</Button>
 				}
 			/>
 			<DialogContent className="sm:max-w-sm">
 				<DialogHeader>
-					<DialogTitle>Remove {player.name}?</DialogTitle>
+					<DialogTitle>Remove {name}?</DialogTitle>
 					<DialogDescription>
-						{player.name} and their {player.total} points will leave this game. This
-						can't be undone.
+						{name} and {losing} will leave this game. This can't be undone.
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
 					<DialogClose render={<Button variant="outline">Keep them</Button>} />
-					<Button variant="destructive" onClick={() => deletePlayer(player.id, gameId)}>
+					<Button variant="destructive" onClick={onRemove}>
 						Remove
 					</Button>
 				</DialogFooter>
