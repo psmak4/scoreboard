@@ -63,7 +63,7 @@ tomato "S" tile in `favicon.svg`.
   `scoreboard-settings`), the Screen Wake Lock API keeps the phone from dimming, and the lock is
   asked for again whenever the page comes back into view (`src/lib/wake-lock.ts`). Browsers
   without the API get no switch.
-- **Loading:** lazy pages show `src/components/page-loading.tsx` (bobbing SCORE tiles, still under
+- **Loading:** lazy pages show `src/components/page-loading.tsx` (bobbing SCOREBOARD tiles, still under
   reduced motion) after a short delay.
 - **Errors:** each page sits in its own error boundary (reset on navigation), with a last-resort
   one around the whole app. The error screen never touches storage: Try again reloads, Go home
