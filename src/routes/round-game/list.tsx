@@ -5,35 +5,48 @@ import SavedGamesList, {
 	WonBadge,
 } from '@/components/game/saved-games-list'
 import GameArt from '@/components/round-game/game-art'
-import { joinNames, rankByTotal } from '@/lib/player-colors'
+import { roundGameRecords } from '@/components/round-game/records'
 import type { GameEntry } from '@/lib/games'
+import { joinNames, rankByTotal } from '@/lib/player-colors'
 import type { RoundGameConfig } from '@/lib/round-games'
 import {
 	addGame,
 	deleteGame,
 	getWinners,
-	progressLabel,
 	roundGameStore,
 	scorePlayers,
 	summarizeGame,
+	type RoundGame,
 } from '@/stores/round-game-store'
 
+const progressLabel = (config: RoundGameConfig, game: RoundGame) => {
+	const played = game.rounds.length
+	if (config.goal.kind === 'rounds') {
+		return played === 0
+			? `${game.goal} ${config.handWord}s · Not started`
+			: `${played} of ${game.goal} ${config.handWord}s played`
+	}
+	if (played === 0) return `To ${game.goal} · Not started`
+	return `${played} ${played === 1 ? config.handWord : `${config.handWord}s`} · to ${game.goal}`
+}
+
 /**
- * Saved games for Uno, Rummy, Gin Rummy or Rummikub, newest first. Games with
- * landing page content in the registry get the full landing page.
+ * The page for Uno, Rummy, Gin Rummy or Rummikub: the full landing page when
+ * the registry gives the game `about` content, else a plain saved-games list.
  */
-const RoundGameList = ({ config, game }: { config: RoundGameConfig; game: GameEntry }) => {
+const RoundGameList = ({ config, game: entry }: { config: RoundGameConfig; game: GameEntry }) => {
 	const useStore = roundGameStore(config)
 	const games = useStore((state) => state.games)
 
-	if (game.about) {
+	if (entry.about) {
 		return (
 			<GameLanding
-				game={game}
+				game={entry}
 				games={games}
-				summarize={(g) => summarizeGame(config, g)}
+				summarize={(game) => summarizeGame(config, game)}
 				onNewGame={(table) => addGame(config, table)}
 				onDeleteGame={(id) => deleteGame(config, id)}
+				extraStats={roundGameRecords(config, games.values())}
 			/>
 		)
 	}

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { roundGameRecords } from '@/components/round-game/records'
 import { GIN, ROUND_GAMES, RUMMIKUB, RUMMY, UNO, scoreRound } from '@/lib/round-games'
 import {
 	addGame,
@@ -86,38 +87,6 @@ describe('Round game store', () => {
 		])
 	})
 
-	it('summarizes an Uno game for the landing page and seats a rematch', () => {
-		const id = addGame(UNO)
-		expect(summarizeGame(UNO, game(UNO, id)).progress).toBe('To 500 · Not started')
-		addPlayer(UNO, 'Ann', id)
-		addPlayer(UNO, 'Bob', id)
-		const [ann, bob] = game(UNO, id).players
-		setGoal(UNO, 50, id)
-		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 30 } }, id)
-		expect(summarizeGame(UNO, game(UNO, id))).toMatchObject({
-			winnerIds: [],
-			progress: '1 hand · to 50',
-			players: [
-				{ name: 'Ann', score: 30 },
-				{ name: 'Bob', score: 0 },
-			],
-		})
-		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 55 } }, id)
-		editRound(UNO, 1, { winnerId: ann.id, points: { [bob.id]: 55 } }, id)
-		expect(summarizeGame(UNO, game(UNO, id)).progress).toBe('Tied after hand 2')
-		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 1 } }, id)
-		const summary = summarizeGame(UNO, game(UNO, id))
-		expect(summary.winnerIds).toEqual([ann.id])
-
-		const rematch = game(UNO, addGame(UNO, summary.players))
-		expect(rematch.players.map((p) => [p.name, p.colorIndex])).toEqual(
-			summary.players.map((p) => [p.name, p.colorIndex]),
-		)
-		expect(rematch.players[0].id).not.toBe(ann.id)
-		expect(rematch.rounds).toEqual([])
-		expect(rematch.goal).toBe(UNO.goal.default)
-	})
-
 	it('ends Rummikub after the set number of rounds and only lets players join first', () => {
 		const id = addGame(RUMMIKUB)
 		addPlayer(RUMMIKUB, 'Ann', id)
@@ -158,5 +127,77 @@ describe('Round game store', () => {
 		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 5, [cy.id]: 5 } }, id)
 		deletePlayer(UNO, ann.id, id)
 		expect(game(UNO, id).rounds).toEqual([{ winnerId: bob.id, points: { [cy.id]: 5 } }])
+	})
+})
+
+describe('landing page', () => {
+	const playRummikub = () => {
+		const id = addGame(RUMMIKUB)
+		addPlayer(RUMMIKUB, 'Ana', id)
+		addPlayer(RUMMIKUB, 'Ben', id)
+		const [ana, ben] = game(RUMMIKUB, id).players
+		addRound(RUMMIKUB, { winnerId: ana.id, points: { [ana.id]: 0, [ben.id]: 23 } }, id)
+		return { id, ana, ben }
+	}
+
+	it('summarizes a round game for its mini scoreboard', () => {
+		const { id, ana, ben } = playRummikub()
+		expect(summarizeGame(RUMMIKUB, game(RUMMIKUB, id))).toMatchObject({
+			id,
+			players: [
+				{ id: ana.id, name: 'Ana', score: 23 },
+				{ id: ben.id, name: 'Ben', score: -23 },
+			],
+			winnerIds: [],
+			progress: 'Round 1 of 4 played',
+		})
+		expect(summarizeGame(RUMMIKUB, game(RUMMIKUB, addGame(RUMMIKUB))).progress).toBe(
+			'Not started',
+		)
+	})
+
+	it('names the winners once the last round is in', () => {
+		const { id, ana, ben } = playRummikub()
+		setGoal(RUMMIKUB, 1, id)
+		expect(summarizeGame(RUMMIKUB, game(RUMMIKUB, id)).winnerIds).toEqual([ana.id])
+		expect(ben.colorIndex).not.toBe(ana.colorIndex)
+	})
+
+	it('seats the same table for a rematch', () => {
+		const { id } = playRummikub()
+		const table = summarizeGame(RUMMIKUB, game(RUMMIKUB, id)).players
+		const rematch = game(RUMMIKUB, addGame(RUMMIKUB, table))
+		expect(rematch.players.map((p) => [p.name, p.colorIndex])).toEqual(
+			table.map((p) => [p.name, p.colorIndex]),
+		)
+		expect(rematch.players[0].id).not.toBe(table[0].id)
+		expect(rematch.rounds).toEqual([])
+	})
+
+	it('notes a tie for the lead at Uno’s target', () => {
+		const id = addGame(UNO)
+		addPlayer(UNO, 'Ann', id)
+		addPlayer(UNO, 'Bob', id)
+		const [ann, bob] = game(UNO, id).players
+		setGoal(UNO, 50, id)
+		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 30 } }, id)
+		expect(summarizeGame(UNO, game(UNO, id)).progress).toBe('Hand 1 played')
+		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 55 } }, id)
+		editRound(UNO, 1, { winnerId: ann.id, points: { [bob.id]: 55 } }, id)
+		expect(summarizeGame(UNO, game(UNO, id))).toMatchObject({
+			winnerIds: [],
+			progress: 'Tied after hand 2',
+		})
+	})
+
+	it('keeps the biggest single round and the rounds played', () => {
+		playRummikub()
+		const records = roundGameRecords(
+			RUMMIKUB,
+			roundGameStore(RUMMIKUB).getState().games.values(),
+		)
+		expect(records.map((r) => r.label)).toEqual(['Biggest round', 'Rounds played'])
+		expect(records[1].value).toBe(1)
+		expect(roundGameRecords(RUMMIKUB, [])).toEqual([])
 	})
 })

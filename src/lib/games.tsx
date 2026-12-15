@@ -8,7 +8,7 @@ import {
 } from '@/components/game/icons'
 import GameArt from '@/components/round-game/game-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
-import { UnoHeroArt } from '@/components/uno/hero-art'
+import { UNO_ABOUT } from '@/components/uno/about'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
@@ -66,31 +66,9 @@ export type GameEntry = {
 	Details: ComponentType
 }
 
-/** Landing page content for the round games; each one that has it gets the full landing page. */
+/** Landing page content for the round games, by key. A game left out gets the plain list. */
 const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
-	uno: {
-		tagline: 'Match a color, slam a Wild, and don’t forget to call it on your last card.',
-		facts: ['2–10 players', 'One deck', 'Race to 500'],
-		HeroArt: UnoHeroArt,
-		scoring: [
-			'Whoever goes out first wins the hand.',
-			'They score every card left in the other hands.',
-			'Number cards count face value. Skip, Reverse and Draw Two are 20.',
-			'Wilds and Wild Draw Fours are 50.',
-		],
-		houseRules: [
-			'Once anyone reaches 500, the highest total wins. Change the target in any game.',
-			'Tied for the lead? Deal another hand to break it.',
-			'Late arrivals can join mid-game. They start at 0.',
-			'Tap any hand to fix a score or delete it.',
-		],
-		description:
-			'Free Uno score keeper. Count up each hand, race to 500, see who’s leading and crown a champ. Works offline, nothing to sign up for.',
-		empty: {
-			title: 'No cards on the table',
-			hint: 'Shuffle up, deal seven each, flip the top card and start the first game.',
-		},
-	},
+	uno: UNO_ABOUT,
 }
 
 /** Uno, Rummy, Gin Rummy and Rummikub share one set of screens, set up by their config. */
@@ -202,5 +180,5 @@ export const GAMES: readonly GameEntry[] = [
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
-	...ROUND_GAMES.map((c) => roundGame(c, ROUND_GAME_ABOUT[c.key])),
+	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
 ]

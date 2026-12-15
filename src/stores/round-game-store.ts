@@ -54,7 +54,10 @@ const getGame = (config: RoundGameConfig, id: string) => STORES[config.key].getG
 const updateGame = (config: RoundGameConfig, id: string, update: (game: RoundGame) => RoundGame) =>
 	STORES[config.key].updateGame(id, update)
 
-/** Starts a game and returns its id; given a table (for a rematch), seats those players. */
+/**
+ * Starts a game and returns its id. Pass a table (from an earlier game) to
+ * seat the same players, in the same colors, for a rematch.
+ */
 export const addGame = (
 	config: RoundGameConfig,
 	table: readonly { name: string; colorIndex: number }[] = [],
@@ -284,29 +287,28 @@ export const setGoal = (config: RoundGameConfig, goal: number, id: string) => {
 	updateGame(config, id, (g) => ({ ...g, goal }))
 }
 
-/** How far along a game is, like "3 hands · to 500" or "2 of 4 rounds played". */
-export const progressLabel = (config: RoundGameConfig, game: RoundGame) => {
+/** The landing page's view of a game: its mini scoreboard, stats and rematch table. */
+export const summarizeGame = (config: RoundGameConfig, game: RoundGame): GameSummary => {
 	const played = game.rounds.length
-	if (config.goal.kind === 'rounds') {
-		return played === 0
-			? `${game.goal} ${config.handWord}s · Not started`
-			: `${played} of ${game.goal} ${config.handWord}s played`
+	const word = config.handWord
+	const capital = word.charAt(0).toUpperCase() + word.slice(1)
+	return {
+		id: game.id,
+		createdAt: game.createdAt,
+		players: scorePlayers(config, game).map(({ id, name, colorIndex, total }) => ({
+			id,
+			name,
+			colorIndex,
+			score: total,
+		})),
+		winnerIds: getWinners(config, game).map((p) => p.id),
+		progress:
+			played === 0
+				? 'Not started'
+				: isTiedAtTarget(config, game)
+					? `Tied after ${word} ${played}`
+					: config.goal.kind === 'rounds'
+						? `${capital} ${played} of ${game.goal} played`
+						: `${capital} ${played} played`,
 	}
-	if (played === 0) return `To ${game.goal} · Not started`
-	if (isTiedAtTarget(config, game)) return `Tied after ${config.handWord} ${played}`
-	return `${played} ${played === 1 ? config.handWord : `${config.handWord}s`} · to ${game.goal}`
 }
-
-/** One saved game as the landing page sees it. */
-export const summarizeGame = (config: RoundGameConfig, game: RoundGame): GameSummary => ({
-	id: game.id,
-	createdAt: game.createdAt,
-	players: scorePlayers(config, game).map(({ id, name, colorIndex, total }) => ({
-		id,
-		name,
-		colorIndex,
-		score: total,
-	})),
-	winnerIds: getWinners(config, game).map((p) => p.id),
-	progress: progressLabel(config, game),
-})
