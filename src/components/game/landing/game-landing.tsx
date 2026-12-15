@@ -19,6 +19,7 @@ import {
 	type GameSummary,
 } from '@/lib/game-summary'
 import { recentSavedGames } from '@/lib/game-history'
+import { summarizeAll } from '@/lib/saved-games'
 import type { GameEntry, GameView } from '@/lib/games'
 import { joinNames } from '@/lib/player-colors'
 import { useRosterStore } from '@/stores/roster-store'
@@ -65,16 +66,7 @@ const GameLanding = <G extends BaseGame>({
 
 	// A damaged saved game is left out here rather than taking the whole page
 	// down; opening it shows the error screen, with a way to download its data.
-	const summaries = [...games.values()]
-		.flatMap((saved) => {
-			try {
-				return [summarize(saved)]
-			} catch (error) {
-				console.error(`Skipping a ${name} game that can't be read`, saved.id, error)
-				return []
-			}
-		})
-		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+	const summaries = summarizeAll(games.values(), summarize, name)
 	const inProgress = findGameInProgress(summaries)
 	const roster = useRosterStore((s) => s.players)
 	// Saved players show (and rejoin) under their current name.
