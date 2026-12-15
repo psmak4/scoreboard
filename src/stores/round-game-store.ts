@@ -1,4 +1,6 @@
+import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, newPlayer } from '@/lib/game-store'
+import type { GameSummary } from '@/lib/game-summary'
 import {
 	ROUND_GAMES,
 	scoreRound,
@@ -52,8 +54,18 @@ const getGame = (config: RoundGameConfig, id: string) => STORES[config.key].getG
 const updateGame = (config: RoundGameConfig, id: string, update: (game: RoundGame) => RoundGame) =>
 	STORES[config.key].updateGame(id, update)
 
-export const addGame = (config: RoundGameConfig) =>
-	STORES[config.key].addGame({ players: [], rounds: [], goal: config.goal.default })
+/** Starts a game and returns its id; given a table (for a rematch), seats those players. */
+export const addGame = (
+	config: RoundGameConfig,
+	table: readonly { name: string; colorIndex: number }[] = [],
+) =>
+	STORES[config.key].addGame({
+		players: table
+			.slice(0, config.maxPlayers)
+			.map(({ name, colorIndex }) => ({ id: uuidv4(), name, colorIndex })),
+		rounds: [],
+		goal: config.goal.default,
+	})
 
 export const deleteGame = (config: RoundGameConfig, id: string) => STORES[config.key].deleteGame(id)
 
@@ -271,3 +283,30 @@ export const setGoal = (config: RoundGameConfig, goal: number, id: string) => {
 
 	updateGame(config, id, (g) => ({ ...g, goal }))
 }
+
+/** How far along a game is, like "3 hands · to 500" or "2 of 4 rounds played". */
+export const progressLabel = (config: RoundGameConfig, game: RoundGame) => {
+	const played = game.rounds.length
+	if (config.goal.kind === 'rounds') {
+		return played === 0
+			? `${game.goal} ${config.handWord}s · Not started`
+			: `${played} of ${game.goal} ${config.handWord}s played`
+	}
+	if (played === 0) return `To ${game.goal} · Not started`
+	if (isTiedAtTarget(config, game)) return `Tied after ${config.handWord} ${played}`
+	return `${played} ${played === 1 ? config.handWord : `${config.handWord}s`} · to ${game.goal}`
+}
+
+/** One saved game as the landing page sees it. */
+export const summarizeGame = (config: RoundGameConfig, game: RoundGame): GameSummary => ({
+	id: game.id,
+	createdAt: game.createdAt,
+	players: scorePlayers(config, game).map(({ id, name, colorIndex, total }) => ({
+		id,
+		name,
+		colorIndex,
+		score: total,
+	})),
+	winnerIds: getWinners(config, game).map((p) => p.id),
+	progress: progressLabel(config, game),
+})

@@ -12,6 +12,7 @@ import {
 	roundGameStore,
 	scorePlayers,
 	setGoal,
+	summarizeGame,
 } from '@/stores/round-game-store'
 
 const game = (config: (typeof ROUND_GAMES)[number], id: string) =>
@@ -83,6 +84,38 @@ describe('Round game store', () => {
 			['Bob', [0, 55, 0], 55],
 			['Cy', [null, 0, 0], 0],
 		])
+	})
+
+	it('summarizes an Uno game for the landing page and seats a rematch', () => {
+		const id = addGame(UNO)
+		expect(summarizeGame(UNO, game(UNO, id)).progress).toBe('To 500 · Not started')
+		addPlayer(UNO, 'Ann', id)
+		addPlayer(UNO, 'Bob', id)
+		const [ann, bob] = game(UNO, id).players
+		setGoal(UNO, 50, id)
+		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 30 } }, id)
+		expect(summarizeGame(UNO, game(UNO, id))).toMatchObject({
+			winnerIds: [],
+			progress: '1 hand · to 50',
+			players: [
+				{ name: 'Ann', score: 30 },
+				{ name: 'Bob', score: 0 },
+			],
+		})
+		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 55 } }, id)
+		editRound(UNO, 1, { winnerId: ann.id, points: { [bob.id]: 55 } }, id)
+		expect(summarizeGame(UNO, game(UNO, id)).progress).toBe('Tied after hand 2')
+		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 1 } }, id)
+		const summary = summarizeGame(UNO, game(UNO, id))
+		expect(summary.winnerIds).toEqual([ann.id])
+
+		const rematch = game(UNO, addGame(UNO, summary.players))
+		expect(rematch.players.map((p) => [p.name, p.colorIndex])).toEqual(
+			summary.players.map((p) => [p.name, p.colorIndex]),
+		)
+		expect(rematch.players[0].id).not.toBe(ann.id)
+		expect(rematch.rounds).toEqual([])
+		expect(rematch.goal).toBe(UNO.goal.default)
 	})
 
 	it('ends Rummikub after the set number of rounds and only lets players join first', () => {
