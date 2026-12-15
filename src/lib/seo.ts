@@ -13,6 +13,8 @@ export const HOME_DESCRIPTION =
 
 export const ABOUT_TITLE = `About | ${SITE_NAME}`
 
+export const PLAYERS_TITLE = `Players and groups | ${SITE_NAME}`
+
 export const ABOUT_DESCRIPTION =
 	'Scoreboard keeps score for card games at the table. Everything stays on your device, so there’s nothing to sign up for.'
 
@@ -29,6 +31,7 @@ export const gameDescription = (game: GameLike) =>
 export const titleForPath = (pathname: string, games: readonly (GameLike & { path: string })[]) => {
 	if (pathname === '/') return HOME_TITLE
 	if (pathname === '/about') return ABOUT_TITLE
+	if (pathname === '/players') return PLAYERS_TITLE
 	const game = games.find((g) => pathname === g.path || pathname.startsWith(`${g.path}/`))
 	return game ? gameTitle(game) : SITE_NAME
 }

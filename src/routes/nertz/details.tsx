@@ -110,7 +110,10 @@ const NertzDetails = () => {
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add everyone at the table, then score the first round.
 					</p>
-					<AddPlayerDialog onAdd={(name) => addPlayer(name, game.id)} />
+					<AddPlayerDialog
+						onAdd={(seat) => addPlayer(seat, game.id)}
+						seated={game.players}
+					/>
 				</div>
 			) : (
 				<>
@@ -173,7 +176,8 @@ const NertzDetails = () => {
 						<div className="flex flex-col gap-3 sm:flex-row">
 							<AddRoundDialog game={game} className="w-full sm:flex-1" />
 							<AddPlayerDialog
-								onAdd={(name) => addPlayer(name, game.id)}
+								onAdd={(seat) => addPlayer(seat, game.id)}
+								seated={game.players}
 								className="h-14 sm:w-48"
 							/>
 						</div>

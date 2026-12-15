@@ -5,11 +5,12 @@ import { useGolfStore } from '@/stores/golf-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
+import { useRosterStore } from '@/stores/roster-store'
 import { useSpadesStore } from '@/stores/spades-store'
 import { useYahtzeeStore } from '@/stores/yahtzee-store'
 
 /**
- * Saved games live under these localStorage keys and versions. Changing one
+ * Saved games (and saved players) live under these localStorage keys and versions. Changing one
  * would hide or break games people already have, so it should be deliberate.
  */
 describe('saved-game storage', () => {
@@ -22,6 +23,7 @@ describe('saved-game storage', () => {
 			useCribbageStore,
 			useSpadesStore,
 			...ROUND_GAMES.map(roundGameStore),
+			useRosterStore,
 		]
 		expect(
 			stores.map((s) => {
@@ -39,6 +41,7 @@ describe('saved-game storage', () => {
 			'scoreboard-rummy-games v1',
 			'scoreboard-gin-games v1',
 			'scoreboard-rummikub-games v1',
+			'scoreboard-roster v1',
 		])
 	})
 })

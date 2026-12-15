@@ -12,7 +12,7 @@ const GamesMenu = () => {
 		<Menu.Root>
 			<Menu.Trigger
 				className={cn(
-					'inline-flex cursor-pointer items-center gap-1 rounded-xl border-3 px-3 py-1.5 text-base font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60 data-popup-open:border-ink data-popup-open:bg-white data-popup-open:shadow-[3px_3px_0_var(--ink)]',
+					'inline-flex cursor-pointer items-center gap-1 rounded-xl border-3 px-2 py-1.5 text-base sm:px-3 font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60 data-popup-open:border-ink data-popup-open:bg-white data-popup-open:shadow-[3px_3px_0_var(--ink)]',
 					isOnGame
 						? 'border-ink bg-sun shadow-[3px_3px_0_var(--ink)]'
 						: 'border-transparent hover:bg-ink/8',

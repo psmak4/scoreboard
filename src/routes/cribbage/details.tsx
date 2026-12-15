@@ -148,7 +148,11 @@ const CribbageDetails = () => {
 						Add two or three players. Playing in teams? Add each team as one player,
 						like "Ann & Bob".
 					</p>
-					<AddPlayerDialog onAdd={(name) => addPlayer(name, game.id)} />
+					<AddPlayerDialog
+						onAdd={(seat) => addPlayer(seat, game.id)}
+						seated={game.players}
+						maxPlayers={MAX_SIDES}
+					/>
 				</div>
 			) : (
 				<>
@@ -251,7 +255,9 @@ const CribbageDetails = () => {
 						{/* It's a race, so nobody can join once the pegs are moving. */}
 						{!hasStarted && game.players.length < MAX_SIDES && (
 							<AddPlayerDialog
-								onAdd={(name) => addPlayer(name, game.id)}
+								onAdd={(seat) => addPlayer(seat, game.id)}
+								seated={game.players}
+								maxPlayers={MAX_SIDES}
 								className="h-14 sm:w-48"
 							/>
 						)}

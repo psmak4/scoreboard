@@ -72,6 +72,19 @@ tomato "S" tile in `favicon.svg`.
    `src/routes/nertz/list.tsx`). Pass `lowWins` for games where the lowest total wins. For Uno,
    Rummy, Gin Rummy and Rummikub, add the game's key to `ROUND_GAME_ABOUT` in `games.tsx`;
    the shared round-game list picks it up.
+6. **Saved players:** seat players with `newPlayer(seat, ...)` and rematch/group tables with
+   `seatTable`, keep the optional `profileId` on the game's player type, and pass it through
+   `summarizeGame` (use `profileField`) so the Hall of fame follows saved players across games.
+   Give the registry entry `seats` if the game has player-count rules, so "Start with a group"
+   checks them, and pass `seated` (and `maxPlayers`) to `AddPlayerDialog`.
+
+## Saved players and groups
+
+Players and groups live in `src/stores/roster-store.ts` (key `scoreboard-roster`), saved through
+the same `mapAndDateStorage` helper as every game. Games keep their own copy of each player's
+name plus an optional `profileId`, so renaming, archiving or deleting a saved player never
+changes a game that's been played. The app also asks the browser for persistent storage
+(`src/lib/persistent-storage.ts`) the first time something is saved.
 
 ## Search and sharing
 

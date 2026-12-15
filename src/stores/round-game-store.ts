@@ -1,5 +1,4 @@
-import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, newPlayer } from '@/lib/game-store'
+import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 import {
 	GIN_BOX_BONUS,
@@ -17,6 +16,8 @@ export type RoundPlayer = {
 	name: string
 	/** Which player color they got when they joined, so it never shifts. */
 	colorIndex: number
+	/** Their saved player id, when picked from Players; guests have none. */
+	profileId?: string
 }
 
 export type RoundGame = {
@@ -61,14 +62,9 @@ const updateGame = (config: RoundGameConfig, id: string, update: (game: RoundGam
  * Starts a game and returns its id. Pass a table (from an earlier game) to
  * seat the same players, in the same colors, for a rematch.
  */
-export const addGame = (
-	config: RoundGameConfig,
-	table: readonly { name: string; colorIndex: number }[] = [],
-) =>
+export const addGame = (config: RoundGameConfig, table: readonly Seat[] = []) =>
 	STORES[config.key].addGame({
-		players: table
-			.slice(0, config.maxPlayers)
-			.map(({ name, colorIndex }) => ({ id: uuidv4(), name, colorIndex })),
+		players: seatTable(table.slice(0, config.maxPlayers)),
 		rounds: [],
 		goal: config.goal.default,
 	})
@@ -137,7 +133,7 @@ export const ginFinalTally = (players: ScoredPlayer[], winnerId: string) => {
 	return { rows, shutout }
 }
 
-export const addPlayer = (config: RoundGameConfig, name: string, id: string) => {
+export const addPlayer = (config: RoundGameConfig, seat: string | Seat, id: string) => {
 	const game = getGame(config, id)
 	if (!game) return
 	if (isGameOver(config, game)) throw new Error('This game is already over')
@@ -151,7 +147,7 @@ export const addPlayer = (config: RoundGameConfig, name: string, id: string) => 
 		throw new Error(`Players can only join before the first ${config.handWord} is scored.`)
 	}
 
-	const player: RoundPlayer = newPlayer(name, game.players)
+	const player: RoundPlayer = newPlayer(seat, game.players)
 
 	updateGame(config, id, (g) => ({ ...g, players: [...g.players, player] }))
 }
@@ -326,10 +322,11 @@ export const summarizeGame = (config: RoundGameConfig, game: RoundGame): GameSum
 	return {
 		id: game.id,
 		createdAt: game.createdAt,
-		players: players.map(({ id, name, colorIndex, total }) => ({
+		players: players.map(({ id, name, colorIndex, profileId, total }) => ({
 			id,
 			name,
 			colorIndex,
+			...profileField(profileId),
 			score: finals?.get(id) ?? total,
 		})),
 		winnerIds: winners.map((p) => p.id),

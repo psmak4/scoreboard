@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist, type PersistOptions } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
 import { mapAndDateStorage } from '@/lib/persist-storage'
+import { requestPersistentStorage } from '@/lib/persistent-storage'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
 
 /** What every saved game has, whatever it is. */
@@ -49,6 +50,7 @@ export const createGameStore = <G extends BaseGame>({
 		const games = new Map(useStore.getState().games)
 		games.set(game.id, game)
 		useStore.setState({ games })
+		void requestPersistentStorage()
 	}
 
 	/** Runs `update` on the saved game and saves the result. Does nothing if it's gone. */
@@ -74,7 +76,14 @@ export const createGameStore = <G extends BaseGame>({
 	return { useStore, getGame, saveGame, updateGame, addGame, deleteGame }
 }
 
-type SeatedPlayer = { name: string; colorIndex: number }
+type SeatedPlayer = { name: string; colorIndex: number; profileId?: string }
+
+/**
+ * Someone taking a seat: a typed name, or a saved player (with their id and
+ * favorite color). Games keep the name as it was, so renaming a saved player
+ * later never rewrites this game.
+ */
+export type Seat = { name: string; colorIndex?: number; profileId?: string }
 
 /**
  * Checks a new player's name against the table and returns it trimmed.
@@ -92,18 +101,47 @@ export const checkNewPlayerName = (name: string, players: readonly { name: strin
 }
 
 /** The first color nobody at the table has, so each player keeps theirs. */
-export const nextColorIndex = (players: readonly SeatedPlayer[]) => {
+export const nextColorIndex = (players: readonly SeatedPlayer[], preferred?: number) => {
 	const used = new Set(players.map((p) => p.colorIndex))
+	if (preferred !== undefined && !used.has(preferred)) return preferred
 	const free = Array.from({ length: PLAYER_COLOR_COUNT }, (_, i) => i).find((i) => !used.has(i))
 	return free ?? players.length % PLAYER_COLOR_COUNT
 }
 
+/** Only keeps `profileId` when there is one, so guests' saved shape is unchanged. */
+export const profileField = (profileId: string | undefined) => (profileId ? { profileId } : {})
+
 /**
- * A new player's id, trimmed name and color, checked against the table.
- * Spread it into the game's own player shape.
+ * A new player's id, trimmed name and color (plus their saved player id, if
+ * any), checked against the table. Spread it into the game's own player shape.
  */
-export const newPlayer = (name: string, players: readonly SeatedPlayer[]) => ({
-	id: uuidv4(),
-	name: checkNewPlayerName(name, players),
-	colorIndex: nextColorIndex(players),
-})
+export const newPlayer = (seat: string | Seat, players: readonly SeatedPlayer[]) => {
+	const { name, colorIndex, profileId } = typeof seat === 'string' ? { name: seat } : seat
+	if (profileId) {
+		const already = players.find((p) => p.profileId === profileId)
+		if (already) throw new Error(`${already.name} is already in this game`)
+	}
+	return {
+		id: uuidv4(),
+		name: checkNewPlayerName(name, players),
+		colorIndex: nextColorIndex(players, colorIndex),
+		...profileField(profileId),
+	}
+}
+
+/**
+ * Seats a whole table at once (a rematch, or a group): fresh ids, names and
+ * colors as given, saved player ids kept.
+ */
+export const seatTable = (table: readonly Seat[]) => {
+	const seated: { id: string; name: string; colorIndex: number; profileId?: string }[] = []
+	for (const seat of table) {
+		seated.push({
+			id: uuidv4(),
+			name: seat.name,
+			colorIndex: nextColorIndex(seated, seat.colorIndex),
+			...profileField(seat.profileId),
+		})
+	}
+	return seated
+}

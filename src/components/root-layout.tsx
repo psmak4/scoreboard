@@ -1,10 +1,12 @@
+import { UsersIcon } from 'lucide-react'
 import { Suspense, useEffect } from 'react'
-import { Link, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import GamesMenu from '@/components/games-menu'
 import Logo from '@/components/logo'
 import UpdatePrompt from '@/components/update-prompt'
 import { GAMES } from '@/lib/games'
 import { titleForPath } from '@/lib/seo'
+import { cn } from '@/lib/utils'
 
 const RootLayout = () => {
 	const { pathname } = useLocation()
@@ -17,7 +19,7 @@ const RootLayout = () => {
 	return (
 		<div className="flex min-h-svh flex-col bg-background text-foreground">
 			<header>
-				<nav className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 pt-4 sm:px-6">
+				<nav className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 pt-4 sm:gap-4 sm:px-6">
 					<Link
 						to="/"
 						aria-label="Scoreboard home"
@@ -25,7 +27,28 @@ const RootLayout = () => {
 					>
 						<Logo />
 					</Link>
-					<GamesMenu />
+					<div className="flex items-center gap-1 sm:gap-2">
+						<NavLink
+							to="/players"
+							className={({ isActive }) =>
+								cn(
+									'inline-flex items-center rounded-xl border-3 px-2 py-1.5 text-base sm:px-3 font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
+									isActive
+										? 'border-ink bg-sun shadow-[3px_3px_0_var(--ink)]'
+										: 'border-transparent hover:bg-ink/8',
+								)
+							}
+							aria-label="Players"
+						>
+							<UsersIcon
+								className="size-5 min-[380px]:hidden"
+								strokeWidth={2.5}
+								aria-hidden="true"
+							/>
+							<span className="max-[379px]:hidden">Players</span>
+						</NavLink>
+						<GamesMenu />
+					</div>
 				</nav>
 			</header>
 			<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10">

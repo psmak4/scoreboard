@@ -1,5 +1,4 @@
-import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, newPlayer } from '@/lib/game-store'
+import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 /** The ten phases, in order, as printed on the official Mattel rules. */
@@ -34,6 +33,8 @@ export type Phase10Player = {
 	results: (Phase10Result | null)[]
 	/** Which player color they got when they joined, so it never shifts. */
 	colorIndex: number
+	/** Their saved player id, when picked from Players; guests have none. */
+	profileId?: string
 }
 
 export type Phase10Game = {
@@ -171,25 +172,20 @@ const updateGame = (id: string, update: (game: Phase10Game) => Phase10Game) =>
 	})
 
 /** Starts a game; given a table (for a rematch), seats those players with their colors. */
-export const addGame = (table: readonly { name: string; colorIndex: number }[] = []) =>
+export const addGame = (table: readonly Seat[] = []) =>
 	store.addGame({
 		rounds: 0,
-		players: table.map(({ name, colorIndex }) => ({
-			id: uuidv4(),
-			name,
-			colorIndex,
-			results: [],
-		})),
+		players: seatTable(table).map((p) => ({ ...p, results: [] })),
 		tiebreakWinnerId: null,
 	})
 
-export const addPlayer = (name: string, id: string) => {
+export const addPlayer = (seat: string | Seat, id: string) => {
 	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error("The game is over, so players can't join")
 
 	const player: Phase10Player = {
-		...newPlayer(name, game.players),
+		...newPlayer(seat, game.players),
 		// They sat out every round played before they joined, and start on phase 1.
 		results: Array<null>(game.rounds).fill(null),
 	}
@@ -317,6 +313,7 @@ export const summarizeGame = (game: Phase10Game): GameSummary => {
 			id: player.id,
 			name: player.name,
 			colorIndex: player.colorIndex,
+			...profileField(player.profileId),
 			score: totalPoints(player),
 			rank,
 			note: hasFinished(player) ? 'Made 10' : `Phase ${currentPhase(player)}`,
