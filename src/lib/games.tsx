@@ -9,8 +9,9 @@ import {
 import GameArt from '@/components/round-game/game-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
+import { UNO_ABOUT } from '@/components/uno/about'
 import { DiceArt } from '@/components/yahtzee/dice-art'
-import { ROUND_GAMES, type RoundGameConfig } from '@/lib/round-games'
+import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
 import { useNertzStore } from '@/stores/nertz-store'
@@ -66,8 +67,13 @@ export type GameEntry = {
 	Details: ComponentType
 }
 
+/** Landing page content for the round games, by key. A game left out gets the plain list. */
+const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
+	uno: UNO_ABOUT,
+}
+
 /** Uno, Rummy, Gin Rummy and Rummikub share one set of screens, set up by their config. */
-const roundGame = (config: RoundGameConfig): GameEntry => {
+const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 	const useStore = roundGameStore(config)
 	return {
 		path: config.path,
@@ -76,9 +82,14 @@ const roundGame = (config: RoundGameConfig): GameEntry => {
 		blurb: config.blurb,
 		Art: (props) => <GameArt config={config} {...props} />,
 		useSavedCount: () => useStore((state) => state.games.size),
+		about,
 		List: lazy(async () => {
 			const { default: RoundGameList } = await import('@/routes/round-game/list')
-			return { default: () => <RoundGameList config={config} /> }
+			return {
+				default: ({ game }: { game: GameEntry }) => (
+					<RoundGameList config={config} game={game} />
+				),
+			}
 		}),
 		Details: lazy(async () => {
 			const { default: RoundGameDetails } = await import('@/routes/round-game/details')
@@ -194,5 +205,5 @@ export const GAMES: readonly GameEntry[] = [
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
-	...ROUND_GAMES.map(roundGame),
+	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
 ]
