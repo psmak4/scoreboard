@@ -56,7 +56,7 @@ const MiniScoreboard = ({ summary, lowWins = false, limit = 4 }: Props) => {
 							</span>
 						)}
 						<span className="font-heading text-lg leading-none font-normal tabular-nums">
-							{player.score}
+							{player.score.toLocaleString('en-US')}
 						</span>
 					</li>
 				)
