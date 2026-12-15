@@ -7,6 +7,7 @@ import {
 	SpadeCards,
 } from '@/components/game/icons'
 import GameArt from '@/components/round-game/game-art'
+import { SpadesHeroArt } from '@/components/spades/hero-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { ROUND_GAMES, type RoundGameConfig } from '@/lib/round-games'
@@ -165,6 +166,29 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--bubblegum)',
 		blurb: 'Two teams bid their tricks and watch out for bags. First to 500 wins.',
 		Art: SpadeCards,
+		about: {
+			tagline: 'Bid what you can take, take what you bid, and watch your bags.',
+			facts: ['4 players', '2 teams of partners', 'Race to 500'],
+			HeroArt: SpadesHeroArt,
+			scoring: [
+				'Make your bid: 10 points per trick bid, +1 for every extra trick (a bag).',
+				'Get set (take fewer than you bid): lose 10 per trick bid.',
+				'Every 10 bags costs your team 100 points.',
+				'Nil is worth 100 if you take no tricks, −100 if you take any. Blind nil doubles it.',
+			],
+			houseRules: [
+				'First team to 500 wins. Change the target in any game (100 to 1,000).',
+				'Both teams over the line? Higher score wins. Tied? Deal another hand.',
+				'A failed nil’s tricks don’t help the partner’s bid, but they still count as bags.',
+				'Tap any hand to fix it or delete it.',
+			],
+			description:
+				'Free Spades score keeper for two teams. Track bids, tricks, nil, blind nil and bags, race to 500 and crown the champs. Works offline, no sign up.',
+			empty: {
+				title: 'No one’s at the table',
+				hint: 'Grab a partner, sit across from each other, deal thirteen each and call your bids.',
+			},
+		},
 		useSavedCount: () => useSpadesStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),

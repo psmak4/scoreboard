@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 import { createGameStore } from '@/lib/game-store'
+import type { GameSummary } from '@/lib/game-summary'
 
 /** Spades is played by two teams of two partners. */
 export type SpadesTeam = {
@@ -61,20 +62,44 @@ const { getGame, updateGame } = store
 export const useSpadesStore = store.useStore
 export const deleteGame = store.deleteGame
 
-const newTeam = (name: string, colorIndex: number): SpadesTeam => ({
+const newTeam = (
+	name: string,
+	colorIndex: number,
+	players: [string, string] = ['', ''],
+): SpadesTeam => ({
 	id: uuidv4(),
 	name,
-	players: ['', ''],
+	players,
 	colorIndex,
 })
 
-export const addGame = () =>
-	store.addGame({
-		// Tomato and sky: the two player colors furthest apart.
-		teams: [newTeam('Team 1', 0), newTeam('Team 2', 3)],
-		hands: [],
-		targetScore: DEFAULT_TARGET_SCORE,
-	})
+/** A team to seat again: one from an earlier game, looked up by its id for a rematch. */
+type TableSeat = { id: string }
+
+/** Finds a team by id in any saved game, newest game first. */
+const findTeam = (id: string) =>
+	[...store.useStore.getState().games.values()]
+		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+		.flatMap((g) => g.teams)
+		.find((team) => team.id === id)
+
+/**
+ * Starts a game and returns its id. Pass a table (the two teams from an
+ * earlier game) for a rematch: same team names, partners and colors.
+ */
+export const addGame = (table: readonly TableSeat[] = []) => {
+	const [a, b] = table.map((seat) => findTeam(seat.id))
+	const teams: [SpadesTeam, SpadesTeam] =
+		a && b
+			? [
+					newTeam(a.name, a.colorIndex, [a.players[0], a.players[1]]),
+					newTeam(b.name, b.colorIndex, [b.players[0], b.players[1]]),
+				]
+			: // Tomato and sky: the two player colors furthest apart.
+				[newTeam('Team 1', 0), newTeam('Team 2', 3)]
+
+	return store.addGame({ teams, hands: [], targetScore: DEFAULT_TARGET_SCORE })
+}
 
 /** A partner's name, or "Partner 1"/"Partner 2" when it was left blank. */
 export const seatName = (team: SpadesTeam, seat: number) =>
@@ -182,6 +207,46 @@ export const getWinner = (game: SpadesGame): SpadesTeam | null => {
 	return a.total > b.total ? a.team : b.team
 }
 
+/** True while a team still has its starting "Team 1"/"Team 2" name. */
+const hasDefaultName = (team: SpadesTeam) => /^team [12]$/i.test(team.name.trim())
+
+/**
+ * What a team is called on the landing page and in its Hall of fame. A team
+ * that kept its default name goes by its partners instead ("Ann + Bob"), so
+ * wins follow the people rather than "Team 1".
+ */
+export const teamLabel = (team: SpadesTeam) => {
+	const partners = team.players.map((p) => p.trim()).filter(Boolean)
+	return hasDefaultName(team) && partners.length > 0 ? partners.join(' + ') : team.name
+}
+
+/** One saved game as the landing page sees it: each team is a "player". */
+export const summarizeGame = (game: SpadesGame): GameSummary => {
+	const standings = getStandings(game)
+	const winner = getWinner(game)
+	const hands = game.hands.length
+	const leadersTied = standings[0].total === standings[1].total
+	const reachedTarget = standings.some((s) => s.total >= game.targetScore)
+
+	return {
+		id: game.id,
+		createdAt: game.createdAt,
+		players: standings.map(({ team, total }) => ({
+			id: team.id,
+			name: teamLabel(team),
+			colorIndex: team.colorIndex,
+			score: total,
+		})),
+		winnerIds: winner ? [winner.id] : [],
+		progress:
+			hands === 0
+				? `To ${game.targetScore} · Not started`
+				: reachedTarget && leadersTied
+					? `Tied after hand ${hands}`
+					: `Hand ${hands} played`,
+	}
+}
+
 export const isGameOver = (game: SpadesGame) => getWinner(game) !== null
 
 export const updateTeams = (teams: { name: string; players: [string, string] }[], id: string) => {
@@ -286,4 +351,38 @@ export const setTargetScore = (targetScore: number, id: string) => {
 	}
 
 	updateGame(id, (g) => ({ ...g, targetScore }))
+}
+
+export type SpadesRecords = {
+	/** The most points one team scored in a single hand, over every saved game. */
+	bestHand: { name: string; points: number } | null
+	/** Nil bids that took no tricks, and how many of those were blind. */
+	nilsMade: number
+	blindNilsMade: number
+}
+
+/** Spades-only Hall of fame records across every saved game, finished or not. */
+export const computeRecords = (games: Iterable<SpadesGame>): SpadesRecords => {
+	let bestHand: SpadesRecords['bestHand'] = null
+	let nilsMade = 0
+	let blindNilsMade = 0
+
+	for (const game of games) {
+		scoreGame(game).forEach((results, t) => {
+			for (const result of results) {
+				if (!bestHand || result.points > bestHand.points) {
+					bestHand = { name: teamLabel(game.teams[t]), points: result.points }
+				}
+			}
+		})
+		for (const hand of game.hands) {
+			for (const nil of hand.flatMap((teamHand) => teamHand.nils)) {
+				if (nil.tricks !== 0) continue
+				nilsMade += 1
+				if (nil.blind) blindNilsMade += 1
+			}
+		}
+	}
+
+	return { bestHand, nilsMade, blindNilsMade }
 }
