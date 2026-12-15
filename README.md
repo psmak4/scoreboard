@@ -86,7 +86,7 @@ tomato "S" tile in `favicon.svg`.
    hero art, scoring and house rules, search description, empty state), add a `summarizeGame` to
    its store that returns a `GameSummary`, and render `GameLanding` from its list page (see
    `src/routes/nertz/list.tsx`). Pass `lowWins` for games where the lowest total wins. For Uno,
-   Rummy, Gin Rummy and Rummikub, add the game's key to `ROUND_GAME_ABOUT` in `games.tsx`;
+   Rummy, Gin Rummy, Rummikub and Skip-Bo, add the game's key to `ROUND_GAME_ABOUT` in `games.tsx`;
    the shared round-game list picks it up.
 6. **Saved players:** seat players with `newPlayer(seat, ...)` and rematch/group tables with
    `seatTable`, keep the optional `profileId` on the game's player type, and pass it through

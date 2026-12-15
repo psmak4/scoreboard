@@ -58,6 +58,7 @@ describe('saved-game storage', () => {
 			'scoreboard-rummy-games v1',
 			'scoreboard-gin-games v1',
 			'scoreboard-rummikub-games v1',
+			'scoreboard-skipbo-games v1',
 			'scoreboard-mexican-train-games v1',
 			'scoreboard-five-crowns-games v1',
 			'scoreboard-canasta-games v1',

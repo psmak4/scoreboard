@@ -10,18 +10,20 @@ import { roundGameRecords } from '@/components/round-game/records'
 import { rummyRecords } from '@/components/rummy/records'
 import type { GameListProps } from '@/lib/games'
 import { joinNames, rankByTotal } from '@/lib/player-colors'
-import type { RoundGameConfig } from '@/lib/round-games'
+import { configFor, type RoundGameConfig } from '@/lib/round-games'
 import {
 	addGame,
 	deleteGame,
 	getWinners,
+	lastSetup,
 	roundGameStore,
 	scorePlayers,
 	summarizeGame,
 	type RoundGame,
 } from '@/stores/round-game-store'
 
-const progressLabel = (config: RoundGameConfig, game: RoundGame) => {
+const progressLabel = (base: RoundGameConfig, game: RoundGame) => {
+	const config = configFor(base, game.mode)
 	const played = game.rounds.length
 	if (config.goal.kind === 'rounds') {
 		return played === 0
@@ -51,7 +53,7 @@ const RoundGameList = ({
 				view={view}
 				games={games}
 				summarize={(game) => summarizeGame(config, game)}
-				onNewGame={(table) => addGame(config, table)}
+				onNewGame={(table) => addGame(config, table, lastSetup(config, games.values()))}
 				onDeleteGame={(id) => deleteGame(config, id)}
 				extraStats={[
 					...roundGameRecords(config, games.values()),
@@ -69,7 +71,7 @@ const RoundGameList = ({
 			art={<GameArt config={config} className="animate-wiggle w-32" />}
 			emptyHint={config.emptyHint}
 			games={games}
-			onNewGame={() => addGame(config)}
+			onNewGame={() => addGame(config, [], lastSetup(config, games.values()))}
 			onDeleteGame={(id) => deleteGame(config, id)}
 			chips={(game) => game.players}
 			status={(game) => {

@@ -36,12 +36,21 @@ type Params = {
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+/** The question over the player picker. */
+const winnerQuestionFor = (config: RoundGameConfig) =>
+	config.entry === 'single'
+		? 'Who scored?'
+		: config.entry === 'stockpile' || config.entry === 'tally'
+			? 'Who emptied their stockpile?'
+			: 'Who went out?'
+
 /** Scores a new hand, or fixes or deletes an old one when `round` is given. */
 const RoundDialog = ({ config, game, round, disabled = false, className }: Params) => {
 	const isEdit = round !== undefined
 	const handNumber = round ?? game.rounds.length + 1
 	const players = isEdit ? playersInRound(game, round) : game.players
 	const Hand = capitalize(config.handWord)
+	const winnerQuestion = winnerQuestionFor(config)
 
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [winnerId, setWinnerId] = useState<string>('')
@@ -70,15 +79,14 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 	/** Which players get a number field, given who went out. */
 	const inputPlayers = players.filter((p) => {
 		if (!winnerId) return false
-		if (config.entry === 'collect') return p.id !== winnerId
+		if (config.entry === 'collect' || config.entry === 'stockpile') return p.id !== winnerId
 		if (config.entry === 'single') return p.id === winnerId
+		if (config.entry === 'tally') return false
 		return true
 	})
 
 	const parseEntry = (): RoundEntry | string => {
-		if (!winnerId) {
-			return config.entry === 'single' ? 'Pick who scored.' : 'Pick who went out.'
-		}
+		if (!winnerId) return `${winnerQuestion.replace('?', '.').replace('Who', 'Pick who')}`
 		const points: Record<string, number> = {}
 		for (const p of inputPlayers) {
 			const raw = (values[p.id] ?? '').trim()
@@ -98,8 +106,17 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 		const entry = parseEntry()
 		if (typeof entry === 'string') return null
 		const winner = players.find((p) => p.id === winnerId)
+		if (!winner) return null
+		if (config.entry === 'tally') return `${winner.name} wins the ${config.handWord}`
 		const scores = scoreRound(config, entry)
-		return winner ? `${winner.name} scores ${scores[winnerId] ?? 0}` : null
+		const total = scores[winnerId] ?? 0
+		if (config.entry === 'stockpile' && config.stockpile) {
+			// Show the sum, e.g. "25 + 5 × 19", so a miscount is easy to spot.
+			const cards = Object.values(entry.points).reduce((sum, n) => sum + n, 0)
+			const { base, perCard } = config.stockpile
+			return `${winner.name} scores ${total} (${base} + ${perCard} × ${cards} ${cards === 1 ? 'card' : 'cards'})`
+		}
+		return `${winner.name} scores ${total}`
 	})()
 
 	const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
@@ -179,9 +196,7 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 					</DialogHeader>
 
 					<fieldset className="grid gap-2">
-						<legend className="mb-2 text-sm font-extrabold">
-							{config.entry === 'single' ? 'Who scored?' : 'Who went out?'}
-						</legend>
+						<legend className="mb-2 text-sm font-extrabold">{winnerQuestion}</legend>
 						<div className="flex flex-wrap gap-2">
 							{players.map((player) => (
 								<label

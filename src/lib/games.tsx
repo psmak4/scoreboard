@@ -23,6 +23,7 @@ import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { Phase10HeroArt } from '@/components/phase10/hero-art'
 import { RUMMIKUB_ABOUT } from '@/components/rummikub/about'
 import { RUMMY_ABOUT } from '@/components/rummy/about'
+import { SKIPBO_ABOUT } from '@/components/skipbo/about'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { FiveCrownsCardArt, FiveCrownsHeroArt } from '@/components/five-crowns/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
@@ -112,9 +113,10 @@ const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
 	rummy: RUMMY_ABOUT,
 	rummikub: RUMMIKUB_ABOUT,
 	gin: GIN_ABOUT,
+	skipbo: SKIPBO_ABOUT,
 }
 
-/** Uno, Rummy, Gin Rummy and Rummikub share one set of screens, set up by their config. */
+/** Uno, Rummy, Gin Rummy, Rummikub and Skip-Bo share one set of screens, set up by their config. */
 const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 	const useStore = roundGameStore(config)
 	return {
