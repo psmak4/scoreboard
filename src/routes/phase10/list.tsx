@@ -1,6 +1,6 @@
 import GameLanding from '@/components/game/landing/game-landing'
 import type { ExtraStat } from '@/components/game/landing/stats-card'
-import type { GameEntry } from '@/lib/games'
+import type { GameListProps } from '@/lib/games'
 import {
 	addGame,
 	deleteGame,
@@ -9,7 +9,7 @@ import {
 	usePhase10Store,
 } from '@/stores/phase10-store'
 
-const Phase10List = ({ game }: { game: GameEntry }) => {
+const Phase10List = ({ game, view }: GameListProps) => {
 	const games = usePhase10Store((state) => state.games)
 
 	const { fastest, lowestWin } = phase10Records(games.values())
@@ -30,6 +30,7 @@ const Phase10List = ({ game }: { game: GameEntry }) => {
 	return (
 		<GameLanding
 			game={game}
+			view={view}
 			games={games}
 			summarize={summarizeGame}
 			lowWins

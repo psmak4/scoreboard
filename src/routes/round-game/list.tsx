@@ -8,7 +8,7 @@ import GameArt from '@/components/round-game/game-art'
 import { ginRecords } from '@/components/gin/records'
 import { roundGameRecords } from '@/components/round-game/records'
 import { rummyRecords } from '@/components/rummy/records'
-import type { GameEntry } from '@/lib/games'
+import type { GameListProps } from '@/lib/games'
 import { joinNames, rankByTotal } from '@/lib/player-colors'
 import type { RoundGameConfig } from '@/lib/round-games'
 import {
@@ -36,7 +36,11 @@ const progressLabel = (config: RoundGameConfig, game: RoundGame) => {
  * The page for Uno, Rummy, Gin Rummy or Rummikub: the full landing page when
  * the registry gives the game `about` content, else a plain saved-games list.
  */
-const RoundGameList = ({ config, game: entry }: { config: RoundGameConfig; game: GameEntry }) => {
+const RoundGameList = ({
+	config,
+	game: entry,
+	view,
+}: GameListProps & { config: RoundGameConfig }) => {
 	const useStore = roundGameStore(config)
 	const games = useStore((state) => state.games)
 
@@ -44,6 +48,7 @@ const RoundGameList = ({ config, game: entry }: { config: RoundGameConfig; game:
 		return (
 			<GameLanding
 				game={entry}
+				view={view}
 				games={games}
 				summarize={(game) => summarizeGame(config, game)}
 				onNewGame={(table) => addGame(config, table)}

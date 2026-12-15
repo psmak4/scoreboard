@@ -1,6 +1,6 @@
 import GameLanding from '@/components/game/landing/game-landing'
 import type { ExtraStat } from '@/components/game/landing/stats-card'
-import type { GameEntry } from '@/lib/games'
+import type { GameListProps } from '@/lib/games'
 import { playerColor } from '@/lib/player-colors'
 import {
 	addGame,
@@ -24,7 +24,7 @@ const Note = ({ children }: { children: string }) => (
 	<span className="ml-1 font-sans text-sm font-extrabold text-muted-foreground">{children}</span>
 )
 
-const YahtzeeList = ({ game }: { game: GameEntry }) => {
+const YahtzeeList = ({ game, view }: GameListProps) => {
 	const games = useYahtzeeStore((state) => state.games)
 	const { highScore, mostYahtzees } = getRecords(games.values())
 
@@ -56,6 +56,7 @@ const YahtzeeList = ({ game }: { game: GameEntry }) => {
 	return (
 		<GameLanding
 			game={game}
+			view={view}
 			games={games}
 			summarize={summarizeGame}
 			onNewGame={addGame}

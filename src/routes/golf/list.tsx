@@ -1,10 +1,10 @@
 import GameLanding from '@/components/game/landing/game-landing'
 import type { ExtraStat } from '@/components/game/landing/stats-card'
-import type { GameEntry } from '@/lib/games'
+import type { GameListProps } from '@/lib/games'
 import { playerColor } from '@/lib/player-colors'
 import { addGame, deleteGame, getRecords, summarizeGame, useGolfStore } from '@/stores/golf-store'
 
-const GolfList = ({ game }: { game: GameEntry }) => {
+const GolfList = ({ game, view }: GameListProps) => {
 	const games = useGolfStore((state) => state.games)
 
 	// A rematch plays the same course: as many holes as the table's last game.
@@ -35,6 +35,7 @@ const GolfList = ({ game }: { game: GameEntry }) => {
 	return (
 		<GameLanding
 			game={game}
+			view={view}
 			games={games}
 			summarize={summarizeGame}
 			lowWins

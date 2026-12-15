@@ -1,6 +1,6 @@
 import GameLanding from '@/components/game/landing/game-landing'
 import type { ExtraStat } from '@/components/game/landing/stats-card'
-import type { GameEntry } from '@/lib/games'
+import type { GameListProps } from '@/lib/games'
 import {
 	addGame,
 	deleteGame,
@@ -52,12 +52,13 @@ const skunkStats = (games: Map<string, CribbageGame>): ExtraStat[] => {
 	]
 }
 
-const CribbageList = ({ game }: { game: GameEntry }) => {
+const CribbageList = ({ game, view }: GameListProps) => {
 	const games = useCribbageStore((state) => state.games)
 
 	return (
 		<GameLanding
 			game={game}
+			view={view}
 			games={games}
 			summarize={summarizeGame}
 			onNewGame={addGame}

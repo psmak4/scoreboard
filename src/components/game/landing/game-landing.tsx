@@ -1,11 +1,14 @@
+import { ArrowRightIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import DeleteGameDialog from '@/components/game/delete-game-dialog'
 import GameHero from '@/components/game/landing/game-hero'
+import GameHistory from '@/components/game/landing/game-history'
 import GroupStartDialog from '@/components/game/landing/group-start-dialog'
 import MiniScoreboard from '@/components/game/landing/mini-scoreboard'
 import RulesCard from '@/components/game/landing/rules-card'
 import StatsCard, { type ExtraStat } from '@/components/game/landing/stats-card'
-import { ProgressBadge, WonBadge } from '@/components/game/saved-games-list'
+import { ColorDots, StatusBadge } from '@/components/game/landing/summary-bits'
+import { withCurrentName, withCurrentNames } from '@/lib/current-names'
 import { Button } from '@/components/ui/button'
 import type { BaseGame } from '@/lib/game-store'
 import {
@@ -13,13 +16,12 @@ import {
 	findGameInProgress,
 	gameDateFormat,
 	findLastTable,
-	isFinished,
 	type GameSummary,
-	type SummaryPlayer,
 } from '@/lib/game-summary'
-import type { GameEntry } from '@/lib/games'
-import { joinNames, playerColor } from '@/lib/player-colors'
-import { useRosterStore, type Profile } from '@/stores/roster-store'
+import { recentSavedGames } from '@/lib/game-history'
+import type { GameEntry, GameView } from '@/lib/games'
+import { joinNames } from '@/lib/player-colors'
+import { useRosterStore } from '@/stores/roster-store'
 
 /** Someone to seat in a new game: from the last table, or from a group. */
 export type NewGameSeat = { id: string; name: string; colorIndex: number; profileId?: string }
@@ -37,40 +39,14 @@ type Props<G extends BaseGame> = {
 	onDeleteGame: (id: string) => void
 	/** Game-specific records, shown as extra Hall of fame tiles. */
 	extraStats?: ExtraStat[]
-}
-
-const StatusBadge = ({ summary }: { summary: GameSummary }) => {
-	if (!isFinished(summary)) return <ProgressBadge>{summary.progress}</ProgressBadge>
-	const names = joinNames(
-		summary.players.filter((p) => summary.winnerIds.includes(p.id)).map((p) => p.name),
-	)
-	return <WonBadge>{names} won</WonBadge>
-}
-
-const ColorDots = ({ players }: { players: SummaryPlayer[] }) => (
-	<span className="inline-flex -space-x-1" aria-hidden="true">
-		{players.map((p) => (
-			<span
-				key={p.id}
-				className="size-4 rounded-full border-2 border-ink"
-				style={{ background: playerColor(p.colorIndex) }}
-			/>
-		))}
-	</span>
-)
-
-/** A saved player's current name and color, for a row that has their id. */
-const withCurrentName = <T extends { name: string; colorIndex: number; profileId?: string }>(
-	row: T,
-	roster: Map<string, Profile>,
-): T => {
-	const profile = row.profileId ? roster.get(row.profileId) : undefined
-	return profile ? { ...row, name: profile.name, colorIndex: profile.colorIndex } : row
+	/** "history" shows every saved game at /<game>/games instead of the landing page. */
+	view?: GameView
 }
 
 /**
  * A game's landing page: hero banner, one-tap start or continue, stats, quick
- * rules and the saved games as mini scoreboards. Everything game-specific comes
+ * rules and the newest few saved games as mini scoreboards, with a link to the
+ * rest at /<game>/games. Everything game-specific comes
  * from the registry's `about` and the game's `summarize`.
  */
 const GameLanding = <G extends BaseGame>({
@@ -81,6 +57,7 @@ const GameLanding = <G extends BaseGame>({
 	onNewGame,
 	onDeleteGame,
 	extraStats,
+	view = 'landing',
 }: Props<G>) => {
 	const navigate = useNavigate()
 	const { about, path, name, color, Art } = game
@@ -104,6 +81,21 @@ const GameLanding = <G extends BaseGame>({
 	const lastTable = findLastTable(summaries).map((p) => withCurrentName(p, roster))
 	const stats = computeStats(summaries, { lowWins })
 	stats.leaderboard = stats.leaderboard.map((row) => withCurrentName(row, roster))
+
+	if (view === 'history') {
+		return (
+			<GameHistory
+				game={game}
+				summaries={summaries.map((s) => withCurrentNames(s, roster))}
+				lowWins={lowWins}
+				roster={roster}
+				onDeleteGame={onDeleteGame}
+			/>
+		)
+	}
+
+	// The Continue card already shows the game in progress, so the list skips it.
+	const { recent, total: savedTotal } = recentSavedGames(summaries, inProgress?.id)
 
 	const startGame = (table?: NewGameSeat[]) => navigate(`${path}/${onNewGame(table)}`)
 
@@ -184,7 +176,12 @@ const GameLanding = <G extends BaseGame>({
 				</div>
 			)}
 
-			{summaries.length > 0 && (
+			<div className="grid items-start gap-4 sm:grid-cols-2">
+				{summaries.length > 0 && <StatsCard stats={stats} extra={extraStats} />}
+				<RulesCard about={about} color={color} />
+			</div>
+
+			{recent.length > 0 && (
 				<section className="space-y-3" aria-labelledby="saved-heading">
 					<div className="flex items-baseline justify-between gap-2">
 						<h2 id="saved-heading" className="text-3xl">
@@ -193,7 +190,7 @@ const GameLanding = <G extends BaseGame>({
 						<p className="text-sm font-bold text-muted-foreground">Newest first</p>
 					</div>
 					<ul className="grid gap-4 sm:grid-cols-2">
-						{summaries.map((summary) => (
+						{recent.map((summary) => (
 							<li
 								key={summary.id}
 								className="pop relative flex flex-col gap-3 rounded-2xl bg-white p-4"
@@ -221,12 +218,20 @@ const GameLanding = <G extends BaseGame>({
 							</li>
 						))}
 					</ul>
+					{savedTotal > recent.length && (
+						<Button
+							size="lg"
+							variant="outline"
+							className="w-full"
+							nativeButton={false}
+							render={<Link to={`${path}/games`} />}
+						>
+							See all {summaries.length} games
+							<ArrowRightIcon strokeWidth={3} />
+						</Button>
+					)}
 				</section>
 			)}
-			<div className="grid items-start gap-4 sm:grid-cols-2">
-				{summaries.length > 0 && <StatsCard stats={stats} extra={extraStats} />}
-				<RulesCard about={about} color={color} />
-			</div>
 		</div>
 	)
 }

@@ -1,6 +1,6 @@
 import GameLanding from '@/components/game/landing/game-landing'
 import type { ExtraStat } from '@/components/game/landing/stats-card'
-import type { GameEntry } from '@/lib/games'
+import type { GameListProps } from '@/lib/games'
 import {
 	addGame,
 	computeRecords,
@@ -42,12 +42,13 @@ const spadesStats = (games: Map<string, SpadesGame>): ExtraStat[] => {
 	]
 }
 
-const SpadesList = ({ game }: { game: GameEntry }) => {
+const SpadesList = ({ game, view }: GameListProps) => {
 	const games = useSpadesStore((state) => state.games)
 
 	return (
 		<GameLanding
 			game={game}
+			view={view}
 			games={games}
 			summarize={summarizeGame}
 			onNewGame={addGame}

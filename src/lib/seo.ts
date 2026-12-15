@@ -33,5 +33,6 @@ export const titleForPath = (pathname: string, games: readonly (GameLike & { pat
 	if (pathname === '/about') return ABOUT_TITLE
 	if (pathname === '/players') return PLAYERS_TITLE
 	const game = games.find((g) => pathname === g.path || pathname.startsWith(`${g.path}/`))
+	if (game && pathname === `${game.path}/games`) return `${game.name} games | ${SITE_NAME}`
 	return game ? gameTitle(game) : SITE_NAME
 }

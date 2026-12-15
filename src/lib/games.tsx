@@ -50,6 +50,12 @@ export type GameAbout = {
 	empty: { title: string; hint: string }
 }
 
+/** Which page a game's List shows: its landing page, or every saved game at /<game>/games. */
+export type GameView = 'landing' | 'history'
+
+/** What each game's List page is given. */
+export type GameListProps = { game: GameEntry; view?: GameView }
+
 /**
  * Everything the app needs to know about one game. The routes, the Games menu
  * and the home page cards are all built from `GAMES`, so adding a game is one
@@ -76,8 +82,11 @@ export type GameEntry = {
 	seats?: GameSeats
 	/** The landing page content; games without it show a plain saved-games list. */
 	about?: GameAbout
-	/** Its saved-games page, given its own entry. Loaded only when someone opens it. */
-	List: ComponentType<{ game: GameEntry }>
+	/**
+	 * Its landing page at `path`, and with `view="history"` every saved game at
+	 * `${path}/games`. Given its own entry. Loaded only when someone opens it.
+	 */
+	List: ComponentType<GameListProps>
 	/** One saved game's page. Loaded only when someone opens it. */
 	Details: ComponentType
 }
@@ -106,9 +115,7 @@ const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 		List: lazy(async () => {
 			const { default: RoundGameList } = await import('@/routes/round-game/list')
 			return {
-				default: ({ game }: { game: GameEntry }) => (
-					<RoundGameList config={config} game={game} />
-				),
+				default: (props: GameListProps) => <RoundGameList config={config} {...props} />,
 			}
 		}),
 		Details: lazy(async () => {
