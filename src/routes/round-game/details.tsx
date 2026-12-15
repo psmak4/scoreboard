@@ -7,17 +7,13 @@ import { TrophyIcon } from '@/components/game/icons'
 import GoalDialog from '@/components/round-game/goal-dialog'
 import RoundDialog from '@/components/round-game/round-dialog'
 import { joinNames, ordinal, playerColor, rankByTotal } from '@/lib/player-colors'
-import {
-	GIN_BOX_BONUS,
-	GIN_GAME_BONUS,
-	GIN_SHUTOUT_GAME_BONUS,
-	type RoundGameConfig,
-} from '@/lib/round-games'
+import { GIN_BOX_BONUS, type RoundGameConfig } from '@/lib/round-games'
 import {
 	addPlayer,
 	canAddPlayer,
 	deletePlayer,
 	getWinners,
+	ginFinalTally,
 	isTiedAtTarget,
 	roundGameStore,
 	scorePlayers,
@@ -39,12 +35,9 @@ const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}
  * winner adds the game bonus (doubled if the loser never scored).
  */
 const GinFinal = ({ players, winner }: { players: ScoredPlayer[]; winner: ScoredPlayer }) => {
-	const loser = players.find((p) => p.id !== winner.id)
-	const shutout = loser !== undefined && loser.total === 0
-	const final = (p: ScoredPlayer) =>
-		p.total +
-		p.handsWon * GIN_BOX_BONUS +
-		(p.id === winner.id ? (shutout ? GIN_SHUTOUT_GAME_BONUS : GIN_GAME_BONUS) : 0)
+	const { rows, shutout } = ginFinalTally(players, winner.id)
+	const winnerRow = rows.find((r) => r.id === winner.id)
+	const loserRow = rows.find((r) => r.id !== winner.id)
 
 	return (
 		<div className="pop overflow-x-auto rounded-2xl bg-white">
@@ -72,7 +65,7 @@ const GinFinal = ({ players, winner }: { players: ScoredPlayer[]; winner: Scored
 					</tr>
 				</thead>
 				<tbody>
-					{players.map((p) => (
+					{rows.map((p) => (
 						<tr key={p.id} className="border-b-2 border-ink/15 last:border-0">
 							<th scope="row" className="px-3 py-2 text-left font-extrabold">
 								{p.name}
@@ -81,25 +74,21 @@ const GinFinal = ({ players, winner }: { players: ScoredPlayer[]; winner: Scored
 								{p.total}
 							</td>
 							<td className="px-3 py-2 text-right font-bold tabular-nums">
-								{p.handsWon * GIN_BOX_BONUS}
+								{p.boxBonus}
 							</td>
 							<td className="px-3 py-2 text-right font-bold tabular-nums">
-								{p.id === winner.id
-									? shutout
-										? GIN_SHUTOUT_GAME_BONUS
-										: GIN_GAME_BONUS
-									: 0}
+								{p.gameBonus}
 							</td>
 							<td className="px-3 py-2 text-right font-heading text-xl tabular-nums">
-								{final(p)}
+								{p.final}
 							</td>
 						</tr>
 					))}
 				</tbody>
 			</table>
-			{loser && (
+			{winnerRow && loserRow && (
 				<p className="border-t-2 border-ink/15 px-3 py-2 font-extrabold">
-					{winner.name} wins by {final(winner) - final(loser)}
+					{winner.name} wins by {winnerRow.final - loserRow.final}
 				</p>
 			)}
 		</div>

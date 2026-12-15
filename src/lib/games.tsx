@@ -6,6 +6,7 @@ import {
 	PhaseTenCards,
 	SpadeCards,
 } from '@/components/game/icons'
+import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
@@ -76,6 +77,7 @@ export type GameEntry = {
 const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
 	uno: UNO_ABOUT,
 	rummikub: RUMMIKUB_ABOUT,
+	gin: GIN_ABOUT,
 }
 
 /** Uno, Rummy, Gin Rummy and Rummikub share one set of screens, set up by their config. */
