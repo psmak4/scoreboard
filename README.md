@@ -7,6 +7,7 @@ React + TypeScript app built with:
 - [Tailwind CSS v4](https://tailwindcss.com) — styling via `@tailwindcss/vite`
 - [shadcn/ui](https://ui.shadcn.com) — components (Base UI, `base-nova` style)
 - [Zustand](https://zustand.docs.pmnd.rs) — client state
+- [vite-plugin-pwa](https://vite-pwa-org.netlify.app) — installable app that works offline
 
 ## Scripts
 
@@ -36,6 +37,23 @@ src/
 ```
 
 Import from `src` with the `@/` alias, e.g. `import { Button } from '@/components/ui/button'`.
+
+## Offline and installing
+
+Scoreboard is a PWA. The production build adds a web manifest and a Workbox
+service worker (`dist/sw.js`) that precaches every file in the build, every
+game's lazy-loaded page included, so the whole app works with no connection
+once it has loaded. Unknown URLs fall back to `index.html` offline, just as
+`public/_redirects` does on Netlify. The service worker only runs in
+`pnpm build` / `pnpm preview`, not in `pnpm dev`.
+
+When a new deploy is out, `src/components/update-prompt.tsx` shows a bar with
+**Reload** and **Later**; the new version only takes over on Reload. The app
+also checks for a new deploy every hour while it stays open.
+
+Icons live in `public/` (`pwa-192x192.png`, `pwa-512x512.png`,
+`maskable-icon-512x512.png`, `apple-touch-icon-180x180.png`) and match the
+tomato "S" tile in `favicon.svg`.
 
 ## Adding a game
 
