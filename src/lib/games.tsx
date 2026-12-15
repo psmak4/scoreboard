@@ -11,6 +11,7 @@ import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
 import { CanastaBasketArt, CanastaHeroArt } from '@/components/canasta/hero-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
+import { EuchreArt, EuchreHeroArt } from '@/components/euchre/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
 import { HeartsHeroArt } from '@/components/hearts/hero-art'
 import { SpadesHeroArt } from '@/components/spades/hero-art'
@@ -28,6 +29,7 @@ import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCanastaStore } from '@/stores/canasta-store'
 import { useCribbageStore } from '@/stores/cribbage-store'
+import { useEuchreStore } from '@/stores/euchre-store'
 import { useFiveCrownsStore } from '@/stores/five-crowns-store'
 import { useGolfStore } from '@/stores/golf-store'
 import { useMexicanTrainStore } from '@/stores/mexican-train-store'
@@ -343,6 +345,42 @@ export const GAMES: readonly GameEntry[] = [
 		useSavedCount: () => useSpadesStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
+	},
+	{
+		path: '/euchre',
+		name: 'Euchre',
+		color: 'var(--mint)',
+		blurb: 'Call trump, march your partner home, and euchre the other team. First to 10 wins.',
+		seats: { min: 4, max: 4, hint: 'Partners sit across: 1st and 3rd play 2nd and 4th.' },
+		Art: EuchreArt,
+		about: {
+			tagline: 'Call trump, go alone if you dare, and never get euchred.',
+			facts: ['4 players', '2 teams of partners', 'Race to 10'],
+			HeroArt: EuchreHeroArt,
+			scoring: [
+				'Call trump and take 3 or 4 tricks: 1 point.',
+				'Take all 5 (a march): 2 points.',
+				'Go alone and take all 5: 4 points.',
+				'Callers who take fewer than 3 are euchred: 2 points to the other team.',
+			],
+			houseRules: [
+				'One tap per hand: under the team that called trump, tap how it went.',
+				'First team to 10 wins. Play to 5, 7, 11 or anything else, and change any point value to match your table.',
+				'Something else happen? Type in each team’s points for that hand.',
+				'Name all four players and it tracks whose deal it is.',
+				'Tap any hand to fix it or delete it.',
+			],
+			description:
+				'Free Euchre score keeper for two teams. One tap per hand for makes, marches, loners and euchres, race to 10 and crown the champs. Works offline.',
+			empty: {
+				title: 'Nobody’s called trump yet',
+				hint: 'Grab a partner, sit across from each other, deal five each and turn up the kitty.',
+			},
+		},
+		storageKey: useEuchreStore.persist.getOptions().name!,
+		useSavedCount: () => useEuchreStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/euchre/list')),
+		Details: lazy(() => import('@/routes/euchre/details')),
 	},
 	{
 		path: '/hearts',
