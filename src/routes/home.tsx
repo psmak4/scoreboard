@@ -22,23 +22,14 @@ const GameCard = ({ game }: { game: GameEntry }) => {
 					{game.blurb}
 				</p>
 			</div>
-			<div className="mt-auto flex items-center justify-between gap-3">
-				<span
-					id={`${id}-count`}
-					className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold"
-				>
-					{gameCount === 0
-						? 'No games yet'
-						: `${gameCount} saved ${gameCount === 1 ? 'game' : 'games'}`}
-				</span>
-				{/* Looks like a button, but the whole card is the link. */}
-				<span
-					aria-hidden="true"
-					className="inline-flex h-14 items-center rounded-2xl border-3 border-ink bg-ink px-6 font-heading text-xl tracking-wide text-sun shadow-[4px_4px_0_var(--ink)]"
-				>
-					Play
-				</span>
-			</div>
+			<span
+				id={`${id}-count`}
+				className="mt-auto self-start rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold"
+			>
+				{gameCount === 0
+					? 'No games yet'
+					: `${gameCount} saved ${gameCount === 1 ? 'game' : 'games'}`}
+			</span>
 		</Link>
 	)
 }
