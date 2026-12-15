@@ -69,7 +69,10 @@ tomato "S" tile in `favicon.svg`.
 5. **Landing page (optional, Nertz has one):** give its registry entry an `about` (tagline, facts,
    hero art, scoring and house rules, search description, empty state), add a `summarizeGame` to
    its store that returns a `GameSummary`, and render `GameLanding` from its list page (see
-   `src/routes/nertz/list.tsx`). Pass `lowWins` for games where the lowest total wins.
+   `src/routes/nertz/list.tsx`). Pass `lowWins` for games where the lowest total wins, and
+   `extraStats` for game-specific Hall of fame records. A round game (Uno, Rummy, Gin Rummy,
+   Rummikub) only needs its `about` in `src/components/<game>/about.tsx`, added to
+   `ROUND_GAME_ABOUT` in `src/lib/games.tsx`.
 
 ## Search and sharing
 
