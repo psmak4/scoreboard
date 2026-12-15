@@ -28,21 +28,28 @@ import { UNO_ABOUT } from '@/components/uno/about'
 import { FiveCrownsCardArt, FiveCrownsHeroArt } from '@/components/five-crowns/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
+import { savedGames, type SavedGames } from '@/lib/saved-games'
 import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
-import { useCanastaStore } from '@/stores/canasta-store'
-import { useCribbageStore } from '@/stores/cribbage-store'
-import { useFarkleStore } from '@/stores/farkle-store'
-import { useEuchreStore } from '@/stores/euchre-store'
-import { useFiveCrownsStore } from '@/stores/five-crowns-store'
-import { useGolfStore } from '@/stores/golf-store'
-import { useMexicanTrainStore } from '@/stores/mexican-train-store'
-import { useHeartsStore } from '@/stores/hearts-store'
-import { useNertzStore } from '@/stores/nertz-store'
-import { usePhase10Store } from '@/stores/phase10-store'
-import { roundGameStore } from '@/stores/round-game-store'
-import { useSpadesStore } from '@/stores/spades-store'
-import { useYahtzeeStore } from '@/stores/yahtzee-store'
+import { summarizeGame as summarizeCanasta, useCanastaStore } from '@/stores/canasta-store'
+import { summarizeGame as summarizeCribbage, useCribbageStore } from '@/stores/cribbage-store'
+import { summarizeGame as summarizeFarkle, useFarkleStore } from '@/stores/farkle-store'
+import { summarizeGame as summarizeEuchre, useEuchreStore } from '@/stores/euchre-store'
+import {
+	summarizeGame as summarizeFiveCrowns,
+	useFiveCrownsStore,
+} from '@/stores/five-crowns-store'
+import { summarizeGame as summarizeGolf, useGolfStore } from '@/stores/golf-store'
+import {
+	summarizeGame as summarizeMexicanTrain,
+	useMexicanTrainStore,
+} from '@/stores/mexican-train-store'
+import { summarizeGame as summarizeHearts, useHeartsStore } from '@/stores/hearts-store'
+import { summarizeGame as summarizeNertz, useNertzStore } from '@/stores/nertz-store'
+import { summarizeGame as summarizePhase10, usePhase10Store } from '@/stores/phase10-store'
+import { roundGameStore, summarizeGame as summarizeRoundGame } from '@/stores/round-game-store'
+import { summarizeGame as summarizeSpades, useSpadesStore } from '@/stores/spades-store'
+import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yahtzee-store'
 
 /**
  * What a game's landing page says about it: the hero banner, the quick rules
@@ -69,6 +76,16 @@ export type GameAbout = {
 /** Which page a game's List shows: its landing page, or every saved game at /<game>/games. */
 export type GameView = 'landing' | 'history'
 
+/** What a game is played with. */
+export type GameCategory = 'cards' | 'dice' | 'tiles'
+
+/** The categories in menu order, with their names on the filter chips and menu groups. */
+export const GAME_CATEGORIES: readonly { id: GameCategory; label: string }[] = [
+	{ id: 'cards', label: 'Cards' },
+	{ id: 'dice', label: 'Dice' },
+	{ id: 'tiles', label: 'Tiles & dominoes' },
+]
+
 /** What each game's List page is given. */
 export type GameListProps = { game: GameEntry; view?: GameView }
 
@@ -89,8 +106,17 @@ export type GameEntry = {
 	Art: ComponentType<{ className?: string }>
 	/** The localStorage key its saved games live under, for downloading them if a page crashes. */
 	storageKey: string
-	/** A hook for how many games of it are saved, shown on the home page card. */
-	useSavedCount: () => number
+	/** What it's played with, for the home page's filter chips and the Games menu groups. */
+	category: GameCategory
+	/**
+	 * Other names people search for it by, like "dominoes" or "Yatzy". The
+	 * home page search matches these as well as the name.
+	 */
+	aliases: string[]
+	/** True when the lowest total wins, so its standings sort low first. */
+	lowWins?: boolean
+	/** Its saved games, summarized, for the home page's Continue and Recently played rows. */
+	saved: SavedGames
 	/**
 	 * How many players a game seats, when it has rules about it. Starting from
 	 * a group checks this; leave it out for "any number".
@@ -116,6 +142,15 @@ const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
 	skipbo: SKIPBO_ABOUT,
 }
 
+/** Category and search aliases for the round games, by key. */
+const ROUND_GAME_FINDING: Record<RoundGameKey, Pick<GameEntry, 'category' | 'aliases'>> = {
+	uno: { category: 'cards', aliases: ['Uno Flip'] },
+	rummy: { category: 'cards', aliases: ['Rummy 500', '500 Rum', 'Rum'] },
+	gin: { category: 'cards', aliases: ['Gin', 'Knock Rummy'] },
+	rummikub: { category: 'tiles', aliases: ['Rummy tiles', 'Rummy-O', 'Tile Rummy'] },
+	skipbo: { category: 'cards', aliases: ['Skip Bo', 'Spite and Malice'] },
+}
+
 /** Uno, Rummy, Gin Rummy, Rummikub and Skip-Bo share one set of screens, set up by their config. */
 const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 	const useStore = roundGameStore(config)
@@ -123,11 +158,12 @@ const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 		path: config.path,
 		name: config.name,
 		color: config.color,
+		...ROUND_GAME_FINDING[config.key],
 		blurb: config.blurb,
 		seats: { min: config.minPlayers, max: config.maxPlayers },
 		Art: (props) => <GameArt config={config} {...props} />,
 		storageKey: useStore.persist.getOptions().name!,
-		useSavedCount: () => useStore((state) => state.games.size),
+		saved: savedGames(useStore, (game) => summarizeRoundGame(config, game)),
 		about,
 		List: lazy(async () => {
 			const { default: RoundGameList } = await import('@/routes/round-game/list')
@@ -145,6 +181,8 @@ const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 export const GAMES: readonly GameEntry[] = [
 	{
 		path: '/nertz',
+		category: 'cards',
+		aliases: ['Nerts', 'Pounce', 'Racing Demon'],
 		name: 'Nertz',
 		color: 'var(--tomato)',
 		blurb: 'Fast, frantic solitaire where everyone plays at once. First to 100 wins.',
@@ -172,12 +210,15 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useNertzStore.persist.getOptions().name!,
-		useSavedCount: () => useNertzStore((state) => state.games.size),
+		saved: savedGames(useNertzStore, summarizeNertz),
 		List: lazy(() => import('@/routes/nertz/list')),
 		Details: lazy(() => import('@/routes/nertz/details')),
 	},
 	{
 		path: '/phase10',
+		category: 'cards',
+		aliases: ['Phase Ten'],
+		lowWins: true,
 		name: 'Phase 10',
 		color: 'var(--mint)',
 		blurb: 'Work through ten phases of sets and runs. First to finish phase 10 wins.',
@@ -206,12 +247,15 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: usePhase10Store.persist.getOptions().name!,
-		useSavedCount: () => usePhase10Store((state) => state.games.size),
+		saved: savedGames(usePhase10Store, summarizePhase10),
 		List: lazy(() => import('@/routes/phase10/list')),
 		Details: lazy(() => import('@/routes/phase10/details')),
 	},
 	{
 		path: '/golf',
+		category: 'cards',
+		aliases: ['Six Card Golf', '6 Card Golf', 'Polish Polka'],
+		lowWins: true,
 		name: 'Golf',
 		color: 'var(--sky)',
 		blurb: 'Swap and flip to build the lowest hand. Fewest points after the last hole wins.',
@@ -241,12 +285,14 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useGolfStore.persist.getOptions().name!,
-		useSavedCount: () => useGolfStore((state) => state.games.size),
+		saved: savedGames(useGolfStore, summarizeGolf),
 		List: lazy(() => import('@/routes/golf/list')),
 		Details: lazy(() => import('@/routes/golf/details')),
 	},
 	{
 		path: '/yahtzee',
+		category: 'dice',
+		aliases: ['Yatzy', 'Yacht'],
 		name: 'Yahtzee',
 		color: 'var(--grape)',
 		blurb: 'Roll five dice and fill 13 boxes on your card. Highest total wins.',
@@ -277,12 +323,14 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useYahtzeeStore.persist.getOptions().name!,
-		useSavedCount: () => useYahtzeeStore((state) => state.games.size),
+		saved: savedGames(useYahtzeeStore, summarizeYahtzee),
 		List: lazy(() => import('@/routes/yahtzee/list')),
 		Details: lazy(() => import('@/routes/yahtzee/details')),
 	},
 	{
 		path: '/cribbage',
+		category: 'cards',
+		aliases: ['Crib', 'Peg board'],
 		name: 'Cribbage',
 		color: 'var(--tangerine)',
 		blurb: 'Peg your way around the board on fifteens, pairs and runs. First to 121 wins.',
@@ -312,12 +360,14 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useCribbageStore.persist.getOptions().name!,
-		useSavedCount: () => useCribbageStore((state) => state.games.size),
+		saved: savedGames(useCribbageStore, summarizeCribbage),
 		List: lazy(() => import('@/routes/cribbage/list')),
 		Details: lazy(() => import('@/routes/cribbage/details')),
 	},
 	{
 		path: '/spades',
+		category: 'cards',
+		aliases: ['Trick taking'],
 		name: 'Spades',
 		color: 'var(--bubblegum)',
 		blurb: 'Two teams bid their tricks and watch out for bags. First to 500 wins.',
@@ -347,12 +397,14 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useSpadesStore.persist.getOptions().name!,
-		useSavedCount: () => useSpadesStore((state) => state.games.size),
+		saved: savedGames(useSpadesStore, summarizeSpades),
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
 	{
 		path: '/euchre',
+		category: 'cards',
+		aliases: ['Bowers', 'Trick taking'],
 		name: 'Euchre',
 		color: 'var(--mint)',
 		blurb: 'Call trump, march your partner home, and euchre the other team. First to 10 wins.',
@@ -383,12 +435,15 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useEuchreStore.persist.getOptions().name!,
-		useSavedCount: () => useEuchreStore((state) => state.games.size),
+		saved: savedGames(useEuchreStore, summarizeEuchre),
 		List: lazy(() => import('@/routes/euchre/list')),
 		Details: lazy(() => import('@/routes/euchre/details')),
 	},
 	{
 		path: '/hearts',
+		category: 'cards',
+		aliases: ['Black Lady', 'Black Maria', 'Trick taking'],
+		lowWins: true,
 		name: 'Hearts',
 		color: 'var(--tomato)',
 		blurb: 'Duck the hearts and dodge the queen of spades, or shoot the moon. Lowest score wins.',
@@ -419,13 +474,16 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useHeartsStore.persist.getOptions().name!,
-		useSavedCount: () => useHeartsStore((state) => state.games.size),
+		saved: savedGames(useHeartsStore, summarizeHearts),
 		List: lazy(() => import('@/routes/hearts/list')),
 		Details: lazy(() => import('@/routes/hearts/details')),
 	},
 	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
 	{
 		path: '/mexican-train',
+		category: 'tiles',
+		aliases: ['Dominoes', 'Domino', 'Trains'],
+		lowWins: true,
 		name: 'Mexican Train',
 		color: 'var(--tomato)',
 		blurb: 'Dominoes from double-12 down to double-blank. Fewest pips after 13 rounds wins.',
@@ -457,12 +515,15 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useMexicanTrainStore.persist.getOptions().name!,
-		useSavedCount: () => useMexicanTrainStore((state) => state.games.size),
+		saved: savedGames(useMexicanTrainStore, summarizeMexicanTrain),
 		List: lazy(() => import('@/routes/mexican-train/list')),
 		Details: lazy(() => import('@/routes/mexican-train/details')),
 	},
 	{
 		path: '/five-crowns',
+		category: 'cards',
+		aliases: ['5 Crowns'],
+		lowWins: true,
 		name: 'Five Crowns',
 		color: 'var(--sun)',
 		blurb: 'Eleven rounds, five suits and a new wild card every deal. Lowest total wins.',
@@ -492,12 +553,14 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useFiveCrownsStore.persist.getOptions().name!,
-		useSavedCount: () => useFiveCrownsStore((state) => state.games.size),
+		saved: savedGames(useFiveCrownsStore, summarizeFiveCrowns),
 		List: lazy(() => import('@/routes/five-crowns/list')),
 		Details: lazy(() => import('@/routes/five-crowns/details')),
 	},
 	{
 		path: '/canasta',
+		category: 'cards',
+		aliases: ['Classic Canasta'],
 		name: 'Canasta',
 		color: 'var(--mint)',
 		blurb: 'Meld sevens into canastas and collect your red threes. First to 5,000 wins.',
@@ -532,12 +595,14 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		storageKey: useCanastaStore.persist.getOptions().name!,
-		useSavedCount: () => useCanastaStore((state) => state.games.size),
+		saved: savedGames(useCanastaStore, summarizeCanasta),
 		List: lazy(() => import('@/routes/canasta/list')),
 		Details: lazy(() => import('@/routes/canasta/details')),
 	},
 	{
 		path: '/farkle',
+		category: 'dice',
+		aliases: ['10000', 'Ten Thousand', 'Zilch', 'Greed', 'Hot Dice'],
 		name: 'Farkle',
 		color: 'var(--mint)',
 		blurb: 'Roll six dice, bank your points or push your luck. First to 10,000 sets off the final round.',
@@ -545,7 +610,7 @@ export const GAMES: readonly GameEntry[] = [
 		Art: FarkleArt,
 		about: FARKLE_ABOUT,
 		storageKey: useFarkleStore.persist.getOptions().name!,
-		useSavedCount: () => useFarkleStore((state) => state.games.size),
+		saved: savedGames(useFarkleStore, summarizeFarkle),
 		List: lazy(() => import('@/routes/farkle/list')),
 		Details: lazy(() => import('@/routes/farkle/details')),
 	},

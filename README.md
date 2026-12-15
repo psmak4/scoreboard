@@ -80,7 +80,10 @@ tomato "S" tile in `favicon.svg`.
 2. **Pages:** add `src/routes/<game>/list.tsx` (render `SavedGamesList` with the game's status
    badges) and `src/routes/<game>/details.tsx` (start with `GameNotFound` and `BackLink`).
 3. **Register it:** add one entry to `GAMES` in `src/lib/games.tsx`. Its route, Games menu item
-   and home card appear from that, and its pages load only when opened.
+   and home page tile appear from that, and its pages load only when opened. Give it a `category`
+   (cards, dice or tiles: the home page filter chips and the Games menu groups), `aliases` (other
+   names the home page search should find it by), and `saved: savedGames(useStore, summarizeGame)`
+   so it shows up in Continue playing and Recently played.
 4. Add its storage key to `src/stores/storage-keys.test.ts`.
 5. **Landing page (every game gets one):** give its registry entry an `about` (tagline, facts,
    hero art, scoring and house rules, search description, empty state), add a `summarizeGame` to
