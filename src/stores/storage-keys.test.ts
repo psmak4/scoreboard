@@ -3,6 +3,7 @@ import { GAMES } from '@/lib/games'
 import { ROUND_GAMES } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
+import { useMexicanTrainStore } from '@/stores/mexican-train-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
@@ -25,6 +26,7 @@ describe('saved-game storage', () => {
 			useCribbageStore,
 			useSpadesStore,
 			...ROUND_GAMES.map(roundGameStore),
+			useMexicanTrainStore,
 			useRosterStore,
 			useSettingsStore,
 		]
@@ -44,6 +46,7 @@ describe('saved-game storage', () => {
 			'scoreboard-rummy-games v1',
 			'scoreboard-gin-games v1',
 			'scoreboard-rummikub-games v1',
+			'scoreboard-mexican-train-games v1',
 			'scoreboard-roster v1',
 			'scoreboard-settings v1',
 		])

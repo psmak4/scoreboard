@@ -11,6 +11,8 @@ import GameArt from '@/components/round-game/game-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
 import { SpadesHeroArt } from '@/components/spades/hero-art'
+import { MexicanTrainHeroArt } from '@/components/mexican-train/hero-art'
+import { DominoesArt } from '@/components/mexican-train/game-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { Phase10HeroArt } from '@/components/phase10/hero-art'
 import { RUMMIKUB_ABOUT } from '@/components/rummikub/about'
@@ -22,6 +24,7 @@ import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
+import { useMexicanTrainStore } from '@/stores/mexican-train-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
@@ -335,4 +338,41 @@ export const GAMES: readonly GameEntry[] = [
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
 	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
+	{
+		path: '/mexican-train',
+		name: 'Mexican Train',
+		color: 'var(--tomato)',
+		blurb: 'Dominoes from double-12 down to double-blank. Fewest pips after 13 rounds wins.',
+		seats: { min: 2, max: 8 },
+		Art: DominoesArt,
+		about: {
+			tagline:
+				'All aboard! Build your train, ride the Mexican train, and dump your dominoes.',
+			facts: ['2–8 players', 'Double-12 dominoes', 'Fewest pips wins'],
+			HeroArt: MexicanTrainHeroArt,
+			scoring: [
+				'Each round starts on the next double down: double-12, then 11, all the way to double-blank.',
+				'When someone goes out, everyone else counts the pips left in their hand.',
+				'Going out scores 0. If the round blocks, everyone counts what they’re holding.',
+				'Add up the pips after every round. The lowest total wins.',
+			],
+			houseRules: [
+				'13 rounds on a double-12 set. Pick a double-6, 9, 15 or 18 set, or play fewer rounds, in any game.',
+				'A double-blank left in a hand counts 0. Make it 50 in the game setup if that’s how you play.',
+				'Tied for the fewest pips after the last round? You share the win.',
+				'Everyone joins before the first round, so nobody skips a big hand.',
+				'Tap any round to fix the pips or delete it.',
+			],
+			description:
+				'Free Mexican Train dominoes score keeper. Count the pips each round from double-12 to double-blank and crown the low score. Works offline, no sign-up.',
+			empty: {
+				title: 'The station’s empty',
+				hint: 'Shuffle the dominoes face down, draw your hands, and set the double-12 in the hub.',
+			},
+		},
+		storageKey: useMexicanTrainStore.persist.getOptions().name!,
+		useSavedCount: () => useMexicanTrainStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/mexican-train/list')),
+		Details: lazy(() => import('@/routes/mexican-train/details')),
+	},
 ]
