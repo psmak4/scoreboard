@@ -5,8 +5,10 @@ import {
 	addPlayer,
 	deletePeg,
 	editPeg,
+	findSkunkings,
 	getWinner,
 	skunkLevel,
+	summarizeGame,
 	tallyPegs,
 	undoLastPeg,
 	useCribbageStore,
@@ -63,5 +65,70 @@ describe('Cribbage store', () => {
 		deletePeg(first.id, id)
 		undoLastPeg(id)
 		expect(game(id).pegs.map((p) => p.points)).toEqual([29, 29, 29])
+	})
+
+	it('seats the same table for a rematch, with fresh ids and no pegs', () => {
+		const first = addGame()
+		addPlayer('Ann', first)
+		addPlayer('Bob', first)
+		const rematch = addGame(game(first).players)
+		expect(game(rematch).players.map((p) => [p.name, p.colorIndex])).toEqual([
+			['Ann', 0],
+			['Bob', 1],
+		])
+		expect(game(rematch).players[0].id).not.toBe(game(first).players[0].id)
+		expect(game(rematch).pegs).toEqual([])
+	})
+
+	it('summarizes a game for the landing page', () => {
+		const id = addGame()
+		expect(summarizeGame(game(id))).toMatchObject({ progress: 'Not started', winnerIds: [] })
+		addPlayer('Ann', id)
+		addPlayer('Bob', id)
+		const [ann, bob] = game(id).players
+		addPeg(ann.id, 21, id)
+		addPeg(bob.id, 8, id)
+		expect(summarizeGame(game(id)).progress).toBe('Pegging · 100 to go')
+		for (let i = 0; i < 4; i++) addPeg(ann.id, 29, id)
+		const done = summarizeGame(game(id))
+		expect(done.winnerIds).toEqual([ann.id])
+		expect(done.players.map((p) => p.score)).toEqual([121, 8])
+	})
+
+	it('finds skunks and double skunks in finished games only', () => {
+		const play = (names: string[], totals: number[]) => {
+			const id = addGame()
+			names.forEach((name) => addPlayer(name, id))
+			// Whoever reaches 121 ends the game, so they peg last.
+			const order = game(id)
+				.players.map((p, i) => ({ p, total: totals[i] }))
+				.sort((a, b) => a.total - b.total)
+			order.forEach(({ p, total }) => {
+				let left = total
+				while (left > 0) {
+					const points = Math.min(left, 29)
+					addPeg(p.id, points, id)
+					left -= points
+				}
+			})
+			return id
+		}
+		play(['Ann', 'Bob', 'Cy'], [50, 95, 121])
+		play(['Ann', 'Bob'], [121, 80])
+		play(['Ann', 'Bob'], [40, 20])
+		const skunks = findSkunkings(useCribbageStore.getState().games.values()).map((s) => [
+			s.winner.name,
+			s.loser.name,
+			s.level,
+			s.total,
+		])
+		// Bob (95) made it past the skunk line, and the unfinished game doesn't count.
+		expect(skunks).toHaveLength(2)
+		expect(skunks).toEqual(
+			expect.arrayContaining([
+				['Ann', 'Bob', 'skunk', 80],
+				['Cy', 'Ann', 'double', 50],
+			]),
+		)
 	})
 })

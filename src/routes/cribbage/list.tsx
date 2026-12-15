@@ -1,54 +1,68 @@
-import { CribbageBoardArt } from '@/components/game/icons'
-import SavedGamesList, {
-	ProgressBadge,
-	StatusNote,
-	WonBadge,
-} from '@/components/game/saved-games-list'
+import GameLanding from '@/components/game/landing/game-landing'
+import type { ExtraStat } from '@/components/game/landing/stats-card'
+import type { GameEntry } from '@/lib/games'
 import {
-	WINNING_SCORE,
 	addGame,
 	deleteGame,
-	tallyPegs,
+	findSkunkings,
+	isGameOver,
+	summarizeGame,
 	useCribbageStore,
+	type CribbageGame,
 } from '@/stores/cribbage-store'
 
-const CribbageList = () => {
+const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
+
+/** Skunk records for the Hall of fame, once any game has been won. */
+const skunkStats = (games: Map<string, CribbageGame>): ExtraStat[] => {
+	if (![...games.values()].some(isGameOver)) return []
+
+	const skunks = findSkunkings(games.values())
+	const doubles = skunks.filter((s) => s.level === 'double').length
+	const last = skunks[0]
+
+	return [
+		{
+			label: 'Skunks',
+			value: (
+				<>
+					{skunks.length}
+					{doubles > 0 && (
+						<span className="ml-1 font-sans text-sm font-extrabold text-muted-foreground">
+							incl. {doubles} double
+						</span>
+					)}
+				</>
+			),
+		},
+		{
+			label: 'Last skunk',
+			value: last ? (
+				<>
+					{last.loser.name} at {last.total}
+					<span className="block font-sans text-sm font-extrabold text-muted-foreground">
+						{last.level === 'double' ? 'Double skunked' : 'Skunked'} by{' '}
+						{last.winner.name} · {shortDate.format(last.createdAt)}
+					</span>
+				</>
+			) : (
+				'Nobody yet'
+			),
+		},
+	]
+}
+
+const CribbageList = ({ game }: { game: GameEntry }) => {
 	const games = useCribbageStore((state) => state.games)
 
 	return (
-		<SavedGamesList
-			title="Cribbage"
-			path="/cribbage"
-			art={<CribbageBoardArt className="animate-wiggle w-32" />}
-			emptyHint="Grab the board and a deck. First peg to 121 wins."
+		<GameLanding
+			game={game}
 			games={games}
+			summarize={summarizeGame}
 			onNewGame={addGame}
 			onDeleteGame={deleteGame}
-			chips={(game) => game.players}
-			status={(game) => {
-				const { scores, winnerId } = tallyPegs(game)
-				const winner = game.players.find((p) => p.id === winnerId)
-				const leaderTotal = Math.max(0, ...[...scores.values()].map((s) => s.total))
-				const leaders = game.players.filter((p) => scores.get(p.id)?.total === leaderTotal)
-
-				if (winner) return <WonBadge>{winner.name} won</WonBadge>
-				return (
-					<>
-						<ProgressBadge>
-							{game.pegs.length === 0
-								? `To ${WINNING_SCORE} · Not started`
-								: `To ${WINNING_SCORE} · In play`}
-						</ProgressBadge>
-						{game.pegs.length > 0 && (
-							<StatusNote>
-								{leaders.length === 1
-									? `${leaders[0].name} leads with ${leaderTotal}`
-									: `Tied at ${leaderTotal}`}
-							</StatusNote>
-						)}
-					</>
-				)
-			}}
+			extraStats={skunkStats(games)}
 		/>
 	)
 }

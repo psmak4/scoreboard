@@ -7,6 +7,7 @@ import {
 	SpadeCards,
 } from '@/components/game/icons'
 import GameArt from '@/components/round-game/game-art'
+import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { UNO_ABOUT } from '@/components/uno/about'
@@ -191,6 +192,29 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--tangerine)',
 		blurb: 'Peg your way around the board on fifteens, pairs and runs. First to 121 wins.',
 		Art: CribbageBoardArt,
+		about: {
+			tagline: 'Fifteen-two, fifteen-four, and a pair is six. Peg your way to 121.',
+			facts: ['2–3 players or teams', 'One deck + a board', 'Race to 121'],
+			HeroArt: CribbageHeroArt,
+			scoring: [
+				'Pegging: 2 for a fifteen or thirty-one, 2 for a pair, 3+ for a run, 1 for a go or the last card.',
+				'The show: count fifteens, pairs, runs, flushes and his nobs in each hand, then the crib.',
+				'Cut a jack for the starter? The dealer pegs 2 for his heels.',
+				'Peg each score as it happens. One move is 1 to 29 points.',
+			],
+			houseRules: [
+				'First peg to 121 wins on the spot, even in the middle of a hand.',
+				'Losers short of 91 are skunked, short of 61 double skunked. We call it out; your table settles up.',
+				'Four or six at the table? Play two or three teams, one name per team.',
+				'Everyone joins before the first peg. Undo the last move, or tap any move to fix it.',
+			],
+			description:
+				'Free cribbage score keeper and peg board. Peg every fifteen, pair and run, race to 121 and call out the skunks. Works offline, no sign-up.',
+			empty: {
+				title: 'No pegs on the board',
+				hint: 'Shuffle up, cut for the first crib, and start the first game. First peg to 121 wins.',
+			},
+		},
 		useSavedCount: () => useCribbageStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/cribbage/list')),
 		Details: lazy(() => import('@/routes/cribbage/details')),
