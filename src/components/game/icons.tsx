@@ -203,3 +203,42 @@ export const SpadeCards = (props: SVGProps<SVGSVGElement>) => (
 		</g>
 	</svg>
 )
+
+/** A card with a heart on it and the queen of spades behind, used as the Hearts game art. */
+export const HeartsCards = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 120 96" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round">
+			<rect
+				x="26"
+				y="14"
+				width="50"
+				height="70"
+				rx="8"
+				fill="var(--sky)"
+				transform="rotate(-12 51 84)"
+			/>
+			<rect
+				x="44"
+				y="10"
+				width="50"
+				height="70"
+				rx="8"
+				fill="#fff"
+				transform="rotate(8 69 80)"
+			/>
+		</g>
+		<path
+			d="M0 -13c-4 7-13 10-13 17 0 6 7 8 11 3l-3 8h10l-3-8c4 5 11 3 11-3 0-7-9-10-13-17z"
+			transform="rotate(-12 51 84) translate(42 40) scale(0.8)"
+			fill="var(--ink)"
+		/>
+		<path
+			d="M0 -4c-5-7-15-2-10 6l10 11 10-11c5-8-5-13-10-6z"
+			transform="rotate(8 69 80) translate(69 42) scale(1.3)"
+			fill="var(--tomato)"
+			stroke="var(--ink)"
+			strokeWidth={2}
+			strokeLinejoin="round"
+		/>
+	</svg>
+)

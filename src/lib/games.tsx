@@ -3,6 +3,7 @@ import {
 	CardFan,
 	CribbageBoardArt,
 	GolfFlagCard,
+	HeartsCards,
 	PhaseTenCards,
 	SpadeCards,
 } from '@/components/game/icons'
@@ -11,19 +12,26 @@ import GameArt from '@/components/round-game/game-art'
 import { CanastaBasketArt, CanastaHeroArt } from '@/components/canasta/hero-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
+import { HeartsHeroArt } from '@/components/hearts/hero-art'
 import { SpadesHeroArt } from '@/components/spades/hero-art'
+import { MexicanTrainHeroArt } from '@/components/mexican-train/hero-art'
+import { DominoesArt } from '@/components/mexican-train/game-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { Phase10HeroArt } from '@/components/phase10/hero-art'
 import { RUMMIKUB_ABOUT } from '@/components/rummikub/about'
 import { RUMMY_ABOUT } from '@/components/rummy/about'
 import { UNO_ABOUT } from '@/components/uno/about'
+import { FiveCrownsCardArt, FiveCrownsHeroArt } from '@/components/five-crowns/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCanastaStore } from '@/stores/canasta-store'
 import { useCribbageStore } from '@/stores/cribbage-store'
+import { useFiveCrownsStore } from '@/stores/five-crowns-store'
 import { useGolfStore } from '@/stores/golf-store'
+import { useMexicanTrainStore } from '@/stores/mexican-train-store'
+import { useHeartsStore } from '@/stores/hearts-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
@@ -336,7 +344,115 @@ export const GAMES: readonly GameEntry[] = [
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
+	{
+		path: '/hearts',
+		name: 'Hearts',
+		color: 'var(--tomato)',
+		blurb: 'Duck the hearts and dodge the queen of spades, or shoot the moon. Lowest score wins.',
+		seats: { min: 3, max: 6 },
+		Art: HeartsCards,
+		about: {
+			tagline: 'Duck every heart, dodge the queen, or take them all and shoot the moon.',
+			facts: ['3–6 players', 'One deck', 'Low score wins'],
+			HeroArt: HeartsHeroArt,
+			scoring: [
+				'Each heart you take is 1 point. The queen of spades is 13.',
+				'That’s 26 points in every hand. Points are bad.',
+				'Shoot the moon (take every heart and the queen) and everyone else takes 26 instead.',
+				'Playing with the jack of diamonds? Whoever takes it scores −10.',
+			],
+			houseRules: [
+				'Once anyone reaches 100, the lowest total wins. Change the target in any game.',
+				'Tied for the lowest? Deal another hand to break it.',
+				'Moon shots can add 26 to everyone else or take 26 off the shooter. The jack of diamonds is off unless you turn it on.',
+				'You enter what each player took, so any house rule works. Everyone joins before the first hand.',
+				'Tap any hand to fix a score or delete it.',
+			],
+			description:
+				'Free Hearts score keeper. Score every hand, shoot the moon in one tap, play to 100 and crown the lowest score. Works offline, no sign-up.',
+			empty: {
+				title: 'No hearts broken yet',
+				hint: 'Deal the whole deck, pass three cards left, and lead the two of clubs.',
+			},
+		},
+		storageKey: useHeartsStore.persist.getOptions().name!,
+		useSavedCount: () => useHeartsStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/hearts/list')),
+		Details: lazy(() => import('@/routes/hearts/details')),
+	},
 	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
+	{
+		path: '/mexican-train',
+		name: 'Mexican Train',
+		color: 'var(--tomato)',
+		blurb: 'Dominoes from double-12 down to double-blank. Fewest pips after 13 rounds wins.',
+		seats: { min: 2, max: 8 },
+		Art: DominoesArt,
+		about: {
+			tagline:
+				'All aboard! Build your train, ride the Mexican train, and dump your dominoes.',
+			facts: ['2–8 players', 'Double-12 dominoes', 'Fewest pips wins'],
+			HeroArt: MexicanTrainHeroArt,
+			scoring: [
+				'Each round starts on the next double down: double-12, then 11, all the way to double-blank.',
+				'When someone goes out, everyone else counts the pips left in their hand.',
+				'Going out scores 0. If the round blocks, everyone counts what they’re holding.',
+				'Add up the pips after every round. The lowest total wins.',
+			],
+			houseRules: [
+				'13 rounds on a double-12 set. Pick a double-6, 9, 15 or 18 set, or play fewer rounds, in any game.',
+				'A double-blank left in a hand counts 0. Make it 50 in the game setup if that’s how you play.',
+				'Tied for the fewest pips after the last round? You share the win.',
+				'Everyone joins before the first round, so nobody skips a big hand.',
+				'Tap any round to fix the pips or delete it.',
+			],
+			description:
+				'Free Mexican Train dominoes score keeper. Count the pips each round from double-12 to double-blank and crown the low score. Works offline, no sign-up.',
+			empty: {
+				title: 'The station’s empty',
+				hint: 'Shuffle the dominoes face down, draw your hands, and set the double-12 in the hub.',
+			},
+		},
+		storageKey: useMexicanTrainStore.persist.getOptions().name!,
+		useSavedCount: () => useMexicanTrainStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/mexican-train/list')),
+		Details: lazy(() => import('@/routes/mexican-train/details')),
+	},
+	{
+		path: '/five-crowns',
+		name: 'Five Crowns',
+		color: 'var(--sun)',
+		blurb: 'Eleven rounds, five suits and a new wild card every deal. Lowest total wins.',
+		seats: { min: 1, max: 7 },
+		Art: FiveCrownsCardArt,
+		about: {
+			tagline: 'Five suits, eleven deals, and the wild card changes every round.',
+			facts: ['1–7 players', 'Five Crowns deck', 'Low score wins'],
+			HeroArt: FiveCrownsHeroArt,
+			scoring: [
+				'Round 1 deals 3 cards and 3s are wild. Each round deals one more, up to 13 with kings wild.',
+				'Go out by laying your whole hand in books and runs. You score 0.',
+				'Everyone else gets one more turn, then adds up what’s left in their hand.',
+				'Number cards count their face value, J 11, Q 12, K 13. Wilds are 20 and jokers 50.',
+			],
+			houseRules: [
+				'After the last round, the lowest total wins. Tied? You share the win.',
+				'Want a shorter game? Pick any first and last round, or count down from kings.',
+				'You enter each hand’s points, so any house scoring works. Tap Out for whoever went out.',
+				'Everyone joins before the first deal. Tap a round to fix it.',
+			],
+			description:
+				'Free Five Crowns score keeper. See each round’s wild card, score all 11 deals, play a shorter game and crown a winner. Works offline, no sign-up.',
+			empty: {
+				title: 'The crown’s up for grabs',
+				hint: 'Shuffle the deck, deal three cards each, and remember: 3s are wild.',
+			},
+		},
+		storageKey: useFiveCrownsStore.persist.getOptions().name!,
+		useSavedCount: () => useFiveCrownsStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/five-crowns/list')),
+		Details: lazy(() => import('@/routes/five-crowns/details')),
+	},
 	{
 		path: '/canasta',
 		name: 'Canasta',
