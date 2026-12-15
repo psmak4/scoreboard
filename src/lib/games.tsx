@@ -7,6 +7,7 @@ import {
 	SpadeCards,
 } from '@/components/game/icons'
 import GameArt from '@/components/round-game/game-art'
+import { GolfHeroArt } from '@/components/golf/hero-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { DiceArt } from '@/components/yahtzee/dice-art'
@@ -146,6 +147,30 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--sky)',
 		blurb: 'Swap and flip to build the lowest hand. Fewest points after the last hole wins.',
 		Art: GolfFlagCard,
+		about: {
+			tagline: 'Flip, swap and match your way to the lowest hand on the course.',
+			facts: ['2+ players', 'One deck', 'Low score wins'],
+			HeroArt: GolfHeroArt,
+			scoring: [
+				'Each hole is one hand. Add up the cards in front of you when it ends.',
+				'Number cards count their face value and aces are 1.',
+				'Kings are 0, 2s are −2, and jacks and queens are 10.',
+				'A matching pair in the same column cancels out to 0.',
+			],
+			houseRules: [
+				'Nine holes, then the lowest total wins. Play anywhere from 1 to 36 in any game.',
+				'Tied for the lowest after the last hole? You share the win.',
+				'Everyone joins before the first hole, so nobody skips a bad one.',
+				'You enter each hand’s total, so jokers and bonuses work however your table plays them.',
+				'Tap any hole to fix a score or delete it.',
+			],
+			description:
+				'Free Golf card game score keeper. Score every hole, play 9 or 18, see who’s lowest and crown a champ. Works offline, nothing to sign up for.',
+			empty: {
+				title: 'The course is open',
+				hint: 'Deal six cards each, flip two, and tee off on the first game.',
+			},
+		},
 		useSavedCount: () => useGolfStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/golf/list')),
 		Details: lazy(() => import('@/routes/golf/details')),

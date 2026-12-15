@@ -30,7 +30,7 @@ type Props<G extends BaseGame> = {
 	/** Starts a game and returns its id; given a table, seats those players. */
 	onNewGame: (table?: SummaryPlayer[]) => string
 	onDeleteGame: (id: string) => void
-	/** Game-specific records for the Hall of fame, like the biggest single round. */
+	/** Game-specific records, shown as extra Hall of fame tiles. */
 	extraStats?: ExtraStat[]
 }
 
