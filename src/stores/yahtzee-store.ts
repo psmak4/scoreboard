@@ -1,4 +1,6 @@
+import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, newPlayer } from '@/lib/game-store'
+import type { GameSummary } from '@/lib/game-summary'
 
 /**
  * How a box is scored at the table:
@@ -181,7 +183,20 @@ const { getGame, updateGame } = store
 export const useYahtzeeStore = store.useStore
 export const deleteGame = store.deleteGame
 
-export const addGame = () => store.addGame({ players: [] })
+/**
+ * Starts a game and returns its id. Pass a table (from an earlier game) to
+ * seat the same players, in the same colors, with blank cards for a rematch.
+ */
+export const addGame = (table: readonly { name: string; colorIndex: number }[] = []) =>
+	store.addGame({
+		players: table.map(({ name, colorIndex }) => ({
+			id: uuidv4(),
+			name,
+			colorIndex,
+			scores: {},
+			yahtzeeBonuses: 0,
+		})),
+	})
 
 export const getCategory = (id: CategoryId): Category =>
 	CATEGORIES.find((c) => c.id === id) as Category
@@ -350,4 +365,79 @@ export const changeYahtzeeBonuses = (playerId: string, change: 1 | -1, id: strin
 	}
 
 	updatePlayer(id, playerId, (p) => ({ ...p, yahtzeeBonuses: next }))
+}
+
+/** Which turn the table is on: one past the fewest boxes anyone has filled, up to 13. */
+export const currentTurn = (game: YahtzeeGame) =>
+	Math.min(CATEGORIES.length, ...game.players.map((p) => filledCount(p) + 1))
+
+/** The landing page's view of a game: its mini scoreboard, stats and rematch table. */
+export const summarizeGame = (game: YahtzeeGame): GameSummary => {
+	const started = game.players.some((p) => filledCount(p) > 0)
+	return {
+		id: game.id,
+		createdAt: game.createdAt,
+		players: game.players.map((p) => ({
+			id: p.id,
+			name: p.name,
+			colorIndex: p.colorIndex,
+			score: getTotals(p).grand,
+		})),
+		winnerIds: getWinners(game).map((p) => p.id),
+		progress: started ? `Turn ${currentTurn(game)} of ${CATEGORIES.length}` : 'Not started',
+	}
+}
+
+/** Yahtzees a player rolled: the 50 in the box plus every bonus Yahtzee. */
+export const yahtzeeCount = (player: YahtzeePlayer) =>
+	(player.scores.yahtzee === 50 ? 1 : 0) + player.yahtzeeBonuses
+
+export type YahtzeeRecords = {
+	/** The best grand total on any finished card. */
+	highScore: { name: string; colorIndex: number; score: number; createdAt: Date } | null
+	/** Who has rolled the most Yahtzees across every saved game, matched by name. */
+	mostYahtzees: { name: string; colorIndex: number; count: number } | null
+}
+
+/**
+ * The Yahtzee-only Hall of fame records. High score counts finished games only,
+ * so a half-filled card can't hold it; Yahtzees count wherever they were rolled.
+ * Ties go to whoever got there first.
+ */
+export const getRecords = (games: Iterable<YahtzeeGame>): YahtzeeRecords => {
+	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+
+	let highScore: YahtzeeRecords['highScore'] = null
+	const yahtzees = new Map<string, { name: string; colorIndex: number; count: number }>()
+
+	for (const game of oldestFirst) {
+		const over = isGameOver(game)
+		for (const player of game.players) {
+			const score = getTotals(player).grand
+			if (over && (!highScore || score > highScore.score)) {
+				highScore = {
+					name: player.name,
+					colorIndex: player.colorIndex,
+					score,
+					createdAt: game.createdAt,
+				}
+			}
+			const count = yahtzeeCount(player)
+			if (count === 0) continue
+			const key = player.name.trim().toLowerCase()
+			const row = yahtzees.get(key)
+			yahtzees.set(key, {
+				name: player.name,
+				colorIndex: player.colorIndex,
+				count: (row?.count ?? 0) + count,
+			})
+		}
+	}
+
+	let mostYahtzees: YahtzeeRecords['mostYahtzees'] = null
+	for (const row of yahtzees.values()) {
+		if (!mostYahtzees || row.count > mostYahtzees.count) mostYahtzees = row
+	}
+
+	return { highScore, mostYahtzees }
 }
