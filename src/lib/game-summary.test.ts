@@ -3,6 +3,7 @@ import {
 	computeStats,
 	findGameInProgress,
 	findLastTable,
+	sortStandings,
 	type GameSummary,
 	type SummaryPlayer,
 } from '@/lib/game-summary'
@@ -65,5 +66,23 @@ describe('game summaries', () => {
 	it('has no champ or biggest win before any game is finished', () => {
 		const stats = computeStats([summary(1, [player('a', 10)])])
 		expect(stats).toMatchObject({ finished: 0, champs: [], biggestWin: null, leaderboard: [] })
+	})
+})
+
+describe('ranked standings', () => {
+	it('sorts by rank before points and skips wins taken on more points', () => {
+		const ranked = [
+			{ id: 'b', name: 'Bob', colorIndex: 1, score: 10, rank: 2 },
+			{ id: 'a', name: 'Ann', colorIndex: 0, score: 60, rank: 1 },
+		]
+		expect(sortStandings(ranked, { lowWins: true }).map((p) => p.id)).toEqual(['a', 'b'])
+		const game: GameSummary = {
+			id: 'g',
+			createdAt: new Date(2026, 0, 1),
+			players: ranked,
+			winnerIds: ['a'],
+			progress: '',
+		}
+		expect(computeStats([game], { lowWins: true }).biggestWin).toBeNull()
 	})
 })

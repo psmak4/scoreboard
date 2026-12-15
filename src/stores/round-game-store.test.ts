@@ -174,6 +174,22 @@ describe('landing page', () => {
 		expect(rematch.rounds).toEqual([])
 	})
 
+	it('notes a tie for the lead at Uno’s target', () => {
+		const id = addGame(UNO)
+		addPlayer(UNO, 'Ann', id)
+		addPlayer(UNO, 'Bob', id)
+		const [ann, bob] = game(UNO, id).players
+		setGoal(UNO, 50, id)
+		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 30 } }, id)
+		expect(summarizeGame(UNO, game(UNO, id)).progress).toBe('Hand 1 played')
+		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 55 } }, id)
+		editRound(UNO, 1, { winnerId: ann.id, points: { [bob.id]: 55 } }, id)
+		expect(summarizeGame(UNO, game(UNO, id))).toMatchObject({
+			winnerIds: [],
+			progress: 'Tied after hand 2',
+		})
+	})
+
 	it('keeps the biggest single round and the rounds played', () => {
 		playRummikub()
 		const records = roundGameRecords(

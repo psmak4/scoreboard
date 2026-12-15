@@ -7,8 +7,10 @@ import {
 	deleteRound,
 	editRound,
 	getOutcome,
+	phase10Records,
 	rankPlayers,
 	setTiebreakWinner,
+	summarizeGame,
 	usePhase10Store,
 } from '@/stores/phase10-store'
 
@@ -81,5 +83,58 @@ describe('Phase 10 store', () => {
 		expect(() => editRound(10, [made(0)], id)).toThrow('which would have ended the game')
 		deleteRound(11, id)
 		expect(game(id).rounds).toBe(10)
+	})
+})
+
+describe('Phase 10 landing page', () => {
+	it('summarizes standings by phase, then points', () => {
+		const id = addGame()
+		addPlayer('Ann', id)
+		addPlayer('Bob', id)
+		expect(summarizeGame(game(id))).toMatchObject({ progress: 'Not started', winnerIds: [] })
+
+		addRound([made(40), missed(5)], id)
+		const summary = summarizeGame(game(id))
+		expect(summary.progress).toBe('Round 1 played')
+		// Ann is ahead on phase despite more points.
+		expect(summary.players.map((p) => [p.name, p.rank, p.score, p.note])).toEqual([
+			['Ann', 1, 40, 'Phase 2'],
+			['Bob', 2, 5, 'Phase 1'],
+		])
+	})
+
+	it('names the winner and keeps a tie open until the replay', () => {
+		const won = summarizeGame(game(finishedGame(5, 20)))
+		expect(won.winnerIds).toEqual([won.players[0].id])
+		expect(won.players[0]).toMatchObject({ name: 'Ann', note: 'Made 10' })
+
+		const tiedId = finishedGame(10, 10)
+		expect(summarizeGame(game(tiedId))).toMatchObject({
+			progress: 'Tied at phase 10',
+			winnerIds: [],
+		})
+	})
+
+	it('reseats a table for a rematch', () => {
+		const id = addGame([
+			{ name: 'Ann', colorIndex: 3 },
+			{ name: 'Bob', colorIndex: 0 },
+		])
+		expect(game(id).players).toMatchObject([
+			{ name: 'Ann', colorIndex: 3, results: [] },
+			{ name: 'Bob', colorIndex: 0, results: [] },
+		])
+	})
+
+	it('keeps records for the fastest finish and lowest winning score', () => {
+		expect(phase10Records(usePhase10Store.getState().games.values())).toEqual({
+			fastest: null,
+			lowestWin: null,
+		})
+		finishedGame(30, 40) // Ann wins with 75 in 10 hands
+		finishedGame(20, 0) // Bob wins with 45
+		const { fastest, lowestWin } = phase10Records(usePhase10Store.getState().games.values())
+		expect(fastest).toMatchObject({ name: 'Ann', value: 10 })
+		expect(lowestWin).toMatchObject({ name: 'Bob', value: 45 })
 	})
 })
