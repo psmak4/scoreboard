@@ -1,49 +1,58 @@
-import { SpadeCards } from '@/components/game/icons'
-import SavedGamesList, {
-	ProgressBadge,
-	StatusNote,
-	WonBadge,
-} from '@/components/game/saved-games-list'
-import { useSpadesStore, addGame, deleteGame, getStandings, getWinner } from '@/stores/spades-store'
+import GameLanding from '@/components/game/landing/game-landing'
+import type { ExtraStat } from '@/components/game/landing/stats-card'
+import type { GameEntry } from '@/lib/games'
+import {
+	addGame,
+	computeRecords,
+	deleteGame,
+	summarizeGame,
+	useSpadesStore,
+	type SpadesGame,
+} from '@/stores/spades-store'
 
-const SpadesList = () => {
+const Note = ({ children }: { children: string }) => (
+	<span className="ml-1 font-sans text-sm font-extrabold text-muted-foreground">{children}</span>
+)
+
+/** Best single hand and nils made: records only Spades has. */
+const spadesStats = (games: Map<string, SpadesGame>): ExtraStat[] => {
+	const { bestHand, nilsMade, blindNilsMade } = computeRecords(games.values())
+	if (!bestHand) return []
+
+	return [
+		{
+			label: 'Best hand',
+			value: (
+				<>
+					{bestHand.points > 0 ? '+' : ''}
+					{bestHand.points}
+					<Note>{bestHand.name}</Note>
+				</>
+			),
+		},
+		{
+			label: 'Nils made',
+			value: (
+				<>
+					{nilsMade}
+					{blindNilsMade > 0 && <Note>{`${blindNilsMade} blind`}</Note>}
+				</>
+			),
+		},
+	]
+}
+
+const SpadesList = ({ game }: { game: GameEntry }) => {
 	const games = useSpadesStore((state) => state.games)
 
 	return (
-		<SavedGamesList
-			title="Spades"
-			path="/spades"
-			art={<SpadeCards className="animate-wiggle w-32" />}
-			emptyHint="Pair up, deal thirteen each, and call your bids."
+		<GameLanding
+			game={game}
 			games={games}
+			summarize={summarizeGame}
 			onNewGame={addGame}
 			onDeleteGame={deleteGame}
-			chips={(game) => game.teams}
-			chipsLabel="Teams"
-			status={(game) => {
-				const winner = getWinner(game)
-				const [a, b] = getStandings(game)
-				const handCount = game.hands.length
-
-				return (
-					<>
-						{winner ? (
-							<WonBadge>{winner.name} won</WonBadge>
-						) : (
-							<ProgressBadge>
-								{handCount === 0
-									? `To ${game.targetScore} · Not started`
-									: `${handCount} ${handCount === 1 ? 'hand' : 'hands'} played`}
-							</ProgressBadge>
-						)}
-						{handCount > 0 && (
-							<StatusNote tabular>
-								{a.total} – {b.total}
-							</StatusNote>
-						)}
-					</>
-				)
-			}}
+			extraStats={spadesStats(games)}
 		/>
 	)
 }
