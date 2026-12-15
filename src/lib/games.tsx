@@ -8,9 +8,11 @@ import {
 } from '@/components/game/icons'
 import GameArt from '@/components/round-game/game-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
+import { GolfHeroArt } from '@/components/golf/hero-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
+import { UNO_ABOUT } from '@/components/uno/about'
 import { DiceArt } from '@/components/yahtzee/dice-art'
-import { ROUND_GAMES, type RoundGameConfig } from '@/lib/round-games'
+import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
 import { useNertzStore } from '@/stores/nertz-store'
@@ -66,8 +68,13 @@ export type GameEntry = {
 	Details: ComponentType
 }
 
+/** Landing page content for the round games, by key. A game left out gets the plain list. */
+const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
+	uno: UNO_ABOUT,
+}
+
 /** Uno, Rummy, Gin Rummy and Rummikub share one set of screens, set up by their config. */
-const roundGame = (config: RoundGameConfig): GameEntry => {
+const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 	const useStore = roundGameStore(config)
 	return {
 		path: config.path,
@@ -76,9 +83,14 @@ const roundGame = (config: RoundGameConfig): GameEntry => {
 		blurb: config.blurb,
 		Art: (props) => <GameArt config={config} {...props} />,
 		useSavedCount: () => useStore((state) => state.games.size),
+		about,
 		List: lazy(async () => {
 			const { default: RoundGameList } = await import('@/routes/round-game/list')
-			return { default: () => <RoundGameList config={config} /> }
+			return {
+				default: ({ game }: { game: GameEntry }) => (
+					<RoundGameList config={config} game={game} />
+				),
+			}
 		}),
 		Details: lazy(async () => {
 			const { default: RoundGameDetails } = await import('@/routes/round-game/details')
@@ -136,6 +148,30 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--sky)',
 		blurb: 'Swap and flip to build the lowest hand. Fewest points after the last hole wins.',
 		Art: GolfFlagCard,
+		about: {
+			tagline: 'Flip, swap and match your way to the lowest hand on the course.',
+			facts: ['2+ players', 'One deck', 'Low score wins'],
+			HeroArt: GolfHeroArt,
+			scoring: [
+				'Each hole is one hand. Add up the cards in front of you when it ends.',
+				'Number cards count their face value and aces are 1.',
+				'Kings are 0, 2s are −2, and jacks and queens are 10.',
+				'A matching pair in the same column cancels out to 0.',
+			],
+			houseRules: [
+				'Nine holes, then the lowest total wins. Play anywhere from 1 to 36 in any game.',
+				'Tied for the lowest after the last hole? You share the win.',
+				'Everyone joins before the first hole, so nobody skips a bad one.',
+				'You enter each hand’s total, so jokers and bonuses work however your table plays them.',
+				'Tap any hole to fix a score or delete it.',
+			],
+			description:
+				'Free Golf card game score keeper. Score every hole, play 9 or 18, see who’s lowest and crown a champ. Works offline, nothing to sign up for.',
+			empty: {
+				title: 'The course is open',
+				hint: 'Deal six cards each, flip two, and tee off on the first game.',
+			},
+		},
 		useSavedCount: () => useGolfStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/golf/list')),
 		Details: lazy(() => import('@/routes/golf/details')),
@@ -193,5 +229,5 @@ export const GAMES: readonly GameEntry[] = [
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
-	...ROUND_GAMES.map(roundGame),
+	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
 ]
