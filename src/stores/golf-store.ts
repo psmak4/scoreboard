@@ -1,4 +1,6 @@
+import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, newPlayer } from '@/lib/game-store'
+import type { GameSummary } from '@/lib/game-summary'
 
 export type GolfPlayer = {
 	id: string
@@ -48,8 +50,22 @@ const { getGame, updateGame } = store
 export const useGolfStore = store.useStore
 export const deleteGame = store.deleteGame
 
-export const addGame = () =>
-	store.addGame({ holesPlayed: 0, holeCount: DEFAULT_HOLE_COUNT, players: [] })
+/** Starts a game; given a table (for a rematch), seats those players in their colors. */
+export const addGame = (
+	table: readonly { name: string; colorIndex: number }[] = [],
+	holeCount = DEFAULT_HOLE_COUNT,
+) =>
+	store.addGame({
+		holesPlayed: 0,
+		holeCount,
+		players: table.map(({ name, colorIndex }) => ({
+			id: uuidv4(),
+			name,
+			colorIndex,
+			scores: [],
+			total: 0,
+		})),
+	})
 
 export const isGameOver = (game: GolfGame) =>
 	game.players.length > 0 && game.holesPlayed >= game.holeCount
@@ -161,4 +177,45 @@ export const setHoleCount = (holeCount: number, id: string) => {
 	}
 
 	updateGame(id, (g) => ({ ...g, holeCount }))
+}
+
+/** The landing page's view of a game: totals, who won and how far along it is. */
+export const summarizeGame = (game: GolfGame): GameSummary => ({
+	id: game.id,
+	createdAt: game.createdAt,
+	players: game.players.map(({ id, name, colorIndex, total }) => ({
+		id,
+		name,
+		colorIndex,
+		score: total,
+	})),
+	winnerIds: getWinners(game).map((p) => p.id),
+	progress:
+		game.holesPlayed === 0
+			? `${game.holeCount} holes · Not started`
+			: `${game.holesPlayed} of ${game.holeCount} holes played`,
+})
+
+export type GolfRecords = {
+	/** The lowest score anyone got on one hole, and who (the first to get it). */
+	bestHole: { name: string; colorIndex: number; score: number } | null
+	/** Holes scored across every saved game. */
+	holesPlayed: number
+}
+
+/** Golf's own Hall of fame records, over every saved game, finished or not. */
+export const getRecords = (games: Iterable<GolfGame>): GolfRecords => {
+	let bestHole: GolfRecords['bestHole'] = null
+	let holesPlayed = 0
+	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+	for (const game of oldestFirst) {
+		holesPlayed += game.holesPlayed
+		for (let hole = 0; hole < game.holesPlayed; hole++) {
+			for (const { name, colorIndex, scores } of game.players) {
+				const score = scores[hole]
+				if (!bestHole || score < bestHole.score) bestHole = { name, colorIndex, score }
+			}
+		}
+	}
+	return { bestHole, holesPlayed }
 }
