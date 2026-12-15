@@ -8,6 +8,7 @@ import {
 } from '@/components/game/icons'
 import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
+import { CanastaBasketArt, CanastaHeroArt } from '@/components/canasta/hero-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
 import { SpadesHeroArt } from '@/components/spades/hero-art'
@@ -20,6 +21,7 @@ import { DiceArt } from '@/components/yahtzee/dice-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
+import { useCanastaStore } from '@/stores/canasta-store'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
 import { useNertzStore } from '@/stores/nertz-store'
@@ -335,4 +337,44 @@ export const GAMES: readonly GameEntry[] = [
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
 	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
+	{
+		path: '/canasta',
+		name: 'Canasta',
+		color: 'var(--mint)',
+		blurb: 'Meld sevens into canastas and collect your red threes. First to 5,000 wins.',
+		seats: {
+			min: 2,
+			max: 4,
+			hint: 'Two or three play alone. Four play as partners: 1st and 3rd against 2nd and 4th.',
+		},
+		Art: CanastaBasketArt,
+		about: {
+			tagline: 'Fill the basket: meld seven of a kind, grab the red threes, race to 5,000.',
+			facts: ['2–4 players', 'Partners at 4', 'Race to 5,000'],
+			HeroArt: CanastaHeroArt,
+			scoring: [
+				'Natural canasta (no wilds) 500, mixed canasta 300.',
+				'Red threes 100 each, 800 for all four. Never melded? They count against you.',
+				'Going out 100, or 200 if you go out concealed.',
+				'Add the cards you melded, minus the cards left in your hand.',
+				'Jokers 50, 2s and aces 20, kings to 8s 10, 7s to 4s and black 3s 5.',
+			],
+			houseRules: [
+				'You enter each side’s hand total, so your table’s rules all work. Count it up adds the bonuses for you.',
+				'Your opening meld needs 50 points, 90 from 1,500, 120 from 3,000, and just 15 below zero. We show it for each side.',
+				'First side to 5,000 wins. Change the target in any game. Tied for the lead? Play another hand.',
+				'Play four as two teams, or two or three players on their own. Tap any hand to fix it or delete it.',
+			],
+			description:
+				'Free Canasta score keeper for partners, 2 or 3 players. Add up canastas, red threes and going out, see each opening meld, race to 5,000. Works offline.',
+			empty: {
+				title: 'The basket’s empty',
+				hint: 'Shuffle two decks with the jokers, deal eleven each, and start the first game.',
+			},
+		},
+		storageKey: useCanastaStore.persist.getOptions().name!,
+		useSavedCount: () => useCanastaStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/canasta/list')),
+		Details: lazy(() => import('@/routes/canasta/details')),
+	},
 ]
