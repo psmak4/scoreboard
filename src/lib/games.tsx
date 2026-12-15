@@ -8,6 +8,8 @@ import {
 } from '@/components/game/icons'
 import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
+import { FARKLE_ABOUT } from '@/components/farkle/about'
+import { FarkleArt } from '@/components/farkle/hero-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
 import { SpadesHeroArt } from '@/components/spades/hero-art'
@@ -21,6 +23,7 @@ import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
+import { useFarkleStore } from '@/stores/farkle-store'
 import { useGolfStore } from '@/stores/golf-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
@@ -335,4 +338,17 @@ export const GAMES: readonly GameEntry[] = [
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
 	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
+	{
+		path: '/farkle',
+		name: 'Farkle',
+		color: 'var(--mint)',
+		blurb: 'Roll six dice, bank your points or push your luck. First to 10,000 sets off the final round.',
+		seats: { min: 2 },
+		Art: FarkleArt,
+		about: FARKLE_ABOUT,
+		storageKey: useFarkleStore.persist.getOptions().name!,
+		useSavedCount: () => useFarkleStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/farkle/list')),
+		Details: lazy(() => import('@/routes/farkle/details')),
+	},
 ]
