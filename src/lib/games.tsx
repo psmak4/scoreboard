@@ -12,6 +12,7 @@ import { GolfHeroArt } from '@/components/golf/hero-art'
 import { SpadesHeroArt } from '@/components/spades/hero-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { Phase10HeroArt } from '@/components/phase10/hero-art'
+import { RUMMIKUB_ABOUT } from '@/components/rummikub/about'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
@@ -74,6 +75,7 @@ export type GameEntry = {
 /** Landing page content for the round games, by key. A game left out gets the plain list. */
 const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
 	uno: UNO_ABOUT,
+	rummikub: RUMMIKUB_ABOUT,
 }
 
 /** Uno, Rummy, Gin Rummy and Rummikub share one set of screens, set up by their config. */
