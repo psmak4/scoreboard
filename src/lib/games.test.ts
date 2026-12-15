@@ -16,6 +16,7 @@ describe('game registry', () => {
 			'Gin Rummy /gin',
 			'Rummikub /rummikub',
 			'Mexican Train /mexican-train',
+			'Five Crowns /five-crowns',
 		])
 	})
 })
