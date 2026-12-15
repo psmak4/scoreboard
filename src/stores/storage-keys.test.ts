@@ -3,6 +3,7 @@ import { GAMES } from '@/lib/games'
 import { ROUND_GAMES } from '@/lib/round-games'
 import { useCanastaStore } from '@/stores/canasta-store'
 import { useCribbageStore } from '@/stores/cribbage-store'
+import { useFarkleStore } from '@/stores/farkle-store'
 import { useEuchreStore } from '@/stores/euchre-store'
 import { useFiveCrownsStore } from '@/stores/five-crowns-store'
 import { useGolfStore } from '@/stores/golf-store'
@@ -35,6 +36,7 @@ describe('saved-game storage', () => {
 			useMexicanTrainStore,
 			useFiveCrownsStore,
 			useCanastaStore,
+			useFarkleStore,
 			useRosterStore,
 			useSettingsStore,
 		]
@@ -59,6 +61,7 @@ describe('saved-game storage', () => {
 			'scoreboard-mexican-train-games v1',
 			'scoreboard-five-crowns-games v1',
 			'scoreboard-canasta-games v1',
+			'scoreboard-farkle-games v1',
 			'scoreboard-roster v1',
 			'scoreboard-settings v1',
 		])

@@ -9,6 +9,8 @@ import {
 } from '@/components/game/icons'
 import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
+import { FARKLE_ABOUT } from '@/components/farkle/about'
+import { FarkleArt } from '@/components/farkle/hero-art'
 import { CanastaBasketArt, CanastaHeroArt } from '@/components/canasta/hero-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { EuchreArt, EuchreHeroArt } from '@/components/euchre/hero-art'
@@ -29,6 +31,7 @@ import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCanastaStore } from '@/stores/canasta-store'
 import { useCribbageStore } from '@/stores/cribbage-store'
+import { useFarkleStore } from '@/stores/farkle-store'
 import { useEuchreStore } from '@/stores/euchre-store'
 import { useFiveCrownsStore } from '@/stores/five-crowns-store'
 import { useGolfStore } from '@/stores/golf-store'
@@ -530,5 +533,18 @@ export const GAMES: readonly GameEntry[] = [
 		useSavedCount: () => useCanastaStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/canasta/list')),
 		Details: lazy(() => import('@/routes/canasta/details')),
+	},
+	{
+		path: '/farkle',
+		name: 'Farkle',
+		color: 'var(--mint)',
+		blurb: 'Roll six dice, bank your points or push your luck. First to 10,000 sets off the final round.',
+		seats: { min: 2 },
+		Art: FarkleArt,
+		about: FARKLE_ABOUT,
+		storageKey: useFarkleStore.persist.getOptions().name!,
+		useSavedCount: () => useFarkleStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/farkle/list')),
+		Details: lazy(() => import('@/routes/farkle/details')),
 	},
 ]
