@@ -4,15 +4,8 @@ import DeleteGameDialog from '@/components/game/delete-game-dialog'
 import { TrophyIcon } from '@/components/game/icons'
 import { Button } from '@/components/ui/button'
 import type { BaseGame } from '@/lib/game-store'
+import { gameDateFormat } from '@/lib/game-summary'
 import { playerColor } from '@/lib/player-colors'
-
-const dateFormat = new Intl.DateTimeFormat(undefined, {
-	weekday: 'short',
-	month: 'short',
-	day: 'numeric',
-	hour: 'numeric',
-	minute: '2-digit',
-})
 
 /** A colored name chip under a saved game: a player, or a team. */
 export type GameChip = { id: string; name: string; colorIndex: number }
@@ -93,14 +86,14 @@ const SavedGamesList = <G extends BaseGame>({
 						return (
 							<li
 								key={game.id}
-								className="pop relative flex items-start gap-3 rounded-2xl bg-white p-4 transition-transform has-[a:hover]:-translate-y-0.5"
+								className="pop relative flex items-start gap-3 rounded-2xl bg-white p-4"
 							>
 								<div className="min-w-0 flex-1 space-y-2">
 									<Link
 										to={`${path}/${game.id}`}
 										className="block font-heading text-xl tracking-wide outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-ring/60"
 									>
-										{dateFormat.format(game.createdAt)}
+										{gameDateFormat.format(game.createdAt)}
 									</Link>
 									<div className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
 										{status(game)}

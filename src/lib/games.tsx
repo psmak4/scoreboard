@@ -7,6 +7,7 @@ import {
 	SpadeCards,
 } from '@/components/game/icons'
 import GameArt from '@/components/round-game/game-art'
+import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { ROUND_GAMES, type RoundGameConfig } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
@@ -16,6 +17,28 @@ import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
 import { useSpadesStore } from '@/stores/spades-store'
 import { useYahtzeeStore } from '@/stores/yahtzee-store'
+
+/**
+ * What a game's landing page says about it: the hero banner, the quick rules
+ * card and its search and sharing description. A game with this gets the full
+ * landing page (see `GameLanding`); Nertz is the first.
+ */
+export type GameAbout = {
+	/** A fun one-liner under the name in the hero banner. */
+	tagline: string
+	/** Short chips in the hero banner, like "2+ players". */
+	facts: string[]
+	/** The big illustration in the hero banner and its sharing image. */
+	HeroArt: ComponentType<{ className?: string }>
+	/** "How scoring works": one line per rule. */
+	scoring: string[]
+	/** How this app plays it: target, ties, late joiners. */
+	houseRules: string[]
+	/** For search results and link previews, about 150 characters. */
+	description: string
+	/** The empty state when nothing is saved yet. */
+	empty: { title: string; hint: string }
+}
 
 /**
  * Everything the app needs to know about one game. The routes, the Games menu
@@ -34,8 +57,10 @@ export type GameEntry = {
 	Art: ComponentType<{ className?: string }>
 	/** A hook for how many games of it are saved, shown on the home page card. */
 	useSavedCount: () => number
-	/** Its saved-games page. Loaded only when someone opens it. */
-	List: ComponentType
+	/** The landing page content; games without it show a plain saved-games list. */
+	about?: GameAbout
+	/** Its saved-games page, given its own entry. Loaded only when someone opens it. */
+	List: ComponentType<{ game: GameEntry }>
 	/** One saved game's page. Loaded only when someone opens it. */
 	Details: ComponentType
 }
@@ -68,6 +93,28 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--tomato)',
 		blurb: 'Fast, frantic solitaire where everyone plays at once. First to 100 wins.',
 		Art: CardFan,
+		about: {
+			tagline: 'Everyone plays at once. Empty your pile and shout “Nertz!”',
+			facts: ['2+ players', 'A deck each', 'Race to 100'],
+			HeroArt: NertzHeroArt,
+			scoring: [
+				'+1 for every card you played to the center piles.',
+				'−2 for every card still in your Nertz pile.',
+				'So one round scores anywhere from −26 to +52.',
+			],
+			houseRules: [
+				'Once anyone reaches 100, the highest total wins. Change the target in any game.',
+				'Tied for the lead? Deal another hand to break it.',
+				'Late arrivals can join mid-game. They sit out the rounds they missed.',
+				'Tap any round to fix a score or delete it.',
+			],
+			description:
+				'Free Nertz score keeper. Score every round, race to 100, see who’s leading and crown a champ. Works offline, nothing to sign up for.',
+			empty: {
+				title: 'The table’s empty',
+				hint: 'Grab a deck for everyone, deal out your Nertz piles, and start the first game.',
+			},
+		},
 		useSavedCount: () => useNertzStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/nertz/list')),
 		Details: lazy(() => import('@/routes/nertz/details')),

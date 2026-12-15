@@ -11,12 +11,15 @@ const App = () => {
 			<Route element={<RootLayout />}>
 				<Route index element={<HomePage />} />
 				<Route path="about" element={<AboutPage />} />
-				{GAMES.map(({ path, List, Details }) => (
-					<Route key={path} path={path.slice(1)}>
-						<Route index element={<List />} />
-						<Route path=":id" element={<Details />} />
-					</Route>
-				))}
+				{GAMES.map((game) => {
+					const { path, List, Details } = game
+					return (
+						<Route key={path} path={path.slice(1)}>
+							<Route index element={<List game={game} />} />
+							<Route path=":id" element={<Details />} />
+						</Route>
+					)
+				})}
 				<Route path="*" element={<NotFoundPage />} />
 			</Route>
 		</Routes>

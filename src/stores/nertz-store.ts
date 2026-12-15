@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, newPlayer, type GamesState } from '@/lib/game-store'
+import type { GameSummary } from '@/lib/game-summary'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
 
 export type NertzPlayer = {
@@ -98,8 +99,22 @@ const { getGame, updateGame } = store
 export const useNertzStore = store.useStore
 export const deleteGame = store.deleteGame
 
-export const addGame = () =>
-	store.addGame({ rounds: 0, players: [], targetScore: DEFAULT_TARGET_SCORE })
+/**
+ * Starts a game and returns its id. Pass a table (from an earlier game) to
+ * seat the same players, in the same colors, for a rematch.
+ */
+export const addGame = (table: readonly { name: string; colorIndex: number }[] = []) =>
+	store.addGame({
+		rounds: 0,
+		players: table.map(({ name, colorIndex }) => ({
+			id: uuidv4(),
+			name,
+			colorIndex,
+			scores: [],
+			total: 0,
+		})),
+		targetScore: DEFAULT_TARGET_SCORE,
+	})
 
 /**
  * Returns the players who have won the game: once anyone's total reaches the
@@ -238,3 +253,22 @@ export const setTargetScore = (targetScore: number, id: string) => {
 
 	updateGame(id, (g) => ({ ...g, targetScore }))
 }
+
+/** The landing page's view of a game: its mini scoreboard, stats and rematch table. */
+export const summarizeGame = (game: NertzGame): GameSummary => ({
+	id: game.id,
+	createdAt: game.createdAt,
+	players: game.players.map(({ id, name, colorIndex, total }) => ({
+		id,
+		name,
+		colorIndex,
+		score: total,
+	})),
+	winnerIds: getWinners(game).map((p) => p.id),
+	progress:
+		game.rounds === 0
+			? 'Not started'
+			: isTiedAtTarget(game)
+				? `Tied after round ${game.rounds}`
+				: `Round ${game.rounds} played`,
+})

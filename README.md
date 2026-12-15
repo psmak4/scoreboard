@@ -41,10 +41,11 @@ Import from `src` with the `@/` alias, e.g. `import { Button } from '@/component
 ## Offline and installing
 
 Scoreboard is a PWA. The production build adds a web manifest and a Workbox
-service worker (`dist/sw.js`) that precaches every file in the build, every
-game's lazy-loaded page included, so the whole app works with no connection
-once it has loaded. Unknown URLs fall back to `index.html` offline, just as
-`public/_redirects` does on Netlify. The service worker only runs in
+service worker (`dist/sw.js`) that precaches the app (every game's lazy-loaded
+page included, but not the per-page HTML copies or `og/` sharing images, which
+are only for crawlers), so the whole app works with no connection once it has
+loaded. Every page falls back to `index.html` offline, just as the generated
+`_redirects` does on Netlify. The service worker only runs in
 `pnpm build` / `pnpm preview`, not in `pnpm dev`.
 
 When a new deploy is out, `src/components/update-prompt.tsx` shows a bar with
@@ -65,6 +66,20 @@ tomato "S" tile in `favicon.svg`.
 3. **Register it:** add one entry to `GAMES` in `src/lib/games.tsx`. Its route, Games menu item
    and home card appear from that, and its pages load only when opened.
 4. Add its storage key to `src/stores/storage-keys.test.ts`.
+5. **Landing page (optional, Nertz has one):** give its registry entry an `about` (tagline, facts,
+   hero art, scoring and house rules, search description, empty state), add a `summarizeGame` to
+   its store that returns a `GameSummary`, and render `GameLanding` from its list page (see
+   `src/routes/nertz/list.tsx`). Pass `lowWins` for games where the lowest total wins.
+
+## Search and sharing
+
+`pnpm build` writes an HTML file per page (`index.html`, `about.html`, `nertz.html`...) with its
+own title, description, canonical URL and Open Graph/Twitter tags, a 1200×630 sharing image per
+page in `og/`, `sitemap.xml`, `robots.txt` and Netlify `_redirects`. It's all generated from the
+game registry by `seo-plugin.ts` and `src/seo/build.tsx`, so a new game gets them for free.
+
+The site's address comes from `SITE_URL` if set, else Netlify's URL for the deploy (so a custom
+domain is picked up on its own). Deploy previews are marked noindex.
 
 Never rename a store's storage key. When a saved game's shape changes, bump the store's version
 and add a `migrate` step (see `nertz-store.ts`).
