@@ -10,6 +10,7 @@ import GameArt from '@/components/round-game/game-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
+import { Phase10HeroArt } from '@/components/phase10/hero-art'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
@@ -138,6 +139,29 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--mint)',
 		blurb: 'Work through ten phases of sets and runs. First to finish phase 10 wins.',
 		Art: PhaseTenCards,
+		about: {
+			tagline: 'Ten phases of sets and runs. Make them all with the fewest points.',
+			facts: ['2–6 players', 'Phase 10 deck', 'Fewest points wins'],
+			HeroArt: Phase10HeroArt,
+			scoring: [
+				'Make your phase in a hand to move on to the next one.',
+				'When someone goes out, everyone scores the cards left in their hand.',
+				'5 for a 1–9, 10 for a 10–12, 15 for a Skip and 25 for a Wild.',
+			],
+			houseRules: [
+				'The game ends with the hand where anyone makes phase 10.',
+				'Of the players who made it, the fewest points wins.',
+				'Tied on points? Replay phase 10, and the first one out wins.',
+				'Late arrivals can join mid-game and start on phase 1.',
+				'Tap any round to fix a score or delete it.',
+			],
+			description:
+				'Free Phase 10 score keeper. Track every player’s phase and points, see who’s ahead and crown a winner. Works offline, nothing to sign up for.',
+			empty: {
+				title: 'Nobody’s on phase 1 yet',
+				hint: 'Shuffle the deck, deal ten cards each and go for two sets of three.',
+			},
+		},
 		useSavedCount: () => usePhase10Store((state) => state.games.size),
 		List: lazy(() => import('@/routes/phase10/list')),
 		Details: lazy(() => import('@/routes/phase10/details')),

@@ -9,6 +9,13 @@ export type SummaryPlayer = {
 	colorIndex: number
 	/** Their current total. */
 	score: number
+	/**
+	 * Their place, 1 for the lead, for games where the total alone doesn't
+	 * decide it (Phase 10 ranks by phase first). Standings sort by it when set.
+	 */
+	rank?: number
+	/** A short extra shown beside their total, like "Phase 7". */
+	note?: string
 }
 
 export type GameSummary = {
@@ -37,9 +44,12 @@ export const gameDateFormat = new Intl.DateTimeFormat(undefined, {
 
 export const isFinished = (summary: GameSummary) => summary.winnerIds.length > 0
 
-/** Players best-first: highest total first, or lowest when low wins. */
+/** Players best-first: by rank when given, then highest total first, or lowest when low wins. */
 export const sortStandings = (players: SummaryPlayer[], { lowWins = false }: SummaryOptions = {}) =>
-	[...players].sort((a, b) => (lowWins ? a.score - b.score : b.score - a.score))
+	[...players].sort(
+		(a, b) =>
+			(a.rank ?? 0) - (b.rank ?? 0) || (lowWins ? a.score - b.score : b.score - a.score),
+	)
 
 const newestFirst = (summaries: GameSummary[]) =>
 	[...summaries].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
@@ -91,7 +101,9 @@ export const computeStats = (
 		if (game.winnerIds.length !== 1 || game.players.length < 2) continue
 		const [winner, runnerUp] = sortStandings(game.players, { lowWins })
 		if (winner.id !== game.winnerIds[0]) continue
-		const margin = Math.abs(winner.score - runnerUp.score)
+		// The winner's lead on points; ranked games can be won on fewer (or more) points.
+		const margin = lowWins ? runnerUp.score - winner.score : winner.score - runnerUp.score
+		if (margin <= 0) continue
 		if (!biggestWin || margin > biggestWin.margin) {
 			biggestWin = { winner, margin, createdAt: game.createdAt }
 		}
