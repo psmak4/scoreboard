@@ -1,4 +1,6 @@
+import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, newPlayer } from '@/lib/game-store'
+import type { GameSummary } from '@/lib/game-summary'
 import {
 	ROUND_GAMES,
 	scoreRound,
@@ -52,8 +54,21 @@ const getGame = (config: RoundGameConfig, id: string) => STORES[config.key].getG
 const updateGame = (config: RoundGameConfig, id: string, update: (game: RoundGame) => RoundGame) =>
 	STORES[config.key].updateGame(id, update)
 
-export const addGame = (config: RoundGameConfig) =>
-	STORES[config.key].addGame({ players: [], rounds: [], goal: config.goal.default })
+/**
+ * Starts a game and returns its id. Pass a table (from an earlier game) to
+ * seat the same players, in the same colors, for a rematch.
+ */
+export const addGame = (
+	config: RoundGameConfig,
+	table: readonly { name: string; colorIndex: number }[] = [],
+) =>
+	STORES[config.key].addGame({
+		players: table
+			.slice(0, config.maxPlayers)
+			.map(({ name, colorIndex }) => ({ id: uuidv4(), name, colorIndex })),
+		rounds: [],
+		goal: config.goal.default,
+	})
 
 export const deleteGame = (config: RoundGameConfig, id: string) => STORES[config.key].deleteGame(id)
 
@@ -270,4 +285,30 @@ export const setGoal = (config: RoundGameConfig, goal: number, id: string) => {
 	}
 
 	updateGame(config, id, (g) => ({ ...g, goal }))
+}
+
+/** The landing page's view of a game: its mini scoreboard, stats and rematch table. */
+export const summarizeGame = (config: RoundGameConfig, game: RoundGame): GameSummary => {
+	const played = game.rounds.length
+	const word = config.handWord
+	const capital = word.charAt(0).toUpperCase() + word.slice(1)
+	return {
+		id: game.id,
+		createdAt: game.createdAt,
+		players: scorePlayers(config, game).map(({ id, name, colorIndex, total }) => ({
+			id,
+			name,
+			colorIndex,
+			score: total,
+		})),
+		winnerIds: getWinners(config, game).map((p) => p.id),
+		progress:
+			played === 0
+				? 'Not started'
+				: isTiedAtTarget(config, game)
+					? `Tied after ${word} ${played}`
+					: config.goal.kind === 'rounds'
+						? `${capital} ${played} of ${game.goal} played`
+						: `${capital} ${played} played`,
+	}
 }
