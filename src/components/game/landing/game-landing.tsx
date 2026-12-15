@@ -3,7 +3,7 @@ import DeleteGameDialog from '@/components/game/delete-game-dialog'
 import GameHero from '@/components/game/landing/game-hero'
 import MiniScoreboard from '@/components/game/landing/mini-scoreboard'
 import RulesCard from '@/components/game/landing/rules-card'
-import StatsCard from '@/components/game/landing/stats-card'
+import StatsCard, { type ExtraStat } from '@/components/game/landing/stats-card'
 import { ProgressBadge, WonBadge } from '@/components/game/saved-games-list'
 import { Button } from '@/components/ui/button'
 import type { BaseGame } from '@/lib/game-store'
@@ -30,6 +30,8 @@ type Props<G extends BaseGame> = {
 	/** Starts a game and returns its id; given a table, seats those players. */
 	onNewGame: (table?: SummaryPlayer[]) => string
 	onDeleteGame: (id: string) => void
+	/** Game-specific records, shown as extra Hall of fame tiles. */
+	extraStats?: ExtraStat[]
 }
 
 const StatusBadge = ({ summary }: { summary: GameSummary }) => {
@@ -64,6 +66,7 @@ const GameLanding = <G extends BaseGame>({
 	lowWins = false,
 	onNewGame,
 	onDeleteGame,
+	extraStats,
 }: Props<G>) => {
 	const navigate = useNavigate()
 	const { about, path, name, color, Art } = game
@@ -193,7 +196,7 @@ const GameLanding = <G extends BaseGame>({
 				</section>
 			)}
 			<div className="grid items-start gap-4 sm:grid-cols-2">
-				{summaries.length > 0 && <StatsCard stats={stats} />}
+				{summaries.length > 0 && <StatsCard stats={stats} extra={extraStats} />}
 				<RulesCard about={about} color={color} />
 			</div>
 		</div>
