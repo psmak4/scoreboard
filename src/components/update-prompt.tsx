@@ -1,5 +1,7 @@
+import { useRef, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { Button } from '@/components/ui/button'
+import { applyUpdate } from '@/lib/apply-update'
 
 // An installed app can stay open for days, so look for a new deploy every hour
 // as well as on each launch.
@@ -12,12 +14,14 @@ const UPDATE_CHECK_MS = 60 * 60 * 1000
  * loses a score.
  */
 const UpdatePrompt = () => {
+	const registrationRef = useRef<ServiceWorkerRegistration | undefined>(undefined)
+	const [reloading, setReloading] = useState(false)
 	const {
 		needRefresh: [needRefresh, setNeedRefresh],
-		updateServiceWorker,
 	} = useRegisterSW({
 		onRegisteredSW(_url, registration) {
 			if (!registration) return
+			registrationRef.current = registration
 			setInterval(() => {
 				if (navigator.onLine) void registration.update()
 			}, UPDATE_CHECK_MS)
@@ -36,8 +40,15 @@ const UpdatePrompt = () => {
 				<Button size="sm" variant="outline" onClick={() => setNeedRefresh(false)}>
 					Later
 				</Button>
-				<Button size="sm" onClick={() => void updateServiceWorker(true)}>
-					Reload
+				<Button
+					size="sm"
+					disabled={reloading}
+					onClick={() => {
+						setReloading(true)
+						applyUpdate(registrationRef.current)
+					}}
+				>
+					{reloading ? 'Reloading…' : 'Reload'}
 				</Button>
 			</div>
 		</div>
