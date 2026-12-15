@@ -9,6 +9,7 @@ import {
 import GameArt from '@/components/round-game/game-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
+import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import { ROUND_GAMES, type RoundGameConfig } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
@@ -145,6 +146,31 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--grape)',
 		blurb: 'Roll five dice and fill 13 boxes on your card. Highest total wins.',
 		Art: DiceArt,
+		about: {
+			tagline:
+				'Five dice, three rolls, thirteen boxes. Roll all five alike and shout “Yahtzee!”',
+			facts: ['1+ players', 'Five dice', '13 turns each'],
+			HeroArt: YahtzeeHeroArt,
+			scoring: [
+				'Ones to Sixes: add up the dice showing that number.',
+				'Ones to Sixes totaling 63 or more earns a 35-point bonus.',
+				'3 or 4 of a kind and Chance: the total of all five dice.',
+				'Full house 25, small straight 30, large straight 40, Yahtzee 50.',
+				'Every extra Yahtzee after a 50 in the box is worth +100.',
+			],
+			houseRules: [
+				'Each turn, fill one empty box, or scratch one for 0.',
+				'The game ends when every card is full. Highest total wins, and ties share it.',
+				'Up next is whoever has filled the fewest boxes.',
+				'Players can join until every card is full. Tap any box to fix it.',
+			],
+			description:
+				'Free Yahtzee score keeper. A digital score card with bonuses added up for you, see who’s leading and crown a champ. Works offline, nothing to sign up for.',
+			empty: {
+				title: 'The cup’s empty',
+				hint: 'Grab five dice and a cup, then start the first game. Thirteen turns, thirteen boxes.',
+			},
+		},
 		useSavedCount: () => useYahtzeeStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/yahtzee/list')),
 		Details: lazy(() => import('@/routes/yahtzee/details')),

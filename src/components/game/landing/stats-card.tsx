@@ -14,12 +14,28 @@ const Stat = ({ label, children }: { label: string; children: ReactNode }) => (
 	</div>
 )
 
+/** A game's own Hall of fame record, like Yahtzee's high score. */
+export type ExtraStat = { label: string; value: ReactNode }
+
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-/** Games played, the reigning champ, the biggest win and a small leaderboard. */
-const StatsCard = ({ stats }: { stats: GameStats }) => {
+const ExtraStats = ({ extra }: { extra: ExtraStat[] }) => (
+	<>
+		{extra.map(({ label, value }) => (
+			<Stat key={label} label={label}>
+				{value}
+			</Stat>
+		))}
+	</>
+)
+
+/**
+ * Games played, the reigning champ, the biggest win and a small leaderboard,
+ * plus any records of the game's own (`extra`).
+ */
+const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[] }) => {
 	const { finished, saved, champs, biggestWin, leaderboard } = stats
 
 	return (
@@ -63,6 +79,7 @@ const StatsCard = ({ stats }: { stats: GameStats }) => {
 								</Stat>
 							</div>
 						)}
+						<ExtraStats extra={extra} />
 					</dl>
 
 					{leaderboard.length > 0 && (
@@ -96,6 +113,12 @@ const StatsCard = ({ stats }: { stats: GameStats }) => {
 						</div>
 					)}
 				</>
+			)}
+
+			{finished === 0 && extra.length > 0 && (
+				<dl className="grid grid-cols-2 gap-3">
+					<ExtraStats extra={extra} />
+				</dl>
 			)}
 		</section>
 	)
