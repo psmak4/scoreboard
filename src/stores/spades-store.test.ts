@@ -2,11 +2,14 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
 	addGame,
 	addHand,
+	computeRecords,
 	getStandings,
 	getWinner,
 	scoreGame,
 	scoreTeamHand,
 	setTargetScore,
+	summarizeGame,
+	teamLabel,
 	updateTeams,
 	useSpadesStore,
 	type SpadesHand,
@@ -123,5 +126,87 @@ describe('Spades scoring', () => {
 		)
 		expect(game(id).teams[0]).toMatchObject({ name: 'Us', players: ['Ann', ''], colorIndex: 0 })
 		expect(game(id).teams[1].colorIndex).toBe(3)
+	})
+})
+
+const hand = (aBid: number, aTricks: number, bBid: number): SpadesHand => [
+	{ bid: aBid, tricks: aTricks, nils: [] },
+	{ bid: bBid, tricks: 13 - aTricks, nils: [] },
+]
+
+describe('Spades landing page', () => {
+	it('names default teams after their partners', () => {
+		const id = addGame()
+		expect(teamLabel(game(id).teams[0])).toBe('Team 1')
+		updateTeams(
+			[
+				{ name: 'Team 1', players: ['Ann', 'Bob'] },
+				{ name: 'Sharks', players: ['Cy', 'Di'] },
+			],
+			id,
+		)
+		const [a, b] = game(id).teams
+		expect(teamLabel(a)).toBe('Ann + Bob')
+		expect(teamLabel(b)).toBe('Sharks')
+	})
+
+	it('summarizes teams, progress and the winner', () => {
+		const id = addGame()
+		expect(summarizeGame(game(id)).progress).toBe('To 500 · Not started')
+		setTargetScore(100, id)
+		addHand(hand(6, 7, 6), id)
+		let summary = summarizeGame(game(id))
+		expect(summary.progress).toBe('Hand 1 played')
+		expect(summary.players.map((p) => p.score)).toEqual([61, 60])
+		expect(summary.winnerIds).toEqual([])
+		addHand(hand(5, 6, 6), id)
+		summary = summarizeGame(game(id))
+		expect(summary.players.map((p) => p.score)).toEqual([112, 121])
+		expect(summary.winnerIds).toEqual([game(id).teams[1].id])
+	})
+
+	it('reports a tie at the target', () => {
+		const id = addGame()
+		setTargetScore(100, id)
+		addHand(hand(6, 6, 7), id)
+		addHand(hand(7, 7, 6), id)
+		expect(summarizeGame(game(id)).progress).toBe('Tied after hand 2')
+	})
+
+	it('rematches with the same teams, partners and colors', () => {
+		const first = addGame()
+		updateTeams(
+			[
+				{ name: 'Sharks', players: ['Ann', 'Bob'] },
+				{ name: 'Jets', players: ['Cy', ''] },
+			],
+			first,
+		)
+		const rematch = addGame(summarizeGame(game(first)).players)
+		const teams = game(rematch).teams
+		expect(teams.map((t) => [t.name, t.players, t.colorIndex])).toEqual([
+			['Sharks', ['Ann', 'Bob'], 0],
+			['Jets', ['Cy', ''], 3],
+		])
+		expect(teams[0].id).not.toBe(game(first).teams[0].id)
+		expect(game(rematch).hands).toEqual([])
+	})
+
+	it('finds the best hand and counts nils made', () => {
+		const id = addGame()
+		addHand(
+			[
+				{ bid: 4, tricks: 5, nils: [{ seat: 1, blind: true, tricks: 0 }] },
+				{ bid: 3, tricks: 8, nils: [{ seat: 0, blind: false, tricks: 1 }] },
+			],
+			id,
+		)
+		addHand(hand(3, 3, 9), id)
+		expect(computeRecords(useSpadesStore.getState().games.values())).toEqual({
+			bestHand: { name: 'Team 1', points: 241 },
+			nilsMade: 1,
+			blindNilsMade: 1,
+		})
+		expect(computeRecords([])).toEqual({ bestHand: null, nilsMade: 0, blindNilsMade: 0 })
 	})
 })

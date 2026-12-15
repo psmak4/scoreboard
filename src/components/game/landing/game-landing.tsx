@@ -30,7 +30,7 @@ type Props<G extends BaseGame> = {
 	/** Starts a game and returns its id; given a table, seats those players. */
 	onNewGame: (table?: SummaryPlayer[]) => string
 	onDeleteGame: (id: string) => void
-	/** Records of the game's own for the Hall of fame, like Yahtzee's high score. */
+	/** Game-specific records, shown as extra Hall of fame tiles. */
 	extraStats?: ExtraStat[]
 }
 

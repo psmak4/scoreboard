@@ -1,9 +1,12 @@
+import GameLanding from '@/components/game/landing/game-landing'
 import SavedGamesList, {
 	ProgressBadge,
 	StatusNote,
 	WonBadge,
 } from '@/components/game/saved-games-list'
 import GameArt from '@/components/round-game/game-art'
+import { roundGameRecords } from '@/components/round-game/records'
+import type { GameEntry } from '@/lib/games'
 import { joinNames, rankByTotal } from '@/lib/player-colors'
 import type { RoundGameConfig } from '@/lib/round-games'
 import {
@@ -12,6 +15,7 @@ import {
 	getWinners,
 	roundGameStore,
 	scorePlayers,
+	summarizeGame,
 	type RoundGame,
 } from '@/stores/round-game-store'
 
@@ -26,10 +30,26 @@ const progressLabel = (config: RoundGameConfig, game: RoundGame) => {
 	return `${played} ${played === 1 ? config.handWord : `${config.handWord}s`} · to ${game.goal}`
 }
 
-/** Saved games for Uno, Rummy, Gin Rummy or Rummikub, newest first. */
-const RoundGameList = ({ config }: { config: RoundGameConfig }) => {
+/**
+ * The page for Uno, Rummy, Gin Rummy or Rummikub: the full landing page when
+ * the registry gives the game `about` content, else a plain saved-games list.
+ */
+const RoundGameList = ({ config, game: entry }: { config: RoundGameConfig; game: GameEntry }) => {
 	const useStore = roundGameStore(config)
 	const games = useStore((state) => state.games)
+
+	if (entry.about) {
+		return (
+			<GameLanding
+				game={entry}
+				games={games}
+				summarize={(game) => summarizeGame(config, game)}
+				onNewGame={(table) => addGame(config, table)}
+				onDeleteGame={(id) => deleteGame(config, id)}
+				extraStats={roundGameRecords(config, games.values())}
+			/>
+		)
+	}
 
 	return (
 		<SavedGamesList

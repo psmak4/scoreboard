@@ -14,27 +14,21 @@ const Stat = ({ label, children }: { label: string; children: ReactNode }) => (
 	</div>
 )
 
-/** A game's own Hall of fame record, like Yahtzee's high score. */
+/** A game-specific record, shown as one more tile in the Hall of fame. */
 export type ExtraStat = { label: string; value: ReactNode }
 
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-const ExtraStats = ({ extra }: { extra: ExtraStat[] }) => (
-	<>
-		{extra.map(({ label, value }) => (
-			<Stat key={label} label={label}>
-				{value}
-			</Stat>
-		))}
-	</>
-)
+const ExtraTiles = ({ extra }: { extra: ExtraStat[] }) =>
+	extra.map((stat) => (
+		<Stat key={stat.label} label={stat.label}>
+			{stat.value}
+		</Stat>
+	))
 
-/**
- * Games played, the reigning champ, the biggest win and a small leaderboard,
- * plus any records of the game's own (`extra`).
- */
+/** Games played, the reigning champ, the biggest win and a small leaderboard. */
 const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[] }) => {
 	const { finished, saved, champs, biggestWin, leaderboard } = stats
 
@@ -54,7 +48,13 @@ const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[
 						{saved > 0 ? ` (${plural(saved, 'game')} in progress)` : ''}.
 					</p>
 				</div>
-			) : (
+			) : null}
+			{finished === 0 && extra.length > 0 && (
+				<dl className="grid grid-cols-2 gap-3">
+					<ExtraTiles extra={extra} />
+				</dl>
+			)}
+			{finished > 0 && (
 				<>
 					<dl className="grid grid-cols-2 gap-3">
 						<Stat label="Finished">
@@ -79,7 +79,7 @@ const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[
 								</Stat>
 							</div>
 						)}
-						<ExtraStats extra={extra} />
+						<ExtraTiles extra={extra} />
 					</dl>
 
 					{leaderboard.length > 0 && (
@@ -113,12 +113,6 @@ const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[
 						</div>
 					)}
 				</>
-			)}
-
-			{finished === 0 && extra.length > 0 && (
-				<dl className="grid grid-cols-2 gap-3">
-					<ExtraStats extra={extra} />
-				</dl>
 			)}
 		</section>
 	)
