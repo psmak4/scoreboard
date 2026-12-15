@@ -3,6 +3,7 @@ import {
 	CardFan,
 	CribbageBoardArt,
 	GolfFlagCard,
+	HeartsCards,
 	PhaseTenCards,
 	SpadeCards,
 } from '@/components/game/icons'
@@ -10,6 +11,7 @@ import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
+import { HeartsHeroArt } from '@/components/hearts/hero-art'
 import { SpadesHeroArt } from '@/components/spades/hero-art'
 import { MexicanTrainHeroArt } from '@/components/mexican-train/hero-art'
 import { DominoesArt } from '@/components/mexican-train/game-art'
@@ -25,6 +27,7 @@ import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/roun
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
 import { useMexicanTrainStore } from '@/stores/mexican-train-store'
+import { useHeartsStore } from '@/stores/hearts-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
@@ -336,6 +339,42 @@ export const GAMES: readonly GameEntry[] = [
 		useSavedCount: () => useSpadesStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
+	},
+	{
+		path: '/hearts',
+		name: 'Hearts',
+		color: 'var(--tomato)',
+		blurb: 'Duck the hearts and dodge the queen of spades, or shoot the moon. Lowest score wins.',
+		seats: { min: 3, max: 6 },
+		Art: HeartsCards,
+		about: {
+			tagline: 'Duck every heart, dodge the queen, or take them all and shoot the moon.',
+			facts: ['3–6 players', 'One deck', 'Low score wins'],
+			HeroArt: HeartsHeroArt,
+			scoring: [
+				'Each heart you take is 1 point. The queen of spades is 13.',
+				'That’s 26 points in every hand. Points are bad.',
+				'Shoot the moon (take every heart and the queen) and everyone else takes 26 instead.',
+				'Playing with the jack of diamonds? Whoever takes it scores −10.',
+			],
+			houseRules: [
+				'Once anyone reaches 100, the lowest total wins. Change the target in any game.',
+				'Tied for the lowest? Deal another hand to break it.',
+				'Moon shots can add 26 to everyone else or take 26 off the shooter. The jack of diamonds is off unless you turn it on.',
+				'You enter what each player took, so any house rule works. Everyone joins before the first hand.',
+				'Tap any hand to fix a score or delete it.',
+			],
+			description:
+				'Free Hearts score keeper. Score every hand, shoot the moon in one tap, play to 100 and crown the lowest score. Works offline, no sign-up.',
+			empty: {
+				title: 'No hearts broken yet',
+				hint: 'Deal the whole deck, pass three cards left, and lead the two of clubs.',
+			},
+		},
+		storageKey: useHeartsStore.persist.getOptions().name!,
+		useSavedCount: () => useHeartsStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/hearts/list')),
+		Details: lazy(() => import('@/routes/hearts/details')),
 	},
 	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
 	{

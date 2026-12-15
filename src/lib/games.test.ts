@@ -10,6 +10,7 @@ describe('game registry', () => {
 			'Yahtzee /yahtzee',
 			'Cribbage /cribbage',
 			'Spades /spades',
+			'Hearts /hearts',
 			'Uno /uno',
 			'Rummy /rummy',
 			'Gin Rummy /gin',
