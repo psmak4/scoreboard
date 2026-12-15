@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, newPlayer } from '@/lib/game-store'
+import type { GameSummary } from '@/lib/game-summary'
 
 /** One side of the board: a single player, or a team of two sharing a peg. */
 export type CribbagePlayer = {
@@ -50,7 +51,15 @@ const { getGame, updateGame } = store
 export const useCribbageStore = store.useStore
 export const deleteGame = store.deleteGame
 
-export const addGame = () => store.addGame({ players: [], pegs: [] })
+/**
+ * Starts a game and returns its id. Pass a table (from an earlier game) to
+ * seat the same players, in the same colors, for a rematch.
+ */
+export const addGame = (table: readonly { name: string; colorIndex: number }[] = []) =>
+	store.addGame({
+		players: table.map(({ name, colorIndex }) => ({ id: uuidv4(), name, colorIndex })),
+		pegs: [],
+	})
 
 export type CribbageScore = {
 	/** Where the front peg is, capped at 121. */
@@ -177,3 +186,53 @@ export const editPeg = (pegId: string, points: number, playerId: string, id: str
 export const deletePeg = (pegId: string, id: string) => {
 	updateGame(id, (g) => ({ ...g, pegs: g.pegs.filter((peg) => peg.id !== pegId) }))
 }
+
+/** The landing page's view of a game: its mini scoreboard, stats and rematch table. */
+export const summarizeGame = (game: CribbageGame): GameSummary => {
+	const { scores, winnerId } = tallyPegs(game)
+	const totals = game.players.map((p) => scores.get(p.id)?.total ?? 0)
+	const leaderTotal = Math.max(0, ...totals)
+
+	return {
+		id: game.id,
+		createdAt: game.createdAt,
+		players: game.players.map(({ id, name, colorIndex }, i) => ({
+			id,
+			name,
+			colorIndex,
+			score: totals[i],
+		})),
+		winnerIds: winnerId ? [winnerId] : [],
+		progress:
+			game.pegs.length === 0
+				? 'Not started'
+				: `Pegging · ${WINNING_SCORE - leaderTotal} to go`,
+	}
+}
+
+export type Skunking = {
+	gameId: string
+	createdAt: Date
+	winner: CribbagePlayer
+	loser: CribbagePlayer
+	level: Exclude<SkunkLevel, 'none'>
+	/** Where the loser's peg stopped. */
+	total: number
+}
+
+/** Every skunk in finished games, newest game first: one entry per skunked loser. */
+export const findSkunkings = (games: Iterable<CribbageGame>): Skunking[] =>
+	[...games]
+		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+		.flatMap((game) => {
+			const { scores, winnerId } = tallyPegs(game)
+			const winner = game.players.find((p) => p.id === winnerId)
+			if (!winner) return []
+			return game.players.flatMap((loser): Skunking[] => {
+				if (loser.id === winner.id) return []
+				const total = scores.get(loser.id)?.total ?? 0
+				const level = skunkLevel(total)
+				if (level === 'none') return []
+				return [{ gameId: game.id, createdAt: game.createdAt, winner, loser, level, total }]
+			})
+		})

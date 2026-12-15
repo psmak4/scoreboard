@@ -18,14 +18,18 @@ const MiniScoreboard = ({ summary, lowWins = false, limit = 4 }: Props) => {
 	const standings = sortStandings(summary.players, { lowWins })
 	const shown = standings.slice(0, limit)
 	const hidden = standings.length - shown.length
-	const hasScores = standings.some((p) => p.score !== 0) || summary.winnerIds.length > 0
-	const leadScore = standings[0].score
+	const hasScores =
+		standings.some((p) => p.score !== 0 || (p.rank ?? 1) > 1) || summary.winnerIds.length > 0
+	const leader = standings[0]
 
 	return (
 		<ol className="space-y-1" aria-label="Standings">
 			{shown.map((player) => {
 				const isWinner = summary.winnerIds.includes(player.id)
-				const isLeading = hasScores && player.score === leadScore
+				const isLeading =
+					hasScores &&
+					(player.rank ?? 0) === (leader.rank ?? 0) &&
+					player.score === leader.score
 
 				return (
 					<li
@@ -45,6 +49,11 @@ const MiniScoreboard = ({ summary, lowWins = false, limit = 4 }: Props) => {
 								<TrophyIcon className="size-4" />
 								<span className="sr-only">(winner)</span>
 							</>
+						)}
+						{player.note && (
+							<span className="shrink-0 text-xs text-muted-foreground">
+								{player.note}
+							</span>
 						)}
 						<span className="font-heading text-lg leading-none font-normal tabular-nums">
 							{player.score}

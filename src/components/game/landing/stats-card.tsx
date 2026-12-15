@@ -14,12 +14,19 @@ const Stat = ({ label, children }: { label: string; children: ReactNode }) => (
 	</div>
 )
 
-/** A game-specific record shown as another tile in the Hall of fame. */
+/** A game-specific record, shown as one more tile in the Hall of fame. */
 export type ExtraStat = { label: string; value: ReactNode }
 
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+const ExtraTiles = ({ extra }: { extra: ExtraStat[] }) =>
+	extra.map((stat) => (
+		<Stat key={stat.label} label={stat.label}>
+			{stat.value}
+		</Stat>
+	))
 
 /** Games played, the reigning champ, the biggest win and a small leaderboard. */
 const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[] }) => {
@@ -31,16 +38,6 @@ const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[
 				Hall of fame
 			</h2>
 
-			{finished === 0 && extra.length > 0 && (
-				<dl className="grid grid-cols-2 gap-3">
-					{extra.map((stat) => (
-						<Stat key={stat.label} label={stat.label}>
-							{stat.value}
-						</Stat>
-					))}
-				</dl>
-			)}
-
 			{finished === 0 ? (
 				<div className="flex items-center gap-3 rounded-2xl border-3 border-dashed border-ink/40 p-4">
 					<span className="grid size-12 shrink-0 place-items-center rounded-xl border-3 border-ink bg-sun">
@@ -51,7 +48,13 @@ const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[
 						{saved > 0 ? ` (${plural(saved, 'game')} in progress)` : ''}.
 					</p>
 				</div>
-			) : (
+			) : null}
+			{finished === 0 && extra.length > 0 && (
+				<dl className="grid grid-cols-2 gap-3">
+					<ExtraTiles extra={extra} />
+				</dl>
+			)}
+			{finished > 0 && (
 				<>
 					<dl className="grid grid-cols-2 gap-3">
 						<Stat label="Finished">
@@ -76,11 +79,7 @@ const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[
 								</Stat>
 							</div>
 						)}
-						{extra.map((stat) => (
-							<Stat key={stat.label} label={stat.label}>
-								{stat.value}
-							</Stat>
-						))}
+						<ExtraTiles extra={extra} />
 					</dl>
 
 					{leaderboard.length > 0 && (

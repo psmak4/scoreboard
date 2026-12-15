@@ -66,10 +66,12 @@ tomato "S" tile in `favicon.svg`.
 3. **Register it:** add one entry to `GAMES` in `src/lib/games.tsx`. Its route, Games menu item
    and home card appear from that, and its pages load only when opened.
 4. Add its storage key to `src/stores/storage-keys.test.ts`.
-5. **Landing page (optional, Nertz has one):** give its registry entry an `about` (tagline, facts,
+5. **Landing page (every game gets one):** give its registry entry an `about` (tagline, facts,
    hero art, scoring and house rules, search description, empty state), add a `summarizeGame` to
    its store that returns a `GameSummary`, and render `GameLanding` from its list page (see
-   `src/routes/nertz/list.tsx`). Pass `lowWins` for games where the lowest total wins.
+   `src/routes/nertz/list.tsx`). Pass `lowWins` for games where the lowest total wins. For Uno,
+   Rummy, Gin Rummy and Rummikub, add the game's key to `ROUND_GAME_ABOUT` in `games.tsx`;
+   the shared round-game list picks it up.
 
 ## Search and sharing
 

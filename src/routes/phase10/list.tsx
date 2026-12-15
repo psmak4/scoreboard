@@ -1,52 +1,41 @@
-import { PhaseTenCards } from '@/components/game/icons'
-import SavedGamesList, {
-	ProgressBadge,
-	StatusNote,
-	WonBadge,
-} from '@/components/game/saved-games-list'
+import GameLanding from '@/components/game/landing/game-landing'
+import type { ExtraStat } from '@/components/game/landing/stats-card'
+import type { GameEntry } from '@/lib/games'
 import {
 	addGame,
-	currentPhase,
 	deleteGame,
-	getOutcome,
-	rankPlayers,
+	phase10Records,
+	summarizeGame,
 	usePhase10Store,
 } from '@/stores/phase10-store'
 
-const Phase10List = () => {
+const Phase10List = ({ game }: { game: GameEntry }) => {
 	const games = usePhase10Store((state) => state.games)
 
+	const { fastest, lowestWin } = phase10Records(games.values())
+	const extraStats: ExtraStat[] = []
+	if (fastest) {
+		extraStats.push({
+			label: 'Fastest finish',
+			value: `${fastest.name} in ${fastest.value} hands`,
+		})
+	}
+	if (lowestWin) {
+		extraStats.push({
+			label: 'Lowest winning score',
+			value: `${lowestWin.name} with ${lowestWin.value}`,
+		})
+	}
+
 	return (
-		<SavedGamesList
-			title="Phase 10"
-			path="/phase10"
-			art={<PhaseTenCards className="animate-wiggle w-32" />}
-			emptyHint="Deal ten cards each and start working on phase 1."
+		<GameLanding
+			game={game}
 			games={games}
+			summarize={summarizeGame}
+			lowWins
 			onNewGame={addGame}
 			onDeleteGame={deleteGame}
-			chips={(game) => game.players}
-			status={(game) => {
-				const outcome = getOutcome(game)
-				const leader = rankPlayers(game)[0]?.player
-
-				if (outcome.status === 'won') return <WonBadge>{outcome.winner.name} won</WonBadge>
-				if (outcome.status === 'tied') {
-					return <ProgressBadge highlight>Tied at phase 10</ProgressBadge>
-				}
-				return (
-					<>
-						<ProgressBadge>
-							{game.rounds === 0 ? 'Not started' : `Round ${game.rounds} played`}
-						</ProgressBadge>
-						{game.rounds > 0 && leader && (
-							<StatusNote>
-								{leader.name} leads on phase {currentPhase(leader)}
-							</StatusNote>
-						)}
-					</>
-				)
-			}}
+			extraStats={extraStats}
 		/>
 	)
 }

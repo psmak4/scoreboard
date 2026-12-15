@@ -1,4 +1,6 @@
+import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, newPlayer } from '@/lib/game-store'
+import type { GameSummary } from '@/lib/game-summary'
 
 /** The ten phases, in order, as printed on the official Mattel rules. */
 export const PHASES = [
@@ -168,7 +170,18 @@ const updateGame = (id: string, update: (game: Phase10Game) => Phase10Game) =>
 		return updated
 	})
 
-export const addGame = () => store.addGame({ rounds: 0, players: [], tiebreakWinnerId: null })
+/** Starts a game; given a table (for a rematch), seats those players with their colors. */
+export const addGame = (table: readonly { name: string; colorIndex: number }[] = []) =>
+	store.addGame({
+		rounds: 0,
+		players: table.map(({ name, colorIndex }) => ({
+			id: uuidv4(),
+			name,
+			colorIndex,
+			results: [],
+		})),
+		tiebreakWinnerId: null,
+	})
 
 export const addPlayer = (name: string, id: string) => {
 	const game = getGame(id)
@@ -286,4 +299,60 @@ export const setTiebreakWinner = (playerId: string | null, id: string) => {
 	}
 
 	saveGame({ ...game, tiebreakWinnerId: playerId })
+}
+
+/* ---------- Landing page ---------- */
+
+/**
+ * The landing page's view of a game. Standings follow `rankPlayers` (phase
+ * first, then fewest points), each player's total is their points and their
+ * note is the phase they're on.
+ */
+export const summarizeGame = (game: Phase10Game): GameSummary => {
+	const outcome = getOutcome(game)
+	return {
+		id: game.id,
+		createdAt: game.createdAt,
+		players: rankPlayers(game).map(({ player, rank }) => ({
+			id: player.id,
+			name: player.name,
+			colorIndex: player.colorIndex,
+			score: totalPoints(player),
+			rank,
+			note: hasFinished(player) ? 'Made 10' : `Phase ${currentPhase(player)}`,
+		})),
+		winnerIds: outcome.status === 'won' ? [outcome.winner.id] : [],
+		progress:
+			outcome.status === 'tied'
+				? 'Tied at phase 10'
+				: game.rounds === 0
+					? 'Not started'
+					: `Round ${game.rounds} played`,
+	}
+}
+
+export type Phase10Record = { name: string; colorIndex: number; value: number }
+
+/**
+ * Phase 10's own Hall of fame records over finished games: the fewest hands
+ * anyone took to win, and the fewest points anyone won with. Ties go to the
+ * earlier game.
+ */
+export const phase10Records = (games: Iterable<Phase10Game>) => {
+	let fastest: Phase10Record | null = null
+	let lowestWin: Phase10Record | null = null
+	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+	for (const game of oldestFirst) {
+		const outcome = getOutcome(game)
+		if (outcome.status !== 'won') continue
+		const { name, colorIndex } = outcome.winner
+		const points = totalPoints(outcome.winner)
+		if (!fastest || game.rounds < fastest.value) {
+			fastest = { name, colorIndex, value: game.rounds }
+		}
+		if (!lowestWin || points < lowestWin.value) {
+			lowestWin = { name, colorIndex, value: points }
+		}
+	}
+	return { fastest, lowestWin }
 }
