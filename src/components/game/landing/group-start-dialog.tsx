@@ -87,7 +87,7 @@ const GroupStartDialog = ({ gameName, seats, onStart }: Props) => {
 								You can untick anyone who isn't here next.
 							</DialogDescription>
 						</DialogHeader>
-						<ul className="grid gap-2">
+						<ul className="grid grid-cols-1 gap-2">
 							{groups.map((g) => {
 								const people = groupMembers(g, players)
 								return (
@@ -101,7 +101,7 @@ const GroupStartDialog = ({ gameName, seats, onStart }: Props) => {
 												<span className="block font-heading text-xl tracking-wide">
 													{g.name}
 												</span>
-												<span className="block truncate text-sm font-bold text-muted-foreground">
+												<span className="block text-sm font-bold text-muted-foreground">
 													{people.map((p) => p.name).join(', ')}
 												</span>
 											</span>
@@ -134,7 +134,7 @@ const GroupStartDialog = ({ gameName, seats, onStart }: Props) => {
 								{seats?.hint ? ` ${seats.hint}` : ''}
 							</DialogDescription>
 						</DialogHeader>
-						<ul className="grid gap-2">
+						<ul className="grid grid-cols-1 gap-2">
 							{members.map((p) => {
 								const isHere = !absent.includes(p.id)
 								const seat = here.indexOf(p) + 1

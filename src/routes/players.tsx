@@ -105,7 +105,7 @@ const PlayersPage = () => {
 						<PlayerFormDialog />
 					</div>
 				) : (
-					<ul className="grid gap-3 sm:grid-cols-2">
+					<ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						{active.map((p) => (
 							<li
 								key={p.id}
@@ -152,7 +152,7 @@ const PlayersPage = () => {
 							: 'No groups yet. Make one for the crew you play with most.'}
 					</p>
 				) : (
-					<ul className="grid gap-3 sm:grid-cols-2">
+					<ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						{groups.map((g) => {
 							const members = groupMembers(g, players)
 							return (
@@ -164,7 +164,7 @@ const PlayersPage = () => {
 										<p className="font-heading text-2xl leading-none tracking-wide">
 											{g.name}
 										</p>
-										<div className="flex items-center gap-2">
+										<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
 											<span className="flex -space-x-2">
 												{members.slice(0, 6).map((p) => (
 													<PlayerAvatar
@@ -176,7 +176,7 @@ const PlayersPage = () => {
 													/>
 												))}
 											</span>
-											<span className="truncate text-sm font-bold text-muted-foreground">
+											<span className="min-w-0 text-sm font-bold break-words text-muted-foreground">
 												{members.length === 0
 													? 'Nobody left'
 													: members.map((p) => p.name).join(', ')}
@@ -201,7 +201,7 @@ const PlayersPage = () => {
 							Hidden from pickers and groups. Their old games are untouched.
 						</p>
 					</div>
-					<ul className="grid gap-2 sm:grid-cols-2">
+					<ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 						{archived.map((p) => (
 							<li
 								key={p.id}
