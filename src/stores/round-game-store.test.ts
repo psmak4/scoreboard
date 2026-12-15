@@ -1,4 +1,7 @@
+import { Fragment, createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { roundGameRecords } from '@/components/round-game/records'
 import { GIN, ROUND_GAMES, RUMMIKUB, RUMMY, UNO, scoreRound } from '@/lib/round-games'
 import {
 	addGame,
@@ -12,6 +15,7 @@ import {
 	roundGameStore,
 	scorePlayers,
 	setGoal,
+	summarizeGame,
 } from '@/stores/round-game-store'
 
 const game = (config: (typeof ROUND_GAMES)[number], id: string) =>
@@ -125,5 +129,79 @@ describe('Round game store', () => {
 		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 5, [cy.id]: 5 } }, id)
 		deletePlayer(UNO, ann.id, id)
 		expect(game(UNO, id).rounds).toEqual([{ winnerId: bob.id, points: { [cy.id]: 5 } }])
+	})
+})
+
+describe('landing page', () => {
+	const playRummikub = () => {
+		const id = addGame(RUMMIKUB)
+		addPlayer(RUMMIKUB, 'Ana', id)
+		addPlayer(RUMMIKUB, 'Ben', id)
+		const [ana, ben] = game(RUMMIKUB, id).players
+		addRound(RUMMIKUB, { winnerId: ana.id, points: { [ana.id]: 0, [ben.id]: 23 } }, id)
+		return { id, ana, ben }
+	}
+
+	it('summarizes a round game for its mini scoreboard', () => {
+		const { id, ana, ben } = playRummikub()
+		expect(summarizeGame(RUMMIKUB, game(RUMMIKUB, id))).toMatchObject({
+			id,
+			players: [
+				{ id: ana.id, name: 'Ana', score: 23 },
+				{ id: ben.id, name: 'Ben', score: -23 },
+			],
+			winnerIds: [],
+			progress: 'Round 1 of 4 played',
+		})
+		expect(summarizeGame(RUMMIKUB, game(RUMMIKUB, addGame(RUMMIKUB))).progress).toBe(
+			'Not started',
+		)
+	})
+
+	it('names the winners once the last round is in', () => {
+		const { id, ana, ben } = playRummikub()
+		setGoal(RUMMIKUB, 1, id)
+		expect(summarizeGame(RUMMIKUB, game(RUMMIKUB, id)).winnerIds).toEqual([ana.id])
+		expect(ben.colorIndex).not.toBe(ana.colorIndex)
+	})
+
+	it('seats the same table for a rematch', () => {
+		const { id } = playRummikub()
+		const table = summarizeGame(RUMMIKUB, game(RUMMIKUB, id)).players
+		const rematch = game(RUMMIKUB, addGame(RUMMIKUB, table))
+		expect(rematch.players.map((p) => [p.name, p.colorIndex])).toEqual(
+			table.map((p) => [p.name, p.colorIndex]),
+		)
+		expect(rematch.players[0].id).not.toBe(table[0].id)
+		expect(rematch.rounds).toEqual([])
+	})
+
+	it('keeps the biggest single round and the rounds played', () => {
+		playRummikub()
+		const records = roundGameRecords(
+			RUMMIKUB,
+			roundGameStore(RUMMIKUB).getState().games.values(),
+		)
+		expect(records.map((r) => r.label)).toEqual(['Biggest round', 'Rounds played'])
+		expect(records[1].value).toBe(1)
+		expect(roundGameRecords(RUMMIKUB, [])).toEqual([])
+	})
+
+	it('counts who went rummy, for Rummy only', () => {
+		const id = addGame(RUMMY)
+		addPlayer(RUMMY, 'Ann', id)
+		addPlayer(RUMMY, 'Bob', id)
+		const [ann, bob] = game(RUMMY, id).players
+		addRound(RUMMY, { winnerId: ann.id, points: { [bob.id]: 20 }, doubled: true }, id)
+		addRound(RUMMY, { winnerId: bob.id, points: { [ann.id]: 15 } }, id)
+		addRound(RUMMY, { winnerId: ann.id, points: { [bob.id]: 5 }, doubled: true }, id)
+
+		const records = roundGameRecords(RUMMY, roundGameStore(RUMMY).getState().games.values())
+		expect(records.map((r) => r.label)).toEqual(['Biggest hand', 'Hands played', 'Went rummy'])
+		const text = renderToStaticMarkup(createElement(Fragment, null, records[2].value)).replace(
+			/<[^>]+>/g,
+			' ',
+		)
+		expect(text).toMatch(/2×\s+most by Ann/)
 	})
 })
