@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Link, Outlet } from 'react-router'
 import GamesMenu from '@/components/games-menu'
 import Logo from '@/components/logo'
+import UpdatePrompt from '@/components/update-prompt'
 
 const RootLayout = () => {
 	return (
@@ -32,6 +33,7 @@ const RootLayout = () => {
 					About Scoreboard
 				</Link>
 			</footer>
+			<UpdatePrompt />
 		</div>
 	)
 }
