@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import RootLayout from '@/components/root-layout'
 import { GAMES } from '@/lib/games'
@@ -5,12 +6,15 @@ import AboutPage from '@/routes/about'
 import HomePage from '@/routes/home'
 import NotFoundPage from '@/routes/not-found'
 
+const PlayersPage = lazy(() => import('@/routes/players'))
+
 const App = () => {
 	return (
 		<Routes>
 			<Route element={<RootLayout />}>
 				<Route index element={<HomePage />} />
 				<Route path="about" element={<AboutPage />} />
+				<Route path="players" element={<PlayersPage />} />
 				{GAMES.map((game) => {
 					const { path, List, Details } = game
 					return (

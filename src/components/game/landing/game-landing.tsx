@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router'
 import DeleteGameDialog from '@/components/game/delete-game-dialog'
 import GameHero from '@/components/game/landing/game-hero'
+import GroupStartDialog from '@/components/game/landing/group-start-dialog'
 import MiniScoreboard from '@/components/game/landing/mini-scoreboard'
 import RulesCard from '@/components/game/landing/rules-card'
 import StatsCard, { type ExtraStat } from '@/components/game/landing/stats-card'
@@ -18,6 +19,10 @@ import {
 } from '@/lib/game-summary'
 import type { GameEntry } from '@/lib/games'
 import { joinNames, playerColor } from '@/lib/player-colors'
+import { useRosterStore, type Profile } from '@/stores/roster-store'
+
+/** Someone to seat in a new game: from the last table, or from a group. */
+export type NewGameSeat = { id: string; name: string; colorIndex: number; profileId?: string }
 
 type Props<G extends BaseGame> = {
 	/** The game's registry entry; it must have `about`. */
@@ -28,7 +33,7 @@ type Props<G extends BaseGame> = {
 	/** True for games where the lowest total wins. */
 	lowWins?: boolean
 	/** Starts a game and returns its id; given a table, seats those players. */
-	onNewGame: (table?: SummaryPlayer[]) => string
+	onNewGame: (table?: NewGameSeat[]) => string
 	onDeleteGame: (id: string) => void
 	/** Game-specific records, shown as extra Hall of fame tiles. */
 	extraStats?: ExtraStat[]
@@ -54,6 +59,15 @@ const ColorDots = ({ players }: { players: SummaryPlayer[] }) => (
 	</span>
 )
 
+/** A saved player's current name and color, for a row that has their id. */
+const withCurrentName = <T extends { name: string; colorIndex: number; profileId?: string }>(
+	row: T,
+	roster: Map<string, Profile>,
+): T => {
+	const profile = row.profileId ? roster.get(row.profileId) : undefined
+	return profile ? { ...row, name: profile.name, colorIndex: profile.colorIndex } : row
+}
+
 /**
  * A game's landing page: hero banner, one-tap start or continue, stats, quick
  * rules and the saved games as mini scoreboards. Everything game-specific comes
@@ -76,10 +90,13 @@ const GameLanding = <G extends BaseGame>({
 		.map(summarize)
 		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 	const inProgress = findGameInProgress(summaries)
-	const lastTable = findLastTable(summaries)
+	const roster = useRosterStore((s) => s.players)
+	// Saved players show (and rejoin) under their current name.
+	const lastTable = findLastTable(summaries).map((p) => withCurrentName(p, roster))
 	const stats = computeStats(summaries, { lowWins })
+	stats.leaderboard = stats.leaderboard.map((row) => withCurrentName(row, roster))
 
-	const startGame = (table?: SummaryPlayer[]) => navigate(`${path}/${onNewGame(table)}`)
+	const startGame = (table?: NewGameSeat[]) => navigate(`${path}/${onNewGame(table)}`)
 
 	return (
 		<div className="space-y-6">
@@ -93,6 +110,7 @@ const GameLanding = <G extends BaseGame>({
 					<Button size="lg" onClick={() => startGame()}>
 						Start a game
 					</Button>
+					<GroupStartDialog gameName={name} seats={game.seats} onStart={startGame} />
 				</section>
 			) : (
 				<div className="grid gap-4 sm:grid-cols-2">
@@ -134,6 +152,7 @@ const GameLanding = <G extends BaseGame>({
 						<Button size="lg" onClick={() => startGame()}>
 							New game
 						</Button>
+						<GroupStartDialog gameName={name} seats={game.seats} onStart={startGame} />
 						{lastTable.length > 0 && (
 							<>
 								<Button

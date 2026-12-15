@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { playerColor } from '@/lib/player-colors'
+import { activeProfiles, useRosterStore } from '@/stores/roster-store'
 import { updateTeams, type SpadesGame } from '@/stores/spades-store'
 import { UsersIcon } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
@@ -26,6 +27,8 @@ type Params = {
 
 /** Renames the teams and partners. Names never change the score, so this works any time. */
 const TeamsDialog = ({ game, prominent = false }: Params) => {
+	const roster = useRosterStore((s) => s.players)
+	const savedNames = activeProfiles(roster).map((p) => p.name)
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [teams, setTeams] = useState<TeamForm[]>([])
 	const [error, setError] = useState<string>('')
@@ -76,7 +79,10 @@ const TeamsDialog = ({ game, prominent = false }: Params) => {
 					<DialogHeader>
 						<DialogTitle>Teams</DialogTitle>
 						<DialogDescription>
-							Partners sit across from each other. Player names are optional.
+							Partners sit across from each other. Player names are optional
+							{savedNames.length > 0
+								? '; a saved player’s name links their wins to them.'
+								: '.'}
 						</DialogDescription>
 					</DialogHeader>
 					{teams.map((team, t) => (
@@ -108,6 +114,11 @@ const TeamsDialog = ({ game, prominent = false }: Params) => {
 											id={`team-${t}-player-${s}`}
 											autoComplete="off"
 											placeholder="Optional"
+											list={
+												savedNames.length > 0
+													? 'saved-player-names'
+													: undefined
+											}
 											value={player}
 											onChange={(e) =>
 												update(t, {
@@ -122,6 +133,11 @@ const TeamsDialog = ({ game, prominent = false }: Params) => {
 							</div>
 						</fieldset>
 					))}
+					<datalist id="saved-player-names">
+						{savedNames.map((name) => (
+							<option key={name} value={name} />
+						))}
+					</datalist>
 					{error && (
 						<p role="alert" className="text-destructive text-sm">
 							{error}

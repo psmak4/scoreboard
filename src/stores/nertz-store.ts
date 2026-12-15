@@ -1,5 +1,12 @@
 import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, newPlayer, type GamesState } from '@/lib/game-store'
+import {
+	createGameStore,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+	type GamesState,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
 
@@ -15,6 +22,8 @@ export type NertzPlayer = {
 	total: number
 	/** Which player color they got when they joined, so it never shifts. */
 	colorIndex: number
+	/** Their saved player id, when picked from Players; guests have none. */
+	profileId?: string
 }
 
 export type NertzGame = {
@@ -103,16 +112,10 @@ export const deleteGame = store.deleteGame
  * Starts a game and returns its id. Pass a table (from an earlier game) to
  * seat the same players, in the same colors, for a rematch.
  */
-export const addGame = (table: readonly { name: string; colorIndex: number }[] = []) =>
+export const addGame = (table: readonly Seat[] = []) =>
 	store.addGame({
 		rounds: 0,
-		players: table.map(({ name, colorIndex }) => ({
-			id: uuidv4(),
-			name,
-			colorIndex,
-			scores: [],
-			total: 0,
-		})),
+		players: seatTable(table).map((p) => ({ ...p, scores: [], total: 0 })),
 		targetScore: DEFAULT_TARGET_SCORE,
 	})
 
@@ -136,12 +139,12 @@ export const isTiedAtTarget = (game: NertzGame) =>
 
 export const isGameOver = (game: NertzGame) => getWinners(game).length > 0
 
-export const addPlayer = (name: string, id: string) => {
+export const addPlayer = (seat: string | Seat, id: string) => {
 	const game = getGame(id)
 	if (!game) return
 
 	const player: NertzPlayer = {
-		...newPlayer(name, game.players),
+		...newPlayer(seat, game.players),
 		// They sat out every round played before they joined.
 		scores: Array<null>(game.rounds).fill(null),
 		total: 0,
@@ -258,10 +261,11 @@ export const setTargetScore = (targetScore: number, id: string) => {
 export const summarizeGame = (game: NertzGame): GameSummary => ({
 	id: game.id,
 	createdAt: game.createdAt,
-	players: game.players.map(({ id, name, colorIndex, total }) => ({
+	players: game.players.map(({ id, name, colorIndex, profileId, total }) => ({
 		id,
 		name,
 		colorIndex,
+		...profileField(profileId),
 		score: total,
 	})),
 	winnerIds: getWinners(game).map((p) => p.id),

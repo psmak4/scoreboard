@@ -1,5 +1,4 @@
-import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, newPlayer } from '@/lib/game-store'
+import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 export type GolfPlayer = {
@@ -11,6 +10,8 @@ export type GolfPlayer = {
 	total: number
 	/** Which player color they got when they joined, so it never shifts. */
 	colorIndex: number
+	/** Their saved player id, when picked from Players; guests have none. */
+	profileId?: string
 }
 
 export type GolfGame = {
@@ -51,20 +52,11 @@ export const useGolfStore = store.useStore
 export const deleteGame = store.deleteGame
 
 /** Starts a game; given a table (for a rematch), seats those players in their colors. */
-export const addGame = (
-	table: readonly { name: string; colorIndex: number }[] = [],
-	holeCount = DEFAULT_HOLE_COUNT,
-) =>
+export const addGame = (table: readonly Seat[] = [], holeCount = DEFAULT_HOLE_COUNT) =>
 	store.addGame({
 		holesPlayed: 0,
 		holeCount,
-		players: table.map(({ name, colorIndex }) => ({
-			id: uuidv4(),
-			name,
-			colorIndex,
-			scores: [],
-			total: 0,
-		})),
+		players: seatTable(table).map((p) => ({ ...p, scores: [], total: 0 })),
 	})
 
 export const isGameOver = (game: GolfGame) =>
@@ -78,7 +70,7 @@ export const getWinners = (game: GolfGame): GolfPlayer[] => {
 	return game.players.filter((p) => p.total === lowest)
 }
 
-export const addPlayer = (name: string, id: string) => {
+export const addPlayer = (seat: string | Seat, id: string) => {
 	const game = getGame(id)
 	if (!game) return
 
@@ -87,7 +79,7 @@ export const addPlayer = (name: string, id: string) => {
 		throw new Error('Players can only join before the first hole is scored.')
 	}
 
-	const player: GolfPlayer = { ...newPlayer(name, game.players), scores: [], total: 0 }
+	const player: GolfPlayer = { ...newPlayer(seat, game.players), scores: [], total: 0 }
 
 	updateGame(id, (g) => ({ ...g, players: [...g.players, player] }))
 }
@@ -183,10 +175,11 @@ export const setHoleCount = (holeCount: number, id: string) => {
 export const summarizeGame = (game: GolfGame): GameSummary => ({
 	id: game.id,
 	createdAt: game.createdAt,
-	players: game.players.map(({ id, name, colorIndex, total }) => ({
+	players: game.players.map(({ id, name, colorIndex, profileId, total }) => ({
 		id,
 		name,
 		colorIndex,
+		...profileField(profileId),
 		score: total,
 	})),
 	winnerIds: getWinners(game).map((p) => p.id),

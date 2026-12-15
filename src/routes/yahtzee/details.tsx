@@ -200,7 +200,10 @@ const YahtzeeDetails = () => {
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add everyone in turn order. Highest total after 13 turns wins.
 					</p>
-					<AddPlayerDialog onAdd={(name) => addPlayer(name, game.id)} />
+					<AddPlayerDialog
+						onAdd={(seat) => addPlayer(seat, game.id)}
+						seated={game.players}
+					/>
 				</div>
 			) : (
 				<>
@@ -269,7 +272,8 @@ const YahtzeeDetails = () => {
 
 					{!isOver && (
 						<AddPlayerDialog
-							onAdd={(name) => addPlayer(name, game.id)}
+							onAdd={(seat) => addPlayer(seat, game.id)}
+							seated={game.players}
 							className="h-12 w-full sm:w-48"
 						/>
 					)}

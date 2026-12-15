@@ -185,7 +185,11 @@ const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
 							? `${config.name} is for two players. Add both, then deal.`
 							: `Add everyone at the table (${config.minPlayers} to ${config.maxPlayers} players), then deal.`}
 					</p>
-					<AddPlayerDialog onAdd={(name) => addPlayer(config, name, game.id)} />
+					<AddPlayerDialog
+						onAdd={(seat) => addPlayer(config, seat, game.id)}
+						seated={game.players}
+						maxPlayers={config.maxPlayers}
+					/>
 				</div>
 			) : (
 				<>
@@ -252,7 +256,9 @@ const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
 							<RoundDialog config={config} game={game} className="w-full sm:flex-1" />
 							{canAddPlayer(config, game) && (
 								<AddPlayerDialog
-									onAdd={(name) => addPlayer(config, name, game.id)}
+									onAdd={(seat) => addPlayer(config, seat, game.id)}
+									seated={game.players}
+									maxPlayers={config.maxPlayers}
 									className="h-14 sm:w-48"
 								/>
 							)}

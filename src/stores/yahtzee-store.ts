@@ -1,5 +1,4 @@
-import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, newPlayer } from '@/lib/game-store'
+import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 /**
@@ -163,6 +162,8 @@ export type YahtzeePlayer = {
 	yahtzeeBonuses: number
 	/** Which player color they got when they joined, so it never shifts. */
 	colorIndex: number
+	/** Their saved player id, when picked from Players; guests have none. */
+	profileId?: string
 }
 
 export type YahtzeeGame = {
@@ -187,15 +188,9 @@ export const deleteGame = store.deleteGame
  * Starts a game and returns its id. Pass a table (from an earlier game) to
  * seat the same players, in the same colors, with blank cards for a rematch.
  */
-export const addGame = (table: readonly { name: string; colorIndex: number }[] = []) =>
+export const addGame = (table: readonly Seat[] = []) =>
 	store.addGame({
-		players: table.map(({ name, colorIndex }) => ({
-			id: uuidv4(),
-			name,
-			colorIndex,
-			scores: {},
-			yahtzeeBonuses: 0,
-		})),
+		players: seatTable(table).map((p) => ({ ...p, scores: {}, yahtzeeBonuses: 0 })),
 	})
 
 export const getCategory = (id: CategoryId): Category =>
@@ -272,13 +267,13 @@ const findPlayer = (id: string, playerId: string) => {
 	return { game, player }
 }
 
-export const addPlayer = (name: string, id: string) => {
+export const addPlayer = (seat: string | Seat, id: string) => {
 	const game = getGame(id)
 	if (!game) return
 	if (isGameOver(game)) throw new Error('This game is already over')
 
 	const player: YahtzeePlayer = {
-		...newPlayer(name, game.players),
+		...newPlayer(seat, game.players),
 		scores: {},
 		yahtzeeBonuses: 0,
 	}
@@ -381,6 +376,7 @@ export const summarizeGame = (game: YahtzeeGame): GameSummary => {
 			id: p.id,
 			name: p.name,
 			colorIndex: p.colorIndex,
+			...profileField(p.profileId),
 			score: getTotals(p).grand,
 		})),
 		winnerIds: getWinners(game).map((p) => p.id),

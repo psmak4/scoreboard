@@ -18,6 +18,7 @@ import { RUMMY_ABOUT } from '@/components/rummy/about'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
+import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
@@ -66,6 +67,11 @@ export type GameEntry = {
 	Art: ComponentType<{ className?: string }>
 	/** A hook for how many games of it are saved, shown on the home page card. */
 	useSavedCount: () => number
+	/**
+	 * How many players a game seats, when it has rules about it. Starting from
+	 * a group checks this; leave it out for "any number".
+	 */
+	seats?: GameSeats
 	/** The landing page content; games without it show a plain saved-games list. */
 	about?: GameAbout
 	/** Its saved-games page, given its own entry. Loaded only when someone opens it. */
@@ -90,6 +96,7 @@ const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 		name: config.name,
 		color: config.color,
 		blurb: config.blurb,
+		seats: { min: config.minPlayers, max: config.maxPlayers },
 		Art: (props) => <GameArt config={config} {...props} />,
 		useSavedCount: () => useStore((state) => state.games.size),
 		about,
@@ -248,6 +255,7 @@ export const GAMES: readonly GameEntry[] = [
 		name: 'Cribbage',
 		color: 'var(--tangerine)',
 		blurb: 'Peg your way around the board on fifteens, pairs and runs. First to 121 wins.',
+		seats: { min: 2, max: 3 },
 		Art: CribbageBoardArt,
 		about: {
 			tagline: 'Fifteen-two, fifteen-four, and a pair is six. Peg your way to 121.',
@@ -281,6 +289,7 @@ export const GAMES: readonly GameEntry[] = [
 		name: 'Spades',
 		color: 'var(--bubblegum)',
 		blurb: 'Two teams bid their tricks and watch out for bags. First to 500 wins.',
+		seats: { min: 4, max: 4, hint: 'Partners sit across: 1st and 3rd play 2nd and 4th.' },
 		Art: SpadeCards,
 		about: {
 			tagline: 'Bid what you can take, take what you bid, and watch your bags.',

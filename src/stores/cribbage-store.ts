@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, newPlayer } from '@/lib/game-store'
+import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 /** One side of the board: a single player, or a team of two sharing a peg. */
@@ -8,6 +8,8 @@ export type CribbagePlayer = {
 	name: string
 	/** Which player color they got when they joined, so it never shifts. */
 	colorIndex: number
+	/** Their saved player id, when picked from Players; guests have none. */
+	profileId?: string
 }
 
 /** One move of a peg: points scored while pegging, or for a hand or crib. */
@@ -55,9 +57,9 @@ export const deleteGame = store.deleteGame
  * Starts a game and returns its id. Pass a table (from an earlier game) to
  * seat the same players, in the same colors, for a rematch.
  */
-export const addGame = (table: readonly { name: string; colorIndex: number }[] = []) =>
+export const addGame = (table: readonly Seat[] = []) =>
 	store.addGame({
-		players: table.map(({ name, colorIndex }) => ({ id: uuidv4(), name, colorIndex })),
+		players: seatTable(table),
 		pegs: [],
 	})
 
@@ -107,7 +109,7 @@ export const getWinner = (game: CribbageGame) => {
 
 export const isGameOver = (game: CribbageGame) => getWinner(game) !== undefined
 
-export const addPlayer = (name: string, id: string) => {
+export const addPlayer = (seat: string | Seat, id: string) => {
 	const game = getGame(id)
 	if (!game) return
 
@@ -119,7 +121,7 @@ export const addPlayer = (name: string, id: string) => {
 		throw new Error(`Cribbage has at most ${MAX_SIDES} pegs. Play in teams for four or six.`)
 	}
 
-	const player: CribbagePlayer = newPlayer(name, game.players)
+	const player: CribbagePlayer = newPlayer(seat, game.players)
 
 	updateGame(id, (g) => ({ ...g, players: [...g.players, player] }))
 }
@@ -196,10 +198,11 @@ export const summarizeGame = (game: CribbageGame): GameSummary => {
 	return {
 		id: game.id,
 		createdAt: game.createdAt,
-		players: game.players.map(({ id, name, colorIndex }, i) => ({
+		players: game.players.map(({ id, name, colorIndex, profileId }, i) => ({
 			id,
 			name,
 			colorIndex,
+			...profileField(profileId),
 			score: totals[i],
 		})),
 		winnerIds: winnerId ? [winnerId] : [],

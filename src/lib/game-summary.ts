@@ -7,6 +7,8 @@ export type SummaryPlayer = {
 	id: string
 	name: string
 	colorIndex: number
+	/** Their saved player id, when they were picked from Players. */
+	profileId?: string
 	/** Their current total. */
 	score: number
 	/**
@@ -63,6 +65,8 @@ export const findLastTable = (summaries: GameSummary[]) =>
 	newestFirst(summaries).find((s) => s.players.length > 0)?.players ?? []
 
 export type LeaderboardRow = {
+	/** Set when the row is a saved player, so the page can show their current name. */
+	profileId?: string
 	name: string
 	colorIndex: number
 	wins: number
@@ -83,8 +87,15 @@ export type GameStats = {
 }
 
 /**
- * Stats over a game's saved games. Players are matched across games by name,
- * ignoring case, since each game seats its own players.
+ * Who a player is across games: their saved player id when they have one,
+ * else their name, ignoring case (guests and games from before saved players).
+ */
+export const playerKey = (player: Pick<SummaryPlayer, 'name' | 'profileId'>) =>
+	player.profileId ? `profile:${player.profileId}` : `name:${player.name.trim().toLowerCase()}`
+
+/**
+ * Stats over a game's saved games. Each game seats its own players, so they
+ * are matched across games by `playerKey`.
  */
 export const computeStats = (
 	summaries: GameSummary[],
@@ -113,8 +124,9 @@ export const computeStats = (
 	const rows = new Map<string, LeaderboardRow>()
 	for (const game of finished) {
 		for (const player of game.players) {
-			const key = player.name.trim().toLowerCase()
+			const key = playerKey(player)
 			const row = rows.get(key) ?? {
+				...(player.profileId ? { profileId: player.profileId } : {}),
 				name: player.name,
 				colorIndex: player.colorIndex,
 				wins: 0,
