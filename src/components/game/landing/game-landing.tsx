@@ -86,8 +86,17 @@ const GameLanding = <G extends BaseGame>({
 	const { about, path, name, color, Art } = game
 	if (!about) throw new Error(`${name} has no landing page content in the game registry`)
 
+	// A damaged saved game is left out here rather than taking the whole page
+	// down; opening it shows the error screen, with a way to download its data.
 	const summaries = [...games.values()]
-		.map(summarize)
+		.flatMap((saved) => {
+			try {
+				return [summarize(saved)]
+			} catch (error) {
+				console.error(`Skipping a ${name} game that can't be read`, saved.id, error)
+				return []
+			}
+		})
 		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 	const inProgress = findGameInProgress(summaries)
 	const roster = useRosterStore((s) => s.players)

@@ -65,6 +65,8 @@ export type GameEntry = {
 	blurb: string
 	/** The picture on its home page card. */
 	Art: ComponentType<{ className?: string }>
+	/** The localStorage key its saved games live under, for downloading them if a page crashes. */
+	storageKey: string
 	/** A hook for how many games of it are saved, shown on the home page card. */
 	useSavedCount: () => number
 	/**
@@ -98,6 +100,7 @@ const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 		blurb: config.blurb,
 		seats: { min: config.minPlayers, max: config.maxPlayers },
 		Art: (props) => <GameArt config={config} {...props} />,
+		storageKey: useStore.persist.getOptions().name!,
 		useSavedCount: () => useStore((state) => state.games.size),
 		about,
 		List: lazy(async () => {
@@ -144,6 +147,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Grab a deck for everyone, deal out your Nertz piles, and start the first game.',
 			},
 		},
+		storageKey: useNertzStore.persist.getOptions().name!,
 		useSavedCount: () => useNertzStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/nertz/list')),
 		Details: lazy(() => import('@/routes/nertz/details')),
@@ -177,6 +181,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Shuffle the deck, deal ten cards each and go for two sets of three.',
 			},
 		},
+		storageKey: usePhase10Store.persist.getOptions().name!,
 		useSavedCount: () => usePhase10Store((state) => state.games.size),
 		List: lazy(() => import('@/routes/phase10/list')),
 		Details: lazy(() => import('@/routes/phase10/details')),
@@ -211,6 +216,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Deal six cards each, flip two, and tee off on the first game.',
 			},
 		},
+		storageKey: useGolfStore.persist.getOptions().name!,
 		useSavedCount: () => useGolfStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/golf/list')),
 		Details: lazy(() => import('@/routes/golf/details')),
@@ -246,6 +252,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Grab five dice and a cup, then start the first game. Thirteen turns, thirteen boxes.',
 			},
 		},
+		storageKey: useYahtzeeStore.persist.getOptions().name!,
 		useSavedCount: () => useYahtzeeStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/yahtzee/list')),
 		Details: lazy(() => import('@/routes/yahtzee/details')),
@@ -280,6 +287,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Shuffle up, cut for the first crib, and start the first game. First peg to 121 wins.',
 			},
 		},
+		storageKey: useCribbageStore.persist.getOptions().name!,
 		useSavedCount: () => useCribbageStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/cribbage/list')),
 		Details: lazy(() => import('@/routes/cribbage/details')),
@@ -314,6 +322,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Grab a partner, sit across from each other, deal thirteen each and call your bids.',
 			},
 		},
+		storageKey: useSpadesStore.persist.getOptions().name!,
 		useSavedCount: () => useSpadesStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
