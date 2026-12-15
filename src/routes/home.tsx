@@ -216,7 +216,7 @@ const AllGames = ({ showHeading }: { showHeading: boolean }) => {
 				<div
 					role="group"
 					aria-label="Show games played with"
-					className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
+					className="flex flex-wrap gap-2 py-1"
 				>
 					<Chip
 						pressed={filter === 'all'}
