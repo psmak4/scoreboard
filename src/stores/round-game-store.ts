@@ -2,6 +2,9 @@ import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, newPlayer } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 import {
+	GIN_BOX_BONUS,
+	GIN_GAME_BONUS,
+	GIN_SHUTOUT_GAME_BONUS,
 	ROUND_GAMES,
 	scoreRound,
 	type RoundEntry,
@@ -114,6 +117,25 @@ export const isTiedAtTarget = (config: RoundGameConfig, game: RoundGame) => {
 
 export const isGameOver = (config: RoundGameConfig, game: RoundGame) =>
 	getWinners(config, game).length > 0
+
+/** One line of Gin Rummy's final tally: hand points plus the end-of-game bonuses. */
+export type GinTallyRow = ScoredPlayer & { boxBonus: number; gameBonus: number; final: number }
+
+/**
+ * Gin Rummy's final tally once someone has won: each player adds a box bonus
+ * per hand won, and the winner adds the game bonus (doubled for a shutout, when
+ * the loser never scored).
+ */
+export const ginFinalTally = (players: ScoredPlayer[], winnerId: string) => {
+	const shutout = players.some((p) => p.id !== winnerId && p.total === 0)
+	const rows: GinTallyRow[] = players.map((p) => {
+		const boxBonus = p.handsWon * GIN_BOX_BONUS
+		const gameBonus =
+			p.id === winnerId ? (shutout ? GIN_SHUTOUT_GAME_BONUS : GIN_GAME_BONUS) : 0
+		return { ...p, boxBonus, gameBonus, final: p.total + boxBonus + gameBonus }
+	})
+	return { rows, shutout }
+}
 
 export const addPlayer = (config: RoundGameConfig, name: string, id: string) => {
 	const game = getGame(config, id)
@@ -287,21 +309,30 @@ export const setGoal = (config: RoundGameConfig, goal: number, id: string) => {
 	updateGame(config, id, (g) => ({ ...g, goal }))
 }
 
-/** The landing page's view of a game: its mini scoreboard, stats and rematch table. */
+/**
+ * The landing page's view of a game: its mini scoreboard, stats and rematch
+ * table. A finished Gin Rummy game shows its final tally, bonuses included.
+ */
 export const summarizeGame = (config: RoundGameConfig, game: RoundGame): GameSummary => {
 	const played = game.rounds.length
 	const word = config.handWord
 	const capital = word.charAt(0).toUpperCase() + word.slice(1)
+	const players = scorePlayers(config, game)
+	const winners = getWinners(config, game)
+	const finals =
+		config.key === 'gin' && winners.length === 1
+			? new Map(ginFinalTally(players, winners[0].id).rows.map((r) => [r.id, r.final]))
+			: undefined
 	return {
 		id: game.id,
 		createdAt: game.createdAt,
-		players: scorePlayers(config, game).map(({ id, name, colorIndex, total }) => ({
+		players: players.map(({ id, name, colorIndex, total }) => ({
 			id,
 			name,
 			colorIndex,
-			score: total,
+			score: finals?.get(id) ?? total,
 		})),
-		winnerIds: getWinners(config, game).map((p) => p.id),
+		winnerIds: winners.map((p) => p.id),
 		progress:
 			played === 0
 				? 'Not started'

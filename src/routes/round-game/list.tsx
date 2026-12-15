@@ -5,7 +5,9 @@ import SavedGamesList, {
 	WonBadge,
 } from '@/components/game/saved-games-list'
 import GameArt from '@/components/round-game/game-art'
+import { ginRecords } from '@/components/gin/records'
 import { roundGameRecords } from '@/components/round-game/records'
+import { rummyRecords } from '@/components/rummy/records'
 import type { GameEntry } from '@/lib/games'
 import { joinNames, rankByTotal } from '@/lib/player-colors'
 import type { RoundGameConfig } from '@/lib/round-games'
@@ -46,7 +48,11 @@ const RoundGameList = ({ config, game: entry }: { config: RoundGameConfig; game:
 				summarize={(game) => summarizeGame(config, game)}
 				onNewGame={(table) => addGame(config, table)}
 				onDeleteGame={(id) => deleteGame(config, id)}
-				extraStats={roundGameRecords(config, games.values())}
+				extraStats={[
+					...roundGameRecords(config, games.values()),
+					...(config.key === 'gin' ? ginRecords(games.values()) : []),
+					...(config.key === 'rummy' ? rummyRecords(games.values()) : []),
+				]}
 			/>
 		)
 	}

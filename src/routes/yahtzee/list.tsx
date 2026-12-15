@@ -1,64 +1,66 @@
-import SavedGamesList, {
-	ProgressBadge,
-	StatusNote,
-	WonBadge,
-} from '@/components/game/saved-games-list'
-import { DiceArt } from '@/components/yahtzee/dice-art'
-import { joinNames, rankByTotal } from '@/lib/player-colors'
+import GameLanding from '@/components/game/landing/game-landing'
+import type { ExtraStat } from '@/components/game/landing/stats-card'
+import type { GameEntry } from '@/lib/games'
+import { playerColor } from '@/lib/player-colors'
 import {
-	useYahtzeeStore,
 	addGame,
 	deleteGame,
-	filledCount,
-	getWinners,
-	withTotal,
-	CATEGORIES,
+	getRecords,
+	summarizeGame,
+	useYahtzeeStore,
 } from '@/stores/yahtzee-store'
 
-const YahtzeeList = () => {
+const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
+
+const Dot = ({ colorIndex }: { colorIndex: number }) => (
+	<span
+		aria-hidden="true"
+		className="mr-1.5 inline-block size-4 shrink-0 rounded-full border-2 border-ink align-[-1px]"
+		style={{ background: playerColor(colorIndex) }}
+	/>
+)
+
+const Note = ({ children }: { children: string }) => (
+	<span className="ml-1 font-sans text-sm font-extrabold text-muted-foreground">{children}</span>
+)
+
+const YahtzeeList = ({ game }: { game: GameEntry }) => {
 	const games = useYahtzeeStore((state) => state.games)
+	const { highScore, mostYahtzees } = getRecords(games.values())
+
+	const extraStats: ExtraStat[] = []
+	if (highScore) {
+		extraStats.push({
+			label: 'High score',
+			value: (
+				<>
+					<Dot colorIndex={highScore.colorIndex} />
+					{highScore.name} {highScore.score}
+					<Note>{shortDate.format(highScore.createdAt)}</Note>
+				</>
+			),
+		})
+	}
+	if (mostYahtzees) {
+		extraStats.push({
+			label: 'Most Yahtzees',
+			value: (
+				<>
+					<Dot colorIndex={mostYahtzees.colorIndex} />
+					{mostYahtzees.name} ×{mostYahtzees.count}
+				</>
+			),
+		})
+	}
 
 	return (
-		<SavedGamesList
-			title="Yahtzee"
-			path="/yahtzee"
-			art={<DiceArt className="animate-wiggle w-32" />}
-			emptyHint="Grab five dice and a cup. Thirteen turns, thirteen boxes."
+		<GameLanding
+			game={game}
 			games={games}
+			summarize={summarizeGame}
 			onNewGame={addGame}
 			onDeleteGame={deleteGame}
-			chips={(game) => game.players}
-			status={(game) => {
-				const winners = getWinners(game)
-				const leader = rankByTotal(game.players.map(withTotal))[0]?.player
-				const turn = Math.min(
-					CATEGORIES.length,
-					...game.players.map((p) => filledCount(p) + 1),
-				)
-				const started = game.players.some((p) => filledCount(p) > 0)
-
-				if (winners.length > 0) {
-					return (
-						<WonBadge>
-							{winners.length === 1
-								? `${winners[0].name} won`
-								: `${joinNames(winners.map((p) => p.name))} tied`}
-						</WonBadge>
-					)
-				}
-				return (
-					<>
-						<ProgressBadge>
-							{started ? `Turn ${turn} of ${CATEGORIES.length}` : 'Not started'}
-						</ProgressBadge>
-						{started && leader && (
-							<StatusNote>
-								{leader.name} leads with {leader.total}
-							</StatusNote>
-						)}
-					</>
-				)
-			}}
+			extraStats={extraStats}
 		/>
 	)
 }

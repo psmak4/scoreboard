@@ -1,5 +1,3 @@
-import { Fragment, createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { roundGameRecords } from '@/components/round-game/records'
 import { GIN, ROUND_GAMES, RUMMIKUB, RUMMY, UNO, scoreRound } from '@/lib/round-games'
@@ -176,6 +174,22 @@ describe('landing page', () => {
 		expect(rematch.rounds).toEqual([])
 	})
 
+	it('notes a tie for the lead at Uno’s target', () => {
+		const id = addGame(UNO)
+		addPlayer(UNO, 'Ann', id)
+		addPlayer(UNO, 'Bob', id)
+		const [ann, bob] = game(UNO, id).players
+		setGoal(UNO, 50, id)
+		addRound(UNO, { winnerId: ann.id, points: { [bob.id]: 30 } }, id)
+		expect(summarizeGame(UNO, game(UNO, id)).progress).toBe('Hand 1 played')
+		addRound(UNO, { winnerId: bob.id, points: { [ann.id]: 55 } }, id)
+		editRound(UNO, 1, { winnerId: ann.id, points: { [bob.id]: 55 } }, id)
+		expect(summarizeGame(UNO, game(UNO, id))).toMatchObject({
+			winnerIds: [],
+			progress: 'Tied after hand 2',
+		})
+	})
+
 	it('keeps the biggest single round and the rounds played', () => {
 		playRummikub()
 		const records = roundGameRecords(
@@ -185,23 +199,5 @@ describe('landing page', () => {
 		expect(records.map((r) => r.label)).toEqual(['Biggest round', 'Rounds played'])
 		expect(records[1].value).toBe(1)
 		expect(roundGameRecords(RUMMIKUB, [])).toEqual([])
-	})
-
-	it('counts who went rummy, for Rummy only', () => {
-		const id = addGame(RUMMY)
-		addPlayer(RUMMY, 'Ann', id)
-		addPlayer(RUMMY, 'Bob', id)
-		const [ann, bob] = game(RUMMY, id).players
-		addRound(RUMMY, { winnerId: ann.id, points: { [bob.id]: 20 }, doubled: true }, id)
-		addRound(RUMMY, { winnerId: bob.id, points: { [ann.id]: 15 } }, id)
-		addRound(RUMMY, { winnerId: ann.id, points: { [bob.id]: 5 }, doubled: true }, id)
-
-		const records = roundGameRecords(RUMMY, roundGameStore(RUMMY).getState().games.values())
-		expect(records.map((r) => r.label)).toEqual(['Biggest hand', 'Hands played', 'Went rummy'])
-		const text = renderToStaticMarkup(createElement(Fragment, null, records[2].value)).replace(
-			/<[^>]+>/g,
-			' ',
-		)
-		expect(text).toMatch(/2×\s+most by Ann/)
 	})
 })

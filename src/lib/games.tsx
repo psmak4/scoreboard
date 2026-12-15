@@ -6,10 +6,18 @@ import {
 	PhaseTenCards,
 	SpadeCards,
 } from '@/components/game/icons'
+import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
+import { CribbageHeroArt } from '@/components/cribbage/hero-art'
+import { GolfHeroArt } from '@/components/golf/hero-art'
+import { SpadesHeroArt } from '@/components/spades/hero-art'
 import { NertzHeroArt } from '@/components/nertz/hero-art'
+import { Phase10HeroArt } from '@/components/phase10/hero-art'
+import { RUMMIKUB_ABOUT } from '@/components/rummikub/about'
 import { RUMMY_ABOUT } from '@/components/rummy/about'
+import { UNO_ABOUT } from '@/components/uno/about'
 import { DiceArt } from '@/components/yahtzee/dice-art'
+import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
@@ -68,7 +76,10 @@ export type GameEntry = {
 
 /** Landing page content for the round games, by key. A game left out gets the plain list. */
 const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
+	uno: UNO_ABOUT,
 	rummy: RUMMY_ABOUT,
+	rummikub: RUMMIKUB_ABOUT,
+	gin: GIN_ABOUT,
 }
 
 /** Uno, Rummy, Gin Rummy and Rummikub share one set of screens, set up by their config. */
@@ -136,6 +147,29 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--mint)',
 		blurb: 'Work through ten phases of sets and runs. First to finish phase 10 wins.',
 		Art: PhaseTenCards,
+		about: {
+			tagline: 'Ten phases of sets and runs. Make them all with the fewest points.',
+			facts: ['2–6 players', 'Phase 10 deck', 'Fewest points wins'],
+			HeroArt: Phase10HeroArt,
+			scoring: [
+				'Make your phase in a hand to move on to the next one.',
+				'When someone goes out, everyone scores the cards left in their hand.',
+				'5 for a 1–9, 10 for a 10–12, 15 for a Skip and 25 for a Wild.',
+			],
+			houseRules: [
+				'The game ends with the hand where anyone makes phase 10.',
+				'Of the players who made it, the fewest points wins.',
+				'Tied on points? Replay phase 10, and the first one out wins.',
+				'Late arrivals can join mid-game and start on phase 1.',
+				'Tap any round to fix a score or delete it.',
+			],
+			description:
+				'Free Phase 10 score keeper. Track every player’s phase and points, see who’s ahead and crown a winner. Works offline, nothing to sign up for.',
+			empty: {
+				title: 'Nobody’s on phase 1 yet',
+				hint: 'Shuffle the deck, deal ten cards each and go for two sets of three.',
+			},
+		},
 		useSavedCount: () => usePhase10Store((state) => state.games.size),
 		List: lazy(() => import('@/routes/phase10/list')),
 		Details: lazy(() => import('@/routes/phase10/details')),
@@ -146,6 +180,30 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--sky)',
 		blurb: 'Swap and flip to build the lowest hand. Fewest points after the last hole wins.',
 		Art: GolfFlagCard,
+		about: {
+			tagline: 'Flip, swap and match your way to the lowest hand on the course.',
+			facts: ['2+ players', 'One deck', 'Low score wins'],
+			HeroArt: GolfHeroArt,
+			scoring: [
+				'Each hole is one hand. Add up the cards in front of you when it ends.',
+				'Number cards count their face value and aces are 1.',
+				'Kings are 0, 2s are −2, and jacks and queens are 10.',
+				'A matching pair in the same column cancels out to 0.',
+			],
+			houseRules: [
+				'Nine holes, then the lowest total wins. Play anywhere from 1 to 36 in any game.',
+				'Tied for the lowest after the last hole? You share the win.',
+				'Everyone joins before the first hole, so nobody skips a bad one.',
+				'You enter each hand’s total, so jokers and bonuses work however your table plays them.',
+				'Tap any hole to fix a score or delete it.',
+			],
+			description:
+				'Free Golf card game score keeper. Score every hole, play 9 or 18, see who’s lowest and crown a champ. Works offline, nothing to sign up for.',
+			empty: {
+				title: 'The course is open',
+				hint: 'Deal six cards each, flip two, and tee off on the first game.',
+			},
+		},
 		useSavedCount: () => useGolfStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/golf/list')),
 		Details: lazy(() => import('@/routes/golf/details')),
@@ -156,6 +214,31 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--grape)',
 		blurb: 'Roll five dice and fill 13 boxes on your card. Highest total wins.',
 		Art: DiceArt,
+		about: {
+			tagline:
+				'Five dice, three rolls, thirteen boxes. Roll all five alike and shout “Yahtzee!”',
+			facts: ['1+ players', 'Five dice', '13 turns each'],
+			HeroArt: YahtzeeHeroArt,
+			scoring: [
+				'Ones to Sixes: add up the dice showing that number.',
+				'Ones to Sixes totaling 63 or more earns a 35-point bonus.',
+				'3 or 4 of a kind and Chance: the total of all five dice.',
+				'Full house 25, small straight 30, large straight 40, Yahtzee 50.',
+				'Every extra Yahtzee after a 50 in the box is worth +100.',
+			],
+			houseRules: [
+				'Each turn, fill one empty box, or scratch one for 0.',
+				'The game ends when every card is full. Highest total wins, and ties share it.',
+				'Up next is whoever has filled the fewest boxes.',
+				'Players can join until every card is full. Tap any box to fix it.',
+			],
+			description:
+				'Free Yahtzee score keeper. A digital score card with bonuses added up for you, see who’s leading and crown a champ. Works offline, nothing to sign up for.',
+			empty: {
+				title: 'The cup’s empty',
+				hint: 'Grab five dice and a cup, then start the first game. Thirteen turns, thirteen boxes.',
+			},
+		},
 		useSavedCount: () => useYahtzeeStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/yahtzee/list')),
 		Details: lazy(() => import('@/routes/yahtzee/details')),
@@ -166,6 +249,29 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--tangerine)',
 		blurb: 'Peg your way around the board on fifteens, pairs and runs. First to 121 wins.',
 		Art: CribbageBoardArt,
+		about: {
+			tagline: 'Fifteen-two, fifteen-four, and a pair is six. Peg your way to 121.',
+			facts: ['2–3 players or teams', 'One deck + a board', 'Race to 121'],
+			HeroArt: CribbageHeroArt,
+			scoring: [
+				'Pegging: 2 for a fifteen or thirty-one, 2 for a pair, 3+ for a run, 1 for a go or the last card.',
+				'The show: count fifteens, pairs, runs, flushes and his nobs in each hand, then the crib.',
+				'Cut a jack for the starter? The dealer pegs 2 for his heels.',
+				'Peg each score as it happens. One move is 1 to 29 points.',
+			],
+			houseRules: [
+				'First peg to 121 wins on the spot, even in the middle of a hand.',
+				'Losers short of 91 are skunked, short of 61 double skunked. We call it out; your table settles up.',
+				'Four or six at the table? Play two or three teams, one name per team.',
+				'Everyone joins before the first peg. Undo the last move, or tap any move to fix it.',
+			],
+			description:
+				'Free cribbage score keeper and peg board. Peg every fifteen, pair and run, race to 121 and call out the skunks. Works offline, no sign-up.',
+			empty: {
+				title: 'No pegs on the board',
+				hint: 'Shuffle up, cut for the first crib, and start the first game. First peg to 121 wins.',
+			},
+		},
 		useSavedCount: () => useCribbageStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/cribbage/list')),
 		Details: lazy(() => import('@/routes/cribbage/details')),
@@ -176,6 +282,29 @@ export const GAMES: readonly GameEntry[] = [
 		color: 'var(--bubblegum)',
 		blurb: 'Two teams bid their tricks and watch out for bags. First to 500 wins.',
 		Art: SpadeCards,
+		about: {
+			tagline: 'Bid what you can take, take what you bid, and watch your bags.',
+			facts: ['4 players', '2 teams of partners', 'Race to 500'],
+			HeroArt: SpadesHeroArt,
+			scoring: [
+				'Make your bid: 10 points per trick bid, +1 for every extra trick (a bag).',
+				'Get set (take fewer than you bid): lose 10 per trick bid.',
+				'Every 10 bags costs your team 100 points.',
+				'Nil is worth 100 if you take no tricks, −100 if you take any. Blind nil doubles it.',
+			],
+			houseRules: [
+				'First team to 500 wins. Change the target in any game (100 to 1,000).',
+				'Both teams over the line? Higher score wins. Tied? Deal another hand.',
+				'A failed nil’s tricks don’t help the partner’s bid, but they still count as bags.',
+				'Tap any hand to fix it or delete it.',
+			],
+			description:
+				'Free Spades score keeper for two teams. Track bids, tricks, nil, blind nil and bags, race to 500 and crown the champs. Works offline, no sign up.',
+			empty: {
+				title: 'No one’s at the table',
+				hint: 'Grab a partner, sit across from each other, deal thirteen each and call your bids.',
+			},
+		},
 		useSavedCount: () => useSpadesStore((state) => state.games.size),
 		List: lazy(() => import('@/routes/spades/list')),
 		Details: lazy(() => import('@/routes/spades/details')),
