@@ -18,6 +18,8 @@ export const roundGameRecords = (
 
 	for (const game of games) {
 		handsPlayed += game.rounds.length
+		// A game that counts hands won has no hand scores to compare.
+		if (game.mode === 'hands') continue
 		for (const player of scorePlayers(config, game)) {
 			for (const [i, points] of player.scores.entries()) {
 				if (points === null || points <= 0 || game.rounds[i]?.winnerId !== player.id)

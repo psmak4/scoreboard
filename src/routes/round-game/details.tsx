@@ -7,7 +7,7 @@ import { TrophyIcon } from '@/components/game/icons'
 import GoalDialog from '@/components/round-game/goal-dialog'
 import RoundDialog from '@/components/round-game/round-dialog'
 import { joinNames, ordinal, playerColor, rankByTotal } from '@/lib/player-colors'
-import { GIN_BOX_BONUS, type RoundGameConfig } from '@/lib/round-games'
+import { GIN_BOX_BONUS, configFor, type RoundGameConfig } from '@/lib/round-games'
 import {
 	addPlayer,
 	canAddPlayer,
@@ -95,14 +95,24 @@ const GinFinal = ({ players, winner }: { players: ScoredPlayer[]; winner: Scored
 	)
 }
 
-/** One game of Uno, Rummy, Gin Rummy or Rummikub. */
-const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
+/** One game of Uno, Rummy, Gin Rummy, Rummikub or Skip-Bo. */
+const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 	const { id = '' } = useParams<Params>()
-	const useStore = roundGameStore(config)
+	const useStore = roundGameStore(base)
 	const games = useStore((state) => state.games)
 	const game = games.get(id)
 
-	if (!game) return <GameNotFound backTo={config.path} />
+	if (!game) return <GameNotFound backTo={base.path} />
+
+	// Skip-Bo games can count hands won instead of points.
+	const config = configFor(base, game.mode)
+	const isHands = config.entry === 'tally'
+	const wentOutLabel =
+		config.entry === 'single'
+			? 'won the hand'
+			: config.entry === 'stockpile' || isHands
+				? 'emptied their stockpile'
+				: 'went out'
 
 	const players = scorePlayers(config, game)
 	const winners = getWinners(config, game)
@@ -134,7 +144,7 @@ const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
 					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
 						{statusLabel}
 					</span>
-					<GoalDialog config={config} game={game} />
+					<GoalDialog config={base} game={game} />
 				</div>
 			</div>
 
@@ -156,7 +166,9 @@ const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
 									: `${joinNames(winners.map((p) => p.name))} tie!`}
 							</p>
 							<p className="mt-1 text-lg font-extrabold">
-								{winners[0].total} points in {plural(played, config.handWord)}
+								{isHands
+									? `Won ${winners[0].total} of ${played} ${config.handWord}s`
+									: `${winners[0].total} points in ${plural(played, config.handWord)}`}
 								{winners.length > 1 && ', so the win is shared'}
 							</p>
 						</div>
@@ -237,7 +249,11 @@ const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
 										<span>
 											{lastScore === undefined || lastScore === null
 												? `No ${config.handWord}s yet`
-												: `Last ${formatDelta(lastScore)}`}
+												: isHands
+													? isWinner
+														? `${plural(player.total, config.handWord)} won`
+														: `${game.goal - player.total} to go`
+													: `Last ${formatDelta(lastScore)}`}
 										</span>
 										{played > 0 && (
 											<span className="inline-flex items-center gap-0.5">
@@ -280,8 +296,7 @@ const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
 								</h2>
 								<p className="text-sm font-bold text-muted-foreground">
 									<StarIcon className="inline size-4 fill-sun align-[-2px]" />{' '}
-									{config.entry === 'single' ? 'won the hand' : 'went out'} · tap
-									a {config.handWord} to fix or delete it.
+									{wentOutLabel} · tap a {config.handWord} to fix or delete it.
 								</p>
 							</div>
 							<div className="pop overflow-x-auto rounded-2xl bg-white">
@@ -360,10 +375,12 @@ const RoundGameDetails = ({ config }: { config: RoundGameConfig }) => {
 																		<StarIcon
 																			className="size-3.5 fill-sun"
 																			aria-label={
-																				config.entry ===
-																				'single'
-																					? 'Won the hand'
-																					: 'Went out'
+																				wentOutLabel
+																					.charAt(0)
+																					.toUpperCase() +
+																				wentOutLabel.slice(
+																					1,
+																				)
 																			}
 																		/>
 																	)}

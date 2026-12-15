@@ -1,11 +1,11 @@
 /**
- * Uno, Rummy, Gin Rummy and Rummikub all score the same way at heart: one
+ * Uno, Rummy, Gin Rummy, Rummikub and Skip-Bo all score the same way at heart: one
  * player wins each hand and the points come from what's left in the other
  * players' hands. They share one store and one set of screens; this file holds
  * what makes each game different.
  */
 
-export type RoundGameKey = 'uno' | 'rummy' | 'gin' | 'rummikub'
+export type RoundGameKey = 'uno' | 'rummy' | 'gin' | 'rummikub' | 'skipbo'
 
 /**
  * How one hand is entered and scored.
@@ -15,8 +15,19 @@ export type RoundGameKey = 'uno' | 'rummy' | 'gin' | 'rummikub'
  *   the winner may hold tiles too when the pool ran dry (Rummikub).
  * - `single`: pick who won the hand and enter the points they scored, bonuses
  *   included (Gin Rummy).
+ * - `stockpile`: pick who went out, enter how many cards are left in each
+ *   other stockpile; the winner scores a flat bonus plus so much per card
+ *   (Skip-Bo).
+ * - `tally`: pick who won the hand; they score 1. Nothing else to enter
+ *   (Skip-Bo's "count hands won" mode).
  */
-export type EntryMode = 'collect' | 'zero-sum' | 'single'
+export type EntryMode = 'collect' | 'zero-sum' | 'single' | 'stockpile' | 'tally'
+
+/**
+ * How a game is scored, picked per game when the config offers `handsMode`.
+ * `points` is the config as written; `hands` counts hands won instead.
+ */
+export type ScoringMode = 'points' | 'hands'
 
 /**
  * How the game ends.
@@ -50,13 +61,22 @@ export type RoundGameConfig = {
 	maxPoints: number
 	/** Rummy only: going out in one turn ("going rummy") doubles the hand. */
 	canDouble?: boolean
-	goal: {
-		kind: GoalKind
-		default: number
-		min: number
-		max: number
-		presets: number[]
-	}
+	/** `stockpile` games: the winner's flat bonus and what each card left is worth. */
+	stockpile?: { base: number; perCard: number }
+	goal: GoalSettings
+	/**
+	 * Offer a "count hands won" way to play, picked per game before the first
+	 * hand. Its goal is the number of hands to win.
+	 */
+	handsMode?: { goal: GoalSettings; entryHint: string }
+}
+
+export type GoalSettings = {
+	kind: GoalKind
+	default: number
+	min: number
+	max: number
+	presets: number[]
 }
 
 export const UNO: RoundGameConfig = {
@@ -141,7 +161,46 @@ export const RUMMIKUB: RoundGameConfig = {
 	goal: { kind: 'rounds', default: 4, min: 1, max: 50, presets: [3, 4, 5, 8] },
 }
 
-export const ROUND_GAMES = [UNO, RUMMY, GIN, RUMMIKUB] as const
+export const SKIPBO: RoundGameConfig = {
+	key: 'skipbo',
+	path: '/skipbo',
+	name: 'Skip-Bo',
+	color: 'var(--sky)',
+	art: { shape: 'card', label: '12', fill: 'var(--sun)' },
+	blurb: 'Build piles from 1 to 12 and empty your stockpile first. Score 25 plus 5 a card. First to 500 wins.',
+	emptyHint: 'Deal everyone a stockpile and five cards in hand.',
+	handWord: 'hand',
+	minPlayers: 2,
+	maxPlayers: 6,
+	entry: 'stockpile',
+	pointsLabel: 'Cards left in stockpile',
+	entryHint:
+		'Pick who emptied their stockpile, then count the cards left in everyone else’s. The winner scores 25 plus 5 for each one.',
+	maxPoints: 100,
+	stockpile: { base: 25, perCard: 5 },
+	goal: { kind: 'target', default: 500, min: 25, max: 5000, presets: [250, 500, 1000] },
+	handsMode: {
+		goal: { kind: 'target', default: 3, min: 1, max: 50, presets: [1, 3, 5, 7] },
+		entryHint: 'Pick who emptied their stockpile. They win the hand.',
+	},
+}
+
+export const ROUND_GAMES = [UNO, RUMMY, GIN, RUMMIKUB, SKIPBO] as const
+
+/**
+ * The config one saved game plays by. Games that offer `handsMode` can be
+ * switched to counting hands won; everything else plays by the config as is.
+ */
+export const configFor = (config: RoundGameConfig, mode?: ScoringMode): RoundGameConfig => {
+	if (mode !== 'hands' || !config.handsMode) return config
+	return {
+		...config,
+		entry: 'tally',
+		entryHint: config.handsMode.entryHint,
+		pointsLabel: 'Hands won',
+		goal: config.handsMode.goal,
+	}
+}
 
 /** One hand as entered; per-player scores are derived with `scoreRound`. */
 export type RoundEntry = {
@@ -151,6 +210,8 @@ export type RoundEntry = {
 	 * The numbers typed in, by player id. `collect`: every player but the winner.
 	 * `zero-sum`: everyone, the winner too (0 unless the pool ran out).
 	 * `single`: everyone; only the winner's number is above 0.
+	 * `stockpile`: every player but the winner (cards left in their stockpile).
+	 * `tally`: everyone, all 0; it only records who was dealt in.
 	 */
 	points: Record<string, number>
 	/** Rummy: the winner went out in one turn, so the hand counts double. */
@@ -188,6 +249,21 @@ export const scoreRound = (config: RoundGameConfig, round: RoundEntry): Record<s
 		case 'single':
 			for (const id of Object.keys(points)) scores[id] = 0
 			scores[winnerId] = points[winnerId] ?? 0
+			break
+		case 'stockpile': {
+			const { base, perCard } = config.stockpile ?? { base: 0, perCard: 1 }
+			let cards = 0
+			for (const [id, p] of Object.entries(points)) {
+				if (id === winnerId) continue
+				scores[id] = 0
+				cards += p
+			}
+			scores[winnerId] = base + perCard * cards
+			break
+		}
+		case 'tally':
+			for (const id of Object.keys(points)) scores[id] = 0
+			scores[winnerId] = 1
 			break
 	}
 
