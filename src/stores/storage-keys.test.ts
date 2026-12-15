@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { GAMES } from '@/lib/games'
 import { ROUND_GAMES } from '@/lib/round-games'
+import { useCanastaStore } from '@/stores/canasta-store'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useEuchreStore } from '@/stores/euchre-store'
+import { useFiveCrownsStore } from '@/stores/five-crowns-store'
 import { useGolfStore } from '@/stores/golf-store'
+import { useMexicanTrainStore } from '@/stores/mexican-train-store'
+import { useHeartsStore } from '@/stores/hearts-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
@@ -26,7 +30,11 @@ describe('saved-game storage', () => {
 			useCribbageStore,
 			useSpadesStore,
 			useEuchreStore,
+			useHeartsStore,
 			...ROUND_GAMES.map(roundGameStore),
+			useMexicanTrainStore,
+			useFiveCrownsStore,
+			useCanastaStore,
 			useRosterStore,
 			useSettingsStore,
 		]
@@ -43,10 +51,14 @@ describe('saved-game storage', () => {
 			'scoreboard-cribbage-games v1',
 			'scoreboard-spades-games v1',
 			'scoreboard-euchre-games v1',
+			'scoreboard-hearts-games v1',
 			'scoreboard-uno-games v1',
 			'scoreboard-rummy-games v1',
 			'scoreboard-gin-games v1',
 			'scoreboard-rummikub-games v1',
+			'scoreboard-mexican-train-games v1',
+			'scoreboard-five-crowns-games v1',
+			'scoreboard-canasta-games v1',
 			'scoreboard-roster v1',
 			'scoreboard-settings v1',
 		])

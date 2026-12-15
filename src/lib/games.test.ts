@@ -11,10 +11,14 @@ describe('game registry', () => {
 			'Cribbage /cribbage',
 			'Spades /spades',
 			'Euchre /euchre',
+			'Hearts /hearts',
 			'Uno /uno',
 			'Rummy /rummy',
 			'Gin Rummy /gin',
 			'Rummikub /rummikub',
+			'Mexican Train /mexican-train',
+			'Five Crowns /five-crowns',
+			'Canasta /canasta',
 		])
 	})
 })
