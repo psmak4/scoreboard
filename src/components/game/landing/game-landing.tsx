@@ -1,0 +1,203 @@
+import { Link, useNavigate } from 'react-router'
+import DeleteGameDialog from '@/components/game/delete-game-dialog'
+import GameHero from '@/components/game/landing/game-hero'
+import MiniScoreboard from '@/components/game/landing/mini-scoreboard'
+import RulesCard from '@/components/game/landing/rules-card'
+import StatsCard from '@/components/game/landing/stats-card'
+import { ProgressBadge, WonBadge } from '@/components/game/saved-games-list'
+import { Button } from '@/components/ui/button'
+import type { BaseGame } from '@/lib/game-store'
+import {
+	computeStats,
+	findGameInProgress,
+	gameDateFormat,
+	findLastTable,
+	isFinished,
+	type GameSummary,
+	type SummaryPlayer,
+} from '@/lib/game-summary'
+import type { GameEntry } from '@/lib/games'
+import { joinNames, playerColor } from '@/lib/player-colors'
+
+type Props<G extends BaseGame> = {
+	/** The game's registry entry; it must have `about`. */
+	game: GameEntry
+	games: Map<string, G>
+	/** Turns one saved game into what the landing page shows. */
+	summarize: (game: G) => GameSummary
+	/** True for games where the lowest total wins. */
+	lowWins?: boolean
+	/** Starts a game and returns its id; given a table, seats those players. */
+	onNewGame: (table?: SummaryPlayer[]) => string
+	onDeleteGame: (id: string) => void
+}
+
+const StatusBadge = ({ summary }: { summary: GameSummary }) => {
+	if (!isFinished(summary)) return <ProgressBadge>{summary.progress}</ProgressBadge>
+	const names = joinNames(
+		summary.players.filter((p) => summary.winnerIds.includes(p.id)).map((p) => p.name),
+	)
+	return <WonBadge>{names} won</WonBadge>
+}
+
+const ColorDots = ({ players }: { players: SummaryPlayer[] }) => (
+	<span className="inline-flex -space-x-1" aria-hidden="true">
+		{players.map((p) => (
+			<span
+				key={p.id}
+				className="size-4 rounded-full border-2 border-ink"
+				style={{ background: playerColor(p.colorIndex) }}
+			/>
+		))}
+	</span>
+)
+
+/**
+ * A game's landing page: hero banner, one-tap start or continue, stats, quick
+ * rules and the saved games as mini scoreboards. Everything game-specific comes
+ * from the registry's `about` and the game's `summarize`.
+ */
+const GameLanding = <G extends BaseGame>({
+	game,
+	games,
+	summarize,
+	lowWins = false,
+	onNewGame,
+	onDeleteGame,
+}: Props<G>) => {
+	const navigate = useNavigate()
+	const { about, path, name, color, Art } = game
+	if (!about) throw new Error(`${name} has no landing page content in the game registry`)
+
+	const summaries = [...games.values()]
+		.map(summarize)
+		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+	const inProgress = findGameInProgress(summaries)
+	const lastTable = findLastTable(summaries)
+	const stats = computeStats(summaries, { lowWins })
+
+	const startGame = (table?: SummaryPlayer[]) => navigate(`${path}/${onNewGame(table)}`)
+
+	return (
+		<div className="space-y-6">
+			<GameHero name={name} color={color} about={about} />
+
+			{summaries.length === 0 ? (
+				<section className="pop flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-10 text-center">
+					<Art className="animate-wiggle w-32" />
+					<h2 className="text-3xl">{about.empty.title}</h2>
+					<p className="max-w-xs font-bold text-muted-foreground">{about.empty.hint}</p>
+					<Button size="lg" onClick={() => startGame()}>
+						Start a game
+					</Button>
+				</section>
+			) : (
+				<div className="grid gap-4 sm:grid-cols-2">
+					{inProgress && (
+						<section
+							className="pop flex flex-col gap-3 rounded-3xl bg-white p-5"
+							aria-labelledby="continue-heading"
+						>
+							<div>
+								<p className="text-sm font-extrabold text-muted-foreground">
+									Pick up where you left off
+								</p>
+								<h2 id="continue-heading" className="text-2xl">
+									{gameDateFormat.format(inProgress.createdAt)}
+								</h2>
+								<div className="mt-1 text-sm font-extrabold">
+									<StatusBadge summary={inProgress} />
+								</div>
+							</div>
+							<MiniScoreboard summary={inProgress} lowWins={lowWins} limit={3} />
+							<Button
+								size="lg"
+								variant="secondary"
+								className="mt-auto"
+								nativeButton={false}
+								render={<Link to={`${path}/${inProgress.id}`} />}
+							>
+								Continue
+							</Button>
+						</section>
+					)}
+					<section
+						className={`pop flex flex-col gap-3 rounded-3xl bg-sun p-5 ${inProgress ? '' : 'sm:col-span-2'}`}
+						aria-labelledby="start-heading"
+					>
+						<h2 id="start-heading" className="text-2xl">
+							Deal me in
+						</h2>
+						<Button size="lg" onClick={() => startGame()}>
+							New game
+						</Button>
+						{lastTable.length > 0 && (
+							<>
+								<Button
+									size="lg"
+									variant="outline"
+									onClick={() => startGame(lastTable)}
+								>
+									Rematch
+								</Button>
+								<p className="flex items-center gap-2 text-sm font-extrabold">
+									<ColorDots players={lastTable} />
+									<span>
+										Same table: {joinNames(lastTable.map((p) => p.name))}
+									</span>
+								</p>
+							</>
+						)}
+						<Art className="mt-auto hidden w-28 self-end sm:block" />
+					</section>
+				</div>
+			)}
+
+			{summaries.length > 0 && (
+				<section className="space-y-3" aria-labelledby="saved-heading">
+					<div className="flex items-baseline justify-between gap-2">
+						<h2 id="saved-heading" className="text-3xl">
+							Saved games
+						</h2>
+						<p className="text-sm font-bold text-muted-foreground">Newest first</p>
+					</div>
+					<ul className="grid gap-4 sm:grid-cols-2">
+						{summaries.map((summary) => (
+							<li
+								key={summary.id}
+								className="pop relative flex flex-col gap-3 rounded-2xl bg-white p-4"
+							>
+								<div className="flex items-start gap-3">
+									<div className="min-w-0 flex-1 space-y-1.5">
+										<Link
+											to={`${path}/${summary.id}`}
+											className="block font-heading text-xl tracking-wide outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-ring/60"
+										>
+											{gameDateFormat.format(summary.createdAt)}
+										</Link>
+										<div className="text-sm font-extrabold">
+											<StatusBadge summary={summary} />
+										</div>
+									</div>
+									<div className="relative z-10">
+										<DeleteGameDialog
+											createdAt={summary.createdAt}
+											onDelete={() => onDeleteGame(summary.id)}
+										/>
+									</div>
+								</div>
+								<MiniScoreboard summary={summary} lowWins={lowWins} />
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+			<div className="grid items-start gap-4 sm:grid-cols-2">
+				{summaries.length > 0 && <StatsCard stats={stats} />}
+				<RulesCard about={about} color={color} />
+			</div>
+		</div>
+	)
+}
+
+export default GameLanding

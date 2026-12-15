@@ -1,0 +1,281 @@
+/* eslint-disable react/only-export-components -- build-time module, never hot reloaded */
+/**
+ * Build-time only (see seo-plugin.ts): the pages that get their own static
+ * HTML for search engines and link previews, and the layout of each page's
+ * sharing image. Never imported by the app itself.
+ */
+import type { ComponentType, ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import satori from 'satori'
+import { GAMES, type GameEntry } from '@/lib/games'
+import { LOGO_WORDS } from '@/lib/logo-tiles'
+import {
+	ABOUT_DESCRIPTION,
+	ABOUT_TITLE,
+	HOME_DESCRIPTION,
+	HOME_TITLE,
+	SITE_NAME,
+	gameDescription,
+	gameTitle,
+} from '@/lib/seo'
+
+export const OG_WIDTH = 1200
+export const OG_HEIGHT = 630
+
+export type SeoPage = {
+	/** The route, like "/nertz". */
+	path: string
+	/** The HTML file written for it, like "nertz.html". */
+	file: string
+	title: string
+	description: string
+	/** Its sharing image, like "og/nertz.png". */
+	image: string
+	imageAlt: string
+	/** Draws its sharing image. */
+	card: (draw: Draw) => ReactNode
+}
+
+/** The Game Night Pop colors by name (ink, butter, tomato...), as hex. */
+export type Palette = Record<string, string>
+
+export type OgFonts = { heading: ArrayBuffer; body: ArrayBuffer; bodyBlack: ArrayBuffer }
+
+/**
+ * Turns an SVG into an <img> source. The plugin rasterizes it with the app's
+ * fonts, since some art draws labels as SVG text.
+ */
+export type Rasterize = (svg: string, width: number) => string
+
+/** The context every image layout gets. */
+export type Draw = { palette: Palette; rasterize: Rasterize }
+
+/** An app illustration as an <img> source, with its CSS colors swapped for hex. */
+const artSrc = (
+	Art: ComponentType<{ className?: string }>,
+	{ palette, rasterize }: Draw,
+	width: number,
+) => {
+	const svg = renderToStaticMarkup(<Art />)
+		.replace(/var\(--([a-z]+)\)/g, (_, name: string) => palette[name] ?? '#000')
+		.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+	return rasterize(svg, width * 2)
+}
+
+const resolveColor = (color: string, palette: Palette) =>
+	color.replace(/var\(--([a-z]+)\)/, (_, name: string) => palette[name] ?? '#000')
+
+/** The SCOREBOARD tiles, as in the header. */
+const LogoTiles = ({ palette, size }: { palette: Palette; size: number }) => (
+	<div style={{ display: 'flex', gap: size * 0.12 }}>
+		{LOGO_WORDS.flat().map(({ letter, color, tilt }, i) => (
+			<div
+				key={i}
+				style={{
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					width: size,
+					height: size,
+					borderRadius: size * 0.28,
+					border: `${Math.max(3, size * 0.09)}px solid ${palette.ink}`,
+					background: palette[color],
+					transform: `rotate(${tilt}deg)`,
+					fontFamily: 'Lilita One',
+					fontSize: size * 0.66,
+					color: palette.ink,
+					// Letters sit a touch high in Lilita One's box.
+					paddingTop: size * 0.06,
+				}}
+			>
+				{letter}
+			</div>
+		))}
+	</div>
+)
+
+/** The frame every sharing image shares: butter page, one chunky card with a hard shadow. */
+const Frame = ({
+	palette,
+	background,
+	children,
+}: {
+	palette: Palette
+	background: string
+	children: ReactNode
+}) => (
+	<div
+		style={{
+			display: 'flex',
+			width: OG_WIDTH,
+			height: OG_HEIGHT,
+			background: palette.butter,
+			padding: '36px 52px 52px 36px',
+		}}
+	>
+		<div
+			style={{
+				display: 'flex',
+				flexDirection: 'column',
+				// Sized outright: the page minus its padding, leaving room for the shadow.
+				// (satori sizes the content box, so take off the padding and border too).
+				width: OG_WIDTH - 36 - 52 - 88 - 16,
+				height: OG_HEIGHT - 36 - 52 - 72 - 16,
+				background,
+				border: `8px solid ${palette.ink}`,
+				borderRadius: 48,
+				boxShadow: `16px 16px 0 ${palette.ink}`,
+				padding: '36px 44px',
+				color: palette.ink,
+				fontFamily: 'Nunito',
+			}}
+		>
+			<LogoTiles palette={palette} size={48} />
+			{children}
+		</div>
+	</div>
+)
+
+const Chip = ({ palette, children }: { palette: Palette; children: string }) => (
+	<div
+		style={{
+			display: 'flex',
+			background: '#fff',
+			border: `4px solid ${palette.ink}`,
+			borderRadius: 999,
+			padding: '3px 16px',
+			fontSize: 24,
+			whiteSpace: 'nowrap',
+			fontWeight: 900,
+		}}
+	>
+		{children}
+	</div>
+)
+
+const gameCard = (game: GameEntry) => (draw: Draw) => {
+	const { palette } = draw
+	const Art = game.about?.HeroArt ?? game.Art
+	const name = game.name
+	return (
+		<Frame palette={palette} background={resolveColor(game.color, palette)}>
+			<div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 24 }}>
+				<div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+					<div
+						style={{
+							fontFamily: 'Lilita One',
+							fontSize: name.length <= 6 ? 140 : name.length <= 9 ? 112 : 96,
+							lineHeight: 1,
+							letterSpacing: 2,
+						}}
+					>
+						{name}
+					</div>
+					<div style={{ fontSize: 32, fontWeight: 900, lineHeight: 1.22, marginTop: 12 }}>
+						{game.about?.tagline ?? game.blurb}
+					</div>
+					<div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+						{(game.about?.facts ?? ['Free score keeper', 'Works offline']).map((f) => (
+							<Chip key={f} palette={palette}>
+								{f}
+							</Chip>
+						))}
+					</div>
+				</div>
+				<img src={artSrc(Art, draw, 380)} width={380} height={264} />
+			</div>
+		</Frame>
+	)
+}
+
+const homeCard = (draw: Draw) => {
+	const { palette } = draw
+	const showcase = GAMES.slice(0, 6)
+	// Two rows of three beside the headline.
+	return (
+		<Frame palette={palette} background="#fff">
+			<div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 32 }}>
+				<div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+					<div
+						style={{
+							fontFamily: 'Lilita One',
+							fontSize: 76,
+							lineHeight: 1.02,
+							letterSpacing: 1,
+						}}
+					>
+						Keep score. Crown a winner.
+					</div>
+					<div style={{ fontSize: 32, fontWeight: 900, lineHeight: 1.25, marginTop: 16 }}>
+						Free score keeper for Nertz, Phase 10, Yahtzee, Cribbage and more.
+					</div>
+				</div>
+				<div style={{ display: 'flex', flexWrap: 'wrap', width: 392, gap: 16 }}>
+					{showcase.map((game) => (
+						<div
+							key={game.path}
+							style={{
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								width: 112,
+								height: 112,
+								borderRadius: 28,
+								border: `5px solid ${palette.ink}`,
+								background: resolveColor(game.color, palette),
+							}}
+						>
+							<img src={artSrc(game.Art, draw, 92)} width={92} height={74} />
+						</div>
+					))}
+				</div>
+			</div>
+		</Frame>
+	)
+}
+
+/** Every page that gets its own HTML: home, about, and each game's landing page. */
+export const seoPages = (): SeoPage[] => [
+	{
+		path: '/',
+		file: 'index.html',
+		title: HOME_TITLE,
+		description: HOME_DESCRIPTION,
+		image: 'og/home.png',
+		imageAlt: `${SITE_NAME}: keep score for card and dice games`,
+		card: homeCard,
+	},
+	{
+		path: '/about',
+		file: 'about.html',
+		title: ABOUT_TITLE,
+		description: ABOUT_DESCRIPTION,
+		image: 'og/home.png',
+		imageAlt: `${SITE_NAME}: keep score for card and dice games`,
+		card: homeCard,
+	},
+	...GAMES.map((game) => {
+		const slug = game.path.slice(1)
+		return {
+			path: game.path,
+			file: `${slug}.html`,
+			title: gameTitle(game),
+			description: gameDescription(game),
+			image: `og/${slug}.png`,
+			imageAlt: `${game.name} score keeper on ${SITE_NAME}`,
+			card: gameCard(game),
+		}
+	}),
+]
+
+/** Lays out a page's sharing image as SVG; the plugin turns it into a PNG. */
+export const renderOgSvg = (page: SeoPage, draw: Draw, fonts: OgFonts) =>
+	satori(page.card(draw), {
+		width: OG_WIDTH,
+		height: OG_HEIGHT,
+		fonts: [
+			{ name: 'Lilita One', data: fonts.heading, weight: 400, style: 'normal' },
+			{ name: 'Nunito', data: fonts.body, weight: 800, style: 'normal' },
+			{ name: 'Nunito', data: fonts.bodyBlack, weight: 900, style: 'normal' },
+		],
+	})

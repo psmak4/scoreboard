@@ -10,6 +10,7 @@ import {
 	getWinners,
 	isTiedAtTarget,
 	setTargetScore,
+	summarizeGame,
 	useNertzStore,
 } from '@/stores/nertz-store'
 
@@ -130,5 +131,32 @@ describe('Nertz store', () => {
 			[[10, 20], 30, 0],
 			[[null, 7], 7, 1],
 		])
+	})
+
+	it('seats the same table for a rematch, with fresh ids and no scores', () => {
+		const first = addGame()
+		addPlayer('Ann', first)
+		addPlayer('Bob', first)
+		const rematch = addGame(game(first).players)
+		expect(game(rematch).players.map((p) => [p.name, p.colorIndex, p.scores, p.total])).toEqual(
+			[
+				['Ann', 0, [], 0],
+				['Bob', 1, [], 0],
+			],
+		)
+		expect(game(rematch).players[0].id).not.toBe(game(first).players[0].id)
+	})
+
+	it('summarizes a game for the landing page', () => {
+		const id = addGame()
+		expect(summarizeGame(game(id))).toMatchObject({ progress: 'Not started', winnerIds: [] })
+		addPlayer('Ann', id)
+		addPlayer('Bob', id)
+		addRound([52, 10], id)
+		expect(summarizeGame(game(id)).progress).toBe('Round 1 played')
+		addRound([52, 10], id)
+		const done = summarizeGame(game(id))
+		expect(done.winnerIds).toEqual([game(id).players[0].id])
+		expect(done.players.map((p) => p.score)).toEqual([104, 20])
 	})
 })

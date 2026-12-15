@@ -1,10 +1,19 @@
-import { Suspense } from 'react'
-import { Link, Outlet } from 'react-router'
+import { Suspense, useEffect } from 'react'
+import { Link, Outlet, useLocation } from 'react-router'
 import GamesMenu from '@/components/games-menu'
 import Logo from '@/components/logo'
 import UpdatePrompt from '@/components/update-prompt'
+import { GAMES } from '@/lib/games'
+import { titleForPath } from '@/lib/seo'
 
 const RootLayout = () => {
+	const { pathname } = useLocation()
+
+	// The build writes each page's title into its HTML; keep the tab in step as you move around.
+	useEffect(() => {
+		document.title = titleForPath(pathname, GAMES)
+	}, [pathname])
+
 	return (
 		<div className="flex min-h-svh flex-col bg-background text-foreground">
 			<header>
