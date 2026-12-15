@@ -16,11 +16,13 @@ import { Phase10HeroArt } from '@/components/phase10/hero-art'
 import { RUMMIKUB_ABOUT } from '@/components/rummikub/about'
 import { RUMMY_ABOUT } from '@/components/rummy/about'
 import { UNO_ABOUT } from '@/components/uno/about'
+import { FiveCrownsCardArt, FiveCrownsHeroArt } from '@/components/five-crowns/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import type { GameSeats } from '@/lib/seats'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
+import { useFiveCrownsStore } from '@/stores/five-crowns-store'
 import { useGolfStore } from '@/stores/golf-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
@@ -335,4 +337,39 @@ export const GAMES: readonly GameEntry[] = [
 		Details: lazy(() => import('@/routes/spades/details')),
 	},
 	...ROUND_GAMES.map((config) => roundGame(config, ROUND_GAME_ABOUT[config.key])),
+	{
+		path: '/five-crowns',
+		name: 'Five Crowns',
+		color: 'var(--sun)',
+		blurb: 'Eleven rounds, five suits and a new wild card every deal. Lowest total wins.',
+		seats: { min: 1, max: 7 },
+		Art: FiveCrownsCardArt,
+		about: {
+			tagline: 'Five suits, eleven deals, and the wild card changes every round.',
+			facts: ['1–7 players', 'Five Crowns deck', 'Low score wins'],
+			HeroArt: FiveCrownsHeroArt,
+			scoring: [
+				'Round 1 deals 3 cards and 3s are wild. Each round deals one more, up to 13 with kings wild.',
+				'Go out by laying your whole hand in books and runs. You score 0.',
+				'Everyone else gets one more turn, then adds up what’s left in their hand.',
+				'Number cards count their face value, J 11, Q 12, K 13. Wilds are 20 and jokers 50.',
+			],
+			houseRules: [
+				'After the last round, the lowest total wins. Tied? You share the win.',
+				'Want a shorter game? Pick any first and last round, or count down from kings.',
+				'You enter each hand’s points, so any house scoring works. Tap Out for whoever went out.',
+				'Everyone joins before the first deal. Tap a round to fix it.',
+			],
+			description:
+				'Free Five Crowns score keeper. See each round’s wild card, score all 11 deals, play a shorter game and crown a winner. Works offline, no sign-up.',
+			empty: {
+				title: 'The crown’s up for grabs',
+				hint: 'Shuffle the deck, deal three cards each, and remember: 3s are wild.',
+			},
+		},
+		storageKey: useFiveCrownsStore.persist.getOptions().name!,
+		useSavedCount: () => useFiveCrownsStore((state) => state.games.size),
+		List: lazy(() => import('@/routes/five-crowns/list')),
+		Details: lazy(() => import('@/routes/five-crowns/details')),
+	},
 ]
