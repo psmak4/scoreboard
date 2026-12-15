@@ -2,19 +2,20 @@ import BackLink from '@/components/game/back-link'
 import GameNotFound from '@/components/game/game-not-found'
 import HandDialog from '@/components/spades/hand-dialog'
 import TargetScoreDialog from '@/components/spades/target-score-dialog'
-import TeamsDialog from '@/components/spades/teams-dialog'
+import TeamsDialog from '@/components/game/teams-dialog'
 import Confetti from '@/components/game/confetti'
 import { TrophyIcon } from '@/components/game/icons'
 import { cn } from '@/lib/utils'
 import { playerColor } from '@/lib/player-colors'
+import { partnersLabel } from '@/lib/teams'
 import {
 	BAG_LIMIT,
 	getStandings,
 	getWinner,
 	scoreGame,
 	seatName,
+	updateTeams,
 	useSpadesStore,
-	type SpadesTeam,
 	type TeamHand,
 } from '@/stores/spades-store'
 import { Fragment } from 'react'
@@ -25,12 +26,6 @@ type Params = {
 }
 
 const formatDelta = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0')
-
-/** "Ann & Bob", or nothing when neither partner has a name yet. */
-const partnersLabel = (team: SpadesTeam) => {
-	const names = team.players.map((p) => p.trim()).filter(Boolean)
-	return names.length === 0 ? '' : names.join(' & ')
-}
 
 /** "4", "4 + nil", "nil + blind nil": the bid as it was called. */
 const bidLabel = (hand: TeamHand) => {
@@ -93,7 +88,10 @@ const SpadesDetails = () => {
 								? 'Final'
 								: `${handCount} ${handCount === 1 ? 'hand' : 'hands'} played`}
 					</span>
-					<TeamsDialog game={game} />
+					<TeamsDialog
+						teams={game.teams}
+						onSave={(names) => updateTeams(names, game.id)}
+					/>
 					<TargetScoreDialog game={game} />
 				</div>
 			</div>
@@ -164,7 +162,13 @@ const SpadesDetails = () => {
 			{!isOver && (
 				<div className="flex flex-col gap-3 sm:flex-row">
 					<HandDialog game={game} className="w-full sm:flex-1" />
-					{handCount === 0 && <TeamsDialog game={game} prominent />}
+					{handCount === 0 && (
+						<TeamsDialog
+							teams={game.teams}
+							onSave={(names) => updateTeams(names, game.id)}
+							prominent
+						/>
+					)}
 				</div>
 			)}
 

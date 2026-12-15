@@ -1,22 +1,19 @@
-import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, type Seat } from '@/lib/game-store'
+import { createGameStore } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
-import { findProfileByName } from '@/stores/roster-store'
+import {
+	partnershipField,
+	renameTeams,
+	seatTeams,
+	teamLabel,
+	type TableSeat,
+	type Team,
+	type TeamNames,
+} from '@/lib/teams'
+
+export { seatName, teamLabel } from '@/lib/teams'
 
 /** Spades is played by two teams of two partners. */
-export type SpadesTeam = {
-	id: string
-	name: string
-	/** The two partners' names; either can be left blank. */
-	players: [string, string]
-	/**
-	 * The partners' saved player ids, lined up with `players`; null for a
-	 * guest or a blank seat. Missing on games from before saved players.
-	 */
-	profileIds?: [string | null, string | null]
-	/** Which player color the team shows in, so it never shifts. */
-	colorIndex: number
-}
+export type SpadesTeam = Team
 
 /** A partner who bid nil this hand, and how many tricks they ended up taking (0 means it was made). */
 export type NilBid = {
@@ -68,25 +65,6 @@ const { getGame, updateGame } = store
 export const useSpadesStore = store.useStore
 export const deleteGame = store.deleteGame
 
-const newTeam = (
-	name: string,
-	colorIndex: number,
-	players: [string, string] = ['', ''],
-	profileIds?: [string | null, string | null],
-): SpadesTeam => ({
-	id: uuidv4(),
-	name,
-	players,
-	...(profileIds?.some(Boolean) ? { profileIds } : {}),
-	colorIndex,
-})
-
-/**
- * A seat at the table: a team from an earlier game, looked up by its id for a
- * rematch, or one of four players picked from a group.
- */
-type TableSeat = { id: string } & Partial<Seat>
-
 /** Finds a team by id in any saved game, newest game first. */
 const findTeam = (id: string) =>
 	[...store.useStore.getState().games.values()]
@@ -98,34 +76,12 @@ const findTeam = (id: string) =>
  * Starts a game and returns its id. Pass a table (the two teams from an
  * earlier game) for a rematch: same team names, partners and colors.
  */
-export const addGame = (table: readonly TableSeat[] = []) => {
-	const [a, b] = table.map((seat) => findTeam(seat.id))
-	// Four players in seat order: partners sit across, so 1st + 3rd play 2nd + 4th.
-	const seats = table.length === 4 && table.every((s) => s.name) ? table : null
-	const teamOf = (name: string, x: number, y: number) =>
-		newTeam(
-			name,
-			x === 0 ? 0 : 3,
-			[seats![x].name!, seats![y].name!],
-			[seats![x].profileId ?? null, seats![y].profileId ?? null],
-		)
-	const teams: [SpadesTeam, SpadesTeam] =
-		a && b
-			? [
-					newTeam(a.name, a.colorIndex, [...a.players], a.profileIds),
-					newTeam(b.name, b.colorIndex, [...b.players], b.profileIds),
-				]
-			: seats
-				? [teamOf('Team 1', 0, 2), teamOf('Team 2', 1, 3)]
-				: // Tomato and sky: the two player colors furthest apart.
-					[newTeam('Team 1', 0), newTeam('Team 2', 3)]
-
-	return store.addGame({ teams, hands: [], targetScore: DEFAULT_TARGET_SCORE })
-}
-
-/** A partner's name, or "Partner 1"/"Partner 2" when it was left blank. */
-export const seatName = (team: SpadesTeam, seat: number) =>
-	team.players[seat]?.trim() || `Partner ${seat + 1}`
+export const addGame = (table: readonly TableSeat[] = []) =>
+	store.addGame({
+		teams: seatTeams(table, findTeam),
+		hands: [],
+		targetScore: DEFAULT_TARGET_SCORE,
+	})
 
 /** How one hand scored for one team. */
 export type TeamHandResult = {
@@ -229,30 +185,7 @@ export const getWinner = (game: SpadesGame): SpadesTeam | null => {
 	return a.total > b.total ? a.team : b.team
 }
 
-/** True while a team still has its starting "Team 1"/"Team 2" name. */
-const hasDefaultName = (team: SpadesTeam) => /^team [12]$/i.test(team.name.trim())
-
-/**
- * What a team is called on the landing page and in its Hall of fame. A team
- * that kept its default name goes by its partners instead ("Ann + Bob"), so
- * wins follow the people rather than "Team 1".
- */
-export const teamLabel = (team: SpadesTeam) => {
-	const partners = team.players.map((p) => p.trim()).filter(Boolean)
-	return hasDefaultName(team) && partners.length > 0 ? partners.join(' + ') : team.name
-}
-
 /** One saved game as the landing page sees it: each team is a "player". */
-/**
- * A partnership of two saved players counts as the same team in the Hall of
- * fame whatever it's called, and whichever seat each partner took.
- */
-const partnershipField = (team: SpadesTeam) => {
-	const ids = team.profileIds
-	if (!ids?.[0] || !ids[1]) return {}
-	return { profileId: [ids[0], ids[1]].sort().join('+') }
-}
-
 export const summarizeGame = (game: SpadesGame): GameSummary => {
 	const standings = getStandings(game)
 	const winner = getWinner(game)
@@ -282,40 +215,11 @@ export const summarizeGame = (game: SpadesGame): GameSummary => {
 
 export const isGameOver = (game: SpadesGame) => getWinner(game) !== null
 
-export const updateTeams = (teams: { name: string; players: [string, string] }[], id: string) => {
-	const trimmed = teams.map((t) => ({
-		name: t.name.trim(),
-		players: t.players.map((p) => p.trim()) as [string, string],
-	}))
-	if (trimmed.some((t) => t.name === '')) throw new Error('Give each team a name.')
-	if (trimmed[0].name.toLowerCase() === trimmed[1].name.toLowerCase()) {
-		throw new Error('The two teams need different names.')
-	}
-
-	// A partner whose name matches a saved player is linked to them.
-	const linked = trimmed.map((t) => {
-		const profileIds = t.players.map((name) => findProfileByName(name)?.id ?? null) as [
-			string | null,
-			string | null,
-		]
-		if (profileIds[0] && profileIds[0] === profileIds[1]) {
-			throw new Error(`${t.players[0]} can't partner themselves.`)
-		}
-		return { ...t, profileIds }
-	})
-	const allIds = linked.flatMap((t) => t.profileIds).filter(Boolean)
-	if (new Set(allIds).size !== allIds.length) {
-		throw new Error('Each saved player can only sit in one seat.')
-	}
-
-	updateGame(id, (g) => ({
-		...g,
-		teams: g.teams.map((team, t) => {
-			const { profileIds: _old, ...rest } = team
-			const { profileIds, ...fields } = linked[t]
-			return { ...rest, ...fields, ...(profileIds.some(Boolean) ? { profileIds } : {}) }
-		}) as [SpadesTeam, SpadesTeam],
-	}))
+export const updateTeams = (names: readonly TeamNames[], id: string) => {
+	const game = getGame(id)
+	if (!game) return
+	const teams = renameTeams(game.teams, names)
+	updateGame(id, (g) => ({ ...g, teams }))
 }
 
 const isCount = (n: number) => Number.isInteger(n) && n >= 0 && n <= TRICKS_PER_HAND

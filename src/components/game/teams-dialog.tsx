@@ -13,20 +13,22 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { playerColor } from '@/lib/player-colors'
 import { activeProfiles, useRosterStore } from '@/stores/roster-store'
-import { updateTeams, type SpadesGame } from '@/stores/spades-store'
+import type { Team, TeamNames } from '@/lib/teams'
 import { UsersIcon } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 
-type TeamForm = { name: string; players: [string, string] }
+type TeamForm = TeamNames
 
 type Params = {
-	game: SpadesGame
+	teams: readonly Team[]
+	/** Saves the new names; throws a message to show if they don't work. */
+	onSave: (teams: TeamNames[]) => void
 	/** Show the big "Name the teams" button instead of the small one. */
 	prominent?: boolean
 }
 
-/** Renames the teams and partners. Names never change the score, so this works any time. */
-const TeamsDialog = ({ game, prominent = false }: Params) => {
+/** Renames the two teams and their partners (Spades, Euchre). Names never change the score, so this works any time. */
+const TeamsDialog = ({ teams: saved, onSave, prominent = false }: Params) => {
 	const roster = useRosterStore((s) => s.players)
 	const savedNames = activeProfiles(roster).map((p) => p.name)
 	const [isOpen, setIsOpen] = useState<boolean>(false)
@@ -42,7 +44,7 @@ const TeamsDialog = ({ game, prominent = false }: Params) => {
 		e.preventDefault()
 
 		try {
-			updateTeams(teams, game.id)
+			onSave(teams)
 			setIsOpen(false)
 		} catch (error) {
 			if (error instanceof Error) setError(error.message)
@@ -51,7 +53,7 @@ const TeamsDialog = ({ game, prominent = false }: Params) => {
 
 	const handleOpenChange = (open: boolean) => {
 		if (open) {
-			setTeams(game.teams.map((t) => ({ name: t.name, players: [...t.players] })))
+			setTeams(saved.map((t) => ({ name: t.name, players: [...t.players] })))
 			setError('')
 		}
 		setIsOpen(open)
@@ -87,10 +89,10 @@ const TeamsDialog = ({ game, prominent = false }: Params) => {
 					</DialogHeader>
 					{teams.map((team, t) => (
 						<fieldset
-							key={game.teams[t].id}
+							key={saved[t].id}
 							className="grid gap-3 rounded-2xl border-3 border-ink p-3"
 							style={{
-								background: `color-mix(in oklab, ${playerColor(game.teams[t].colorIndex)} 22%, white)`,
+								background: `color-mix(in oklab, ${playerColor(saved[t].colorIndex)} 22%, white)`,
 							}}
 						>
 							<legend className="sr-only">Team {t + 1}</legend>
