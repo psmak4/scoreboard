@@ -1,32 +1,36 @@
-import { Button } from '@/components/ui/button'
 import { GAMES, type GameEntry } from '@/lib/games'
+import { useId } from 'react'
 import { Link } from 'react-router'
 
 const GameCard = ({ game }: { game: GameEntry }) => {
 	const gameCount = game.useSavedCount()
 	const { Art } = game
+	const id = useId()
 
 	return (
-		<article
-			className="pop relative flex flex-col gap-4 overflow-hidden rounded-3xl p-5 shadow-[6px_6px_0_var(--ink)]"
+		<Link
+			to={game.path}
+			aria-label={`Play ${game.name}`}
+			aria-describedby={`${id}-blurb ${id}-count`}
+			className="pop relative flex flex-col gap-4 overflow-hidden rounded-3xl p-5 shadow-[6px_6px_0_var(--ink)] outline-none transition-[transform,box-shadow] duration-100 focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0_var(--ink)]"
 			style={{ background: game.color }}
 		>
 			<Art className="absolute -top-2 -right-4 w-36 rotate-6" />
 			<div className="pr-28">
 				<h2 className="text-4xl">{game.name}</h2>
-				<p className="mt-1 font-bold">{game.blurb}</p>
+				<p id={`${id}-blurb`} className="mt-1 font-bold">
+					{game.blurb}
+				</p>
 			</div>
-			<div className="mt-auto flex items-center justify-between gap-3">
-				<span className="rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold">
-					{gameCount === 0
-						? 'No games yet'
-						: `${gameCount} saved ${gameCount === 1 ? 'game' : 'games'}`}
-				</span>
-				<Button size="lg" nativeButton={false} render={<Link to={game.path} />}>
-					Play
-				</Button>
-			</div>
-		</article>
+			<span
+				id={`${id}-count`}
+				className="mt-auto self-start rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold"
+			>
+				{gameCount === 0
+					? 'No games yet'
+					: `${gameCount} saved ${gameCount === 1 ? 'game' : 'games'}`}
+			</span>
+		</Link>
 	)
 }
 
