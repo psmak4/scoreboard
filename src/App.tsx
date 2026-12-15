@@ -20,6 +20,8 @@ const App = () => {
 					return (
 						<Route key={path} path={path.slice(1)}>
 							<Route index element={<List game={game} />} />
+							{/* A static segment, so it wins over :id (game ids are UUIDs). */}
+							<Route path="games" element={<List game={game} view="history" />} />
 							<Route path=":id" element={<Details />} />
 						</Route>
 					)

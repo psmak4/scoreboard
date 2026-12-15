@@ -7,6 +7,7 @@ describe('page titles', () => {
 		expect(titleForPath('/', GAMES)).toBe(HOME_TITLE)
 		expect(titleForPath('/nertz', GAMES)).toBe('Nertz Score Keeper | Scoreboard')
 		expect(titleForPath('/nertz/abc', GAMES)).toBe('Nertz Score Keeper | Scoreboard')
+		expect(titleForPath('/nertz/games', GAMES)).toBe('Nertz games | Scoreboard')
 		expect(titleForPath('/nertzy', GAMES)).toBe('Scoreboard')
 	})
 
