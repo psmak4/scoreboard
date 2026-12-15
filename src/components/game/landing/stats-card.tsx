@@ -14,12 +14,21 @@ const Stat = ({ label, children }: { label: string; children: ReactNode }) => (
 	</div>
 )
 
+/** A game-specific record, shown as another tile in the Hall of fame grid. */
+export type ExtraStat = { label: string; value: ReactNode }
+
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /** Games played, the reigning champ, the biggest win and a small leaderboard. */
-const StatsCard = ({ stats }: { stats: GameStats }) => {
+const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[] }) => {
+	const extraTiles = extra.map(({ label, value }) => (
+		<Stat key={label} label={label}>
+			{value}
+		</Stat>
+	))
+
 	const { finished, saved, champs, biggestWin, leaderboard } = stats
 
 	return (
@@ -38,7 +47,11 @@ const StatsCard = ({ stats }: { stats: GameStats }) => {
 						{saved > 0 ? ` (${plural(saved, 'game')} in progress)` : ''}.
 					</p>
 				</div>
-			) : (
+			) : null}
+			{finished === 0 && extraTiles.length > 0 && (
+				<dl className="grid grid-cols-2 gap-3">{extraTiles}</dl>
+			)}
+			{finished > 0 && (
 				<>
 					<dl className="grid grid-cols-2 gap-3">
 						<Stat label="Finished">
@@ -63,6 +76,7 @@ const StatsCard = ({ stats }: { stats: GameStats }) => {
 								</Stat>
 							</div>
 						)}
+						{extraTiles}
 					</dl>
 
 					{leaderboard.length > 0 && (
