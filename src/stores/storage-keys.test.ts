@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { GAMES } from '@/lib/games'
 import { ROUND_GAMES } from '@/lib/round-games'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useGolfStore } from '@/stores/golf-store'
@@ -6,6 +7,7 @@ import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
 import { useRosterStore } from '@/stores/roster-store'
+import { useSettingsStore } from '@/stores/settings-store'
 import { useSpadesStore } from '@/stores/spades-store'
 import { useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -24,6 +26,7 @@ describe('saved-game storage', () => {
 			useSpadesStore,
 			...ROUND_GAMES.map(roundGameStore),
 			useRosterStore,
+			useSettingsStore,
 		]
 		expect(
 			stores.map((s) => {
@@ -42,6 +45,13 @@ describe('saved-game storage', () => {
 			'scoreboard-gin-games v1',
 			'scoreboard-rummikub-games v1',
 			'scoreboard-roster v1',
+			'scoreboard-settings v1',
 		])
+	})
+
+	it('points each game page at the store its saved games live in', () => {
+		expect(GAMES.map((g) => g.storageKey)).toEqual(
+			GAMES.map((g) => `scoreboard-${g.path.slice(1)}-games`),
+		)
 	})
 })

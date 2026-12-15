@@ -1,12 +1,24 @@
 import { UsersIcon } from 'lucide-react'
 import { Suspense, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import ErrorBoundary from '@/components/error-boundary'
+import ErrorScreen from '@/components/error-screen'
 import GamesMenu from '@/components/games-menu'
 import Logo from '@/components/logo'
+import PageLoading from '@/components/page-loading'
 import UpdatePrompt from '@/components/update-prompt'
 import { GAMES } from '@/lib/games'
+import { rawGameData, savedDataForPath } from '@/lib/raw-game-data'
 import { titleForPath } from '@/lib/seo'
 import { cn } from '@/lib/utils'
+
+/** The error screen for the current page, offering its saved data (one game's, if it's a game). */
+const PageError = ({ error }: { error: unknown }) => {
+	const { pathname } = useLocation()
+	const saved = savedDataForPath(pathname, GAMES)
+	const data = saved && rawGameData(saved.storageKey, saved.gameId)
+	return <ErrorScreen error={error} data={data} />
+}
 
 const RootLayout = () => {
 	const { pathname } = useLocation()
@@ -52,10 +64,13 @@ const RootLayout = () => {
 				</nav>
 			</header>
 			<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
-				{/* Each game's pages load on first visit; they're small, so show nothing meanwhile. */}
-				<Suspense fallback={null}>
-					<Outlet />
-				</Suspense>
+				{/* A crash shows an error screen for this page only; moving to another page starts fresh. */}
+				<ErrorBoundary key={pathname} fallback={(error) => <PageError error={error} />}>
+					{/* Each game's pages load on first visit. */}
+					<Suspense fallback={<PageLoading />}>
+						<Outlet />
+					</Suspense>
+				</ErrorBoundary>
 			</main>
 			<footer className="mx-auto w-full max-w-4xl px-4 pb-6 text-sm font-bold text-muted-foreground sm:px-6">
 				<Link

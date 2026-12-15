@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { mapAndDateStorage, unreadableBackupKey } from '@/lib/persist-storage'
 
 type State = { games: Map<string, { id: string; createdAt: Date; nested: { createdAt: Date } }> }
 
@@ -32,5 +32,18 @@ describe('mapAndDateStorage', () => {
 		const game = loaded.state.games.get('g1')!
 		expect(game.createdAt).toBeInstanceOf(Date)
 		expect(game.createdAt.getTime()).toBe(createdAt.getTime())
+	})
+
+	it('keeps a copy of a save it cannot read, so the next save cannot wipe it', async () => {
+		const storage = mapAndDateStorage<State>()
+		localStorage.setItem('broken-key', '{"state": {"games"')
+
+		expect(await storage.getItem('broken-key')).toBeNull()
+		expect(localStorage.getItem(unreadableBackupKey('broken-key'))).toBe('{"state": {"games"')
+
+		// A second damaged save doesn't replace the first copy.
+		localStorage.setItem('broken-key', 'still broken')
+		await storage.getItem('broken-key')
+		expect(localStorage.getItem(unreadableBackupKey('broken-key'))).toBe('{"state": {"games"')
 	})
 })

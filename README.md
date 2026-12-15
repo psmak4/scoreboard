@@ -56,6 +56,22 @@ Icons live in `public/` (`pwa-192x192.png`, `pwa-512x512.png`,
 `maskable-icon-512x512.png`, `apple-touch-icon-180x180.png`) and match the
 tomato "S" tile in `favicon.svg`.
 
+## Keeping the screen on, loading and errors
+
+- **Screen on:** every game page's top row (`BackLink`) has a "Screen on" switch
+  (`src/components/game/keep-awake-toggle.tsx`). While it's on (the default, remembered in
+  `scoreboard-settings`), the Screen Wake Lock API keeps the phone from dimming, and the lock is
+  asked for again whenever the page comes back into view (`src/lib/wake-lock.ts`). Browsers
+  without the API get no switch.
+- **Loading:** lazy pages show `src/components/page-loading.tsx` (bobbing SCOREBOARD tiles, still under
+  reduced motion) after a short delay.
+- **Errors:** each page sits in its own error boundary (reset on navigation), with a last-resort
+  one around the whole app. The error screen never touches storage: Try again reloads, Go home
+  opens `/`, and on a game page it offers that game's raw saved data as a download
+  (`src/lib/raw-game-data.ts`, via the registry's `storageKey`). A damaged game is skipped on its
+  landing page instead of crashing it, and a save that can't be parsed at all is copied to
+  `<key>:unreadable` before the store starts empty (`src/lib/persist-storage.ts`).
+
 ## Adding a game
 
 1. **Store:** add `src/stores/<game>-store.ts`. Create it with `createGameStore` (pick a new
