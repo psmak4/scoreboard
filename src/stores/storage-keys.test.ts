@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GAMES } from '@/lib/games'
 import { ROUND_GAMES } from '@/lib/round-games'
+import { useCanastaStore } from '@/stores/canasta-store'
 import { useCribbageStore } from '@/stores/cribbage-store'
 import { useFiveCrownsStore } from '@/stores/five-crowns-store'
 import { useGolfStore } from '@/stores/golf-store'
@@ -31,6 +32,7 @@ describe('saved-game storage', () => {
 			...ROUND_GAMES.map(roundGameStore),
 			useMexicanTrainStore,
 			useFiveCrownsStore,
+			useCanastaStore,
 			useRosterStore,
 			useSettingsStore,
 		]
@@ -53,6 +55,7 @@ describe('saved-game storage', () => {
 			'scoreboard-rummikub-games v1',
 			'scoreboard-mexican-train-games v1',
 			'scoreboard-five-crowns-games v1',
+			'scoreboard-canasta-games v1',
 			'scoreboard-roster v1',
 			'scoreboard-settings v1',
 		])
