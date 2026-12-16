@@ -1,7 +1,12 @@
 import { create } from 'zustand'
 import { persist, type PersistOptions } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
-import { backUpRaw, mapAndDateStorage, unreadableBackupKey } from '@/lib/persist-storage'
+import {
+	backUpRaw,
+	mapAndDateStorage,
+	syncAcrossTabs,
+	unreadableBackupKey,
+} from '@/lib/persist-storage'
 import { requestPersistentStorage } from '@/lib/persistent-storage'
 import { withCurrentName } from '@/lib/current-names'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
@@ -85,6 +90,9 @@ export const createGameStore = <G extends BaseGame>({
 			},
 		}),
 	)
+
+	// Another tab's saves show up here as they happen.
+	syncAcrossTabs(useStore)
 
 	const getGame = (id: string) => useStore.getState().games.get(id)
 

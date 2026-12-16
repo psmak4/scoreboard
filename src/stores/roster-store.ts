@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { mapAndDateStorage, syncAcrossTabs } from '@/lib/persist-storage'
 import { requestPersistentStorage } from '@/lib/persistent-storage'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
 
@@ -75,6 +75,9 @@ export const useRosterStore = create<RosterState>()(
 		storage: mapAndDateStorage<RosterState>({ version: STORE_VERSION }),
 	}),
 )
+
+// Another tab's saves show up here as they happen.
+syncAcrossTabs(useRosterStore)
 
 const state = () => useRosterStore.getState()
 
