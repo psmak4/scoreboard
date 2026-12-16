@@ -18,7 +18,30 @@ pnpm build     # type-check and build for production
 pnpm preview   # serve the production build
 pnpm lint      # run oxlint
 pnpm test      # run the Vitest tests
+pnpm test:e2e  # build, then run the Playwright end-to-end tests
 ```
+
+## End-to-end tests
+
+Playwright tests in `e2e/` drive the production build in Chromium. `e2e/server.mjs` serves
+`dist/` the way Netlify does (same `_redirects`, real service worker), so offline play and
+updates are tested for real. CI runs them on every pull request; the HTML report is attached to
+the run.
+
+- `nertz-game.spec.ts`: a whole game, fixing an earlier round, rematch, the share text and image,
+  reloading and opening a saved game by its address. Nertz stands in for every game here.
+- `players-groups.spec.ts`: save players, make a group, start a game with it.
+- `offline.spec.ts`, `sw-update.spec.ts`: a game played offline, and one surviving an update.
+- `cross-tab.spec.ts`: what happens with one game open in two tabs (they don't sync yet; the
+  tests marked `test.fail()` describe the fix and will flag when it lands).
+- `contact.spec.ts`: what the Contact page sends to Netlify Forms, caught before it leaves.
+- `smoke.spec.ts`: every page loads, and every game in `_redirects` can start a game.
+- `contact.deployed.ts`: sends a real message to a deployed site. Skipped unless
+  `E2E_DEPLOY_URL` is set; with `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` it also confirms
+  Netlify stored it, then deletes it. Run with `pnpm test:e2e:deployed`.
+
+On a machine with its own Chromium, set `PLAYWRIGHT_CHROMIUM_PATH` instead of running
+`pnpm exec playwright install chromium`.
 
 ## Layout
 
@@ -84,7 +107,8 @@ tomato "S" tile in `favicon.svg`.
    (cards, dice or tiles: the home page filter chips and the Games menu groups), `aliases` (other
    names the home page search should find it by), and `saved: savedGames(useStore, summarizeGame)`
    so it shows up in Continue playing and Recently played.
-4. Add its storage key to `src/stores/storage-keys.test.ts`.
+4. Add its storage key to `src/stores/storage-keys.test.ts`. The end-to-end smoke test picks the
+   game up on its own from the built `_redirects`.
 5. **Landing page (every game gets one):** give its registry entry an `about` (tagline, facts,
    hero art, scoring and house rules, search description, empty state), add a `summarizeGame` to
    its store that returns a `GameSummary`, and render `GameLanding` from its list page (see

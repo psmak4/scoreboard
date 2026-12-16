@@ -1,8 +1,8 @@
-/// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 import { buildDefines } from './build-info.ts'
 import { seoPlugin } from './seo-plugin.ts'
@@ -69,5 +69,7 @@ export default defineConfig({
 	},
 	test: {
 		setupFiles: ['./src/test/setup.ts'],
+		// Playwright's end-to-end tests live in e2e/ and run with `pnpm test:e2e`.
+		exclude: [...configDefaults.exclude, 'e2e/**'],
 	},
 })

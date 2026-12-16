@@ -8,6 +8,8 @@
 		"build": "tsc -b && vite build",
 		"lint": "oxlint",
 		"test": "vitest run",
+		"test:e2e": "pnpm build && playwright test",
+		"test:e2e:deployed": "playwright test --project=deployed",
 		"preview": "vite preview",
 		"format": "prettier --write .",
 		"format:check": "prettier --check ."
@@ -31,6 +33,7 @@
 	},
 	"devDependencies": {
 		"@fontsource/nunito": "^5.3.1",
+		"@playwright/test": "1.66.0",
 		"@resvg/resvg-js": "^2.6.2",
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.3",
