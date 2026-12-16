@@ -7,6 +7,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import satori from 'satori'
+import { AboutHeroArt, PrivacyHeroArt } from '@/components/about/art'
 import { GAMES, type GameEntry } from '@/lib/games'
 import { LOGO_WORDS } from '@/lib/logo-tiles'
 import {
@@ -14,6 +15,8 @@ import {
 	ABOUT_TITLE,
 	HOME_DESCRIPTION,
 	HOME_TITLE,
+	PRIVACY_DESCRIPTION,
+	PRIVACY_TITLE,
 	SITE_NAME,
 	gameDescription,
 	gameTitle,
@@ -36,6 +39,8 @@ export type SeoPage = {
 	card: (draw: Draw) => ReactNode
 	/** The localStorage keys of the saved games the page shows (see lib/prerender.ts). */
 	storageKeys: string[]
+	/** True for a game, whose saved games at `${path}/<id>` get its HTML too (for link previews). */
+	hasSubpages?: boolean
 	/** Its schema.org JSON-LD, given the site's address (no trailing slash). */
 	structuredData: (base: string) => object | undefined
 }
@@ -238,6 +243,98 @@ const homeCard = (draw: Draw) => {
 	)
 }
 
+/** A page of the site itself (About, Privacy & terms): a headline, a line under it, its art. */
+const pageCard =
+	({
+		color,
+		headline,
+		line,
+		chips,
+		Art,
+	}: {
+		color: string
+		headline: string
+		line: string
+		chips: string[]
+		Art: ComponentType<{ className?: string }>
+	}) =>
+	(draw: Draw) => {
+		const { palette } = draw
+		return (
+			<Frame palette={palette} background={resolveColor(color, palette)}>
+				<div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 24 }}>
+					<div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+						<div
+							style={{
+								fontFamily: 'Lilita One',
+								fontSize: 92,
+								lineHeight: 1,
+								letterSpacing: 1,
+							}}
+						>
+							{headline}
+						</div>
+						<div
+							style={{
+								fontSize: 32,
+								fontWeight: 900,
+								lineHeight: 1.22,
+								marginTop: 14,
+							}}
+						>
+							{line}
+						</div>
+						<div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+							{chips.map((chip) => (
+								<Chip key={chip} palette={palette}>
+									{chip}
+								</Chip>
+							))}
+						</div>
+					</div>
+					<img src={artSrc(Art, draw, 380)} width={380} height={264} />
+				</div>
+			</Frame>
+		)
+	}
+
+const aboutCard = pageCard({
+	color: 'var(--sun)',
+	headline: 'About Scoreboard',
+	line: `A free score keeper for ${GAMES.length} card, dice and tile games.`,
+	chips: ['Free', 'No sign-up', 'Works offline'],
+	Art: AboutHeroArt,
+})
+
+const privacyCard = pageCard({
+	color: 'var(--mint)',
+	headline: 'Privacy & terms',
+	line: 'We don’t collect anything. Your scores stay on your device.',
+	chips: ['No account', 'No analytics', 'No ads'],
+	Art: PrivacyHeroArt,
+})
+
+/** A plain page of the site, and where it sits, for its structured data. */
+const pageData = (path: string, name: string, description: string) => (base: string) => ({
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': path === '/about' ? 'AboutPage' : 'WebPage',
+			name,
+			url: `${base}${path}`,
+			description,
+			isPartOf: { '@id': `${base}/#website` },
+		},
+		{
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${base}/` },
+				{ '@type': 'ListItem', position: 2, name, item: `${base}${path}` },
+			],
+		},
+	],
+})
+
 const FREE = { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
 
 /** Scoreboard itself, for the home page's structured data. */
@@ -292,7 +389,7 @@ const gameData = (game: GameEntry) => (base: string) => {
 	}
 }
 
-/** Every page that gets its own HTML: home, about, and each game's landing page. */
+/** Every page that gets its own HTML: home, About, Privacy & terms, and each game's landing page. */
 export const seoPages = (): SeoPage[] => [
 	{
 		path: '/',
@@ -310,11 +407,22 @@ export const seoPages = (): SeoPage[] => [
 		file: 'about.html',
 		title: ABOUT_TITLE,
 		description: ABOUT_DESCRIPTION,
-		image: 'og/home.png',
-		imageAlt: `${SITE_NAME}: keep score for card and dice games`,
-		card: homeCard,
+		image: 'og/about.png',
+		imageAlt: `About ${SITE_NAME}: a free score keeper for card, dice and tile games`,
+		card: aboutCard,
 		storageKeys: [],
-		structuredData: () => undefined,
+		structuredData: pageData('/about', 'About Scoreboard', ABOUT_DESCRIPTION),
+	},
+	{
+		path: '/privacy',
+		file: 'privacy.html',
+		title: PRIVACY_TITLE,
+		description: PRIVACY_DESCRIPTION,
+		image: 'og/privacy.png',
+		imageAlt: `${SITE_NAME} privacy and terms: nothing collected, scores stay on your device`,
+		card: privacyCard,
+		storageKeys: [],
+		structuredData: pageData('/privacy', 'Privacy & terms', PRIVACY_DESCRIPTION),
 	},
 	...GAMES.map((game) => {
 		const slug = game.path.slice(1)
@@ -327,6 +435,7 @@ export const seoPages = (): SeoPage[] => [
 			imageAlt: `${game.name} score keeper on ${SITE_NAME}`,
 			card: gameCard(game),
 			storageKeys: [game.storageKey],
+			hasSubpages: true,
 			structuredData: gameData(game),
 		}
 	}),

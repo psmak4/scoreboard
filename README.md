@@ -107,7 +107,7 @@ changes a game that's been played. The app also asks the browser for persistent 
 
 ## Search and sharing
 
-`pnpm build` writes an HTML file per page (`index.html`, `about.html`, `nertz.html`...) with its
+`pnpm build` writes an HTML file per page (`index.html`, `about.html`, `privacy.html`, `nertz.html`...) with its
 own title, description, canonical URL and Open Graph/Twitter tags, a 1200×630 sharing image per
 page in `og/`, `sitemap.xml`, `robots.txt` and Netlify `_redirects`. It's all generated from the
 game registry by `seo-plugin.ts` and `src/seo/build.tsx`, so a new game gets them for free.

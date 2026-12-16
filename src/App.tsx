@@ -5,6 +5,7 @@ import { GAMES } from '@/lib/games'
 import AboutPage from '@/routes/about'
 import HomePage from '@/routes/home'
 import NotFoundPage from '@/routes/not-found'
+import PrivacyPage from '@/routes/privacy'
 
 const PlayersPage = lazy(() => import('@/routes/players'))
 
@@ -15,6 +16,7 @@ const App = () => {
 				<Route index element={<HomePage />} />
 				<Route path="about" element={<AboutPage />} />
 				<Route path="players" element={<PlayersPage />} />
+				<Route path="privacy" element={<PrivacyPage />} />
 				{GAMES.map((game) => {
 					const { path, List, Details } = game
 					return (

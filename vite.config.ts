@@ -4,10 +4,13 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { buildDefines } from './build-info.ts'
 import { seoPlugin } from './seo-plugin.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // The build's version for the footer, the same in the app and the prerendered HTML.
+  define: buildDefines(),
   plugins: [
     react(),
     tailwindcss(),

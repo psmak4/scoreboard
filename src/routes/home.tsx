@@ -1,6 +1,7 @@
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useId, useSyncExternalStore } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import GameTile, { pressIn } from '@/components/game-tile'
 import MiniScoreboard from '@/components/game/landing/mini-scoreboard'
 import { ProgressBadge } from '@/components/game/saved-games-list'
 import { Button } from '@/components/ui/button'
@@ -28,9 +29,6 @@ const nothingSaved = () => NOTHING_SAVED
 /** Every game's saved games, summarized most recently played first, in `GAMES` order. */
 const useAllSaved = () =>
 	useSyncExternalStore(allSaved.subscribe, allSaved.getSnapshot, nothingSaved)
-
-const pressIn =
-	'outline-none transition-[transform,box-shadow] duration-100 focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-x-1 active:translate-y-1'
 
 /** A game you're in the middle of: its standings so far, and one tap back in. */
 const ContinueCard = ({ game, summary }: { game: GameEntry; summary: GameSummary }) => {
@@ -95,27 +93,6 @@ const GameCard = ({ game, savedCount }: { game: GameEntry; savedCount: number })
 				className="mt-auto self-start rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold"
 			>
 				{savedCount} saved {savedCount === 1 ? 'game' : 'games'}
-			</span>
-		</Link>
-	)
-}
-
-/** A small tile in the All games grid: the game's color, its picture and its name. */
-const GameTile = ({ game }: { game: GameEntry }) => {
-	const { Art } = game
-	return (
-		<Link
-			to={game.path}
-			aria-label={`Play ${game.name}`}
-			className={cn(
-				'pop relative flex min-h-28 flex-col justify-end overflow-hidden rounded-2xl p-3 sm:min-h-32 active:shadow-[1px_1px_0_var(--ink)]',
-				pressIn,
-			)}
-			style={{ background: game.color }}
-		>
-			<Art className="absolute -top-1 -right-3 w-20 rotate-6 sm:w-24" />
-			<span className="relative font-heading text-xl leading-tight sm:text-2xl">
-				{game.name}
 			</span>
 		</Link>
 	)

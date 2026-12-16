@@ -16,7 +16,12 @@ export const ABOUT_TITLE = `About | ${SITE_NAME}`
 export const PLAYERS_TITLE = `Players and groups | ${SITE_NAME}`
 
 export const ABOUT_DESCRIPTION =
-	'Scoreboard keeps score for card games at the table. Everything stays on your device, so there’s nothing to sign up for.'
+	'Why Scoreboard exists, what makes it different (free, no account, works offline, saved on your device), every game it keeps score for, and how to install it.'
+
+export const PRIVACY_TITLE = `Privacy & terms | ${SITE_NAME}`
+
+export const PRIVACY_DESCRIPTION =
+	'Scoreboard collects nothing: no account, no analytics, no ads. Your scores stay on your device. The plain-English privacy policy and terms of use.'
 
 type GameLike = { name: string; blurb: string; about?: { description: string } }
 
@@ -32,6 +37,7 @@ export const titleForPath = (pathname: string, games: readonly (GameLike & { pat
 	if (pathname === '/') return HOME_TITLE
 	if (pathname === '/about') return ABOUT_TITLE
 	if (pathname === '/players') return PLAYERS_TITLE
+	if (pathname === '/privacy') return PRIVACY_TITLE
 	const game = games.find((g) => pathname === g.path || pathname.startsWith(`${g.path}/`))
 	if (game && pathname === `${game.path}/games`) return `${game.name} games | ${SITE_NAME}`
 	return game ? gameTitle(game) : SITE_NAME
