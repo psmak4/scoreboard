@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { mapAndDateStorage, syncAcrossTabs } from '@/lib/persist-storage'
 
 /** App-wide preferences, kept on this device. */
 export type SettingsState = {
@@ -18,6 +18,9 @@ export const useSettingsStore = create<SettingsState>()(
 		storage: mapAndDateStorage<SettingsState>({ version: SETTINGS_VERSION }),
 	}),
 )
+
+// Another tab's saves show up here as they happen.
+syncAcrossTabs(useSettingsStore)
 
 export const setKeepScreenOn = (keepScreenOn: boolean) =>
 	useSettingsStore.setState({ keepScreenOn })

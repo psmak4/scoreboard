@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { mapAndDateStorage, unreadableBackupKey } from '@/lib/persist-storage'
+import { mapAndDateStorage, mergeSaves, unreadableBackupKey } from '@/lib/persist-storage'
 import { isQuotaError, retryFailedSaves, useSaveStatus } from '@/lib/save-status'
 
 type State = { games: Map<string, { id: string; createdAt: Date; nested: { createdAt: Date } }> }
@@ -102,5 +102,114 @@ describe('backUpRaw', () => {
 		).filter((k) => k.startsWith('copy-key:backup:'))
 		expect(extra).toHaveLength(1)
 		expect(localStorage.getItem(extra[0])).toBe('second')
+	})
+})
+
+type Game = { id: string; createdAt: Date; updatedAt: Date; score: number }
+type GamesSave = { games: Map<string, Game> }
+
+const at = (minute: number) => new Date(Date.UTC(2026, 11, 16, 20, minute))
+const game = (id: string, score: number, minute = 0): Game => ({
+	id,
+	createdAt: at(0),
+	updatedAt: at(minute),
+	score,
+})
+const save = (...games: Game[]) => ({
+	state: { games: new Map(games.map((g) => [g.id, g])) },
+	version: 1,
+})
+const scores = (value: { state: GamesSave } | null) =>
+	Object.fromEntries([...(value?.state.games.values() ?? [])].map((g) => [g.id, g.score]))
+
+describe('mergeSaves', () => {
+	const merge = (base: Game[], ours: Game[], theirs: Game[]) =>
+		scores({
+			state: mergeSaves<GamesSave>(
+				save(...base).state,
+				save(...ours).state,
+				save(...theirs).state,
+			),
+		})
+
+	it('keeps games each side added', () => {
+		expect(
+			merge([game('a', 1)], [game('a', 1), game('b', 2)], [game('a', 1), game('c', 3)]),
+		).toEqual({
+			a: 1,
+			b: 2,
+			c: 3,
+		})
+	})
+
+	it('keeps changes each side made to different games', () => {
+		const base = [game('a', 1), game('b', 1)]
+		expect(
+			merge(base, [game('a', 5, 1), game('b', 1)], [game('a', 1), game('b', 7, 2)]),
+		).toEqual({
+			a: 5,
+			b: 7,
+		})
+	})
+
+	it('honors a deletion on either side when the other side left the game alone', () => {
+		const base = [game('a', 1), game('b', 1)]
+		expect(merge(base, [game('b', 1)], base)).toEqual({ b: 1 })
+		expect(merge(base, base, [game('a', 1)])).toEqual({ a: 1 })
+	})
+
+	it('keeps a game one side changed even if the other deleted it', () => {
+		const base = [game('a', 1)]
+		expect(merge(base, [game('a', 4, 3)], [])).toEqual({ a: 4 })
+		expect(merge(base, [], [game('a', 4, 3)])).toEqual({ a: 4 })
+	})
+
+	it('picks the newer copy when both sides changed the same game', () => {
+		const base = [game('a', 1)]
+		expect(merge(base, [game('a', 2, 5)], [game('a', 3, 6)])).toEqual({ a: 3 })
+		expect(merge(base, [game('a', 2, 7)], [game('a', 3, 6)])).toEqual({ a: 2 })
+	})
+
+	it('keeps this side’s plain fields only if this side changed them', () => {
+		expect(mergeSaves({ on: true }, { on: true }, { on: false })).toEqual({ on: false })
+		expect(mergeSaves({ on: true }, { on: false }, { on: true })).toEqual({ on: false })
+	})
+})
+
+describe('two tabs saving', () => {
+	it('merges another tab’s save instead of writing over it', async () => {
+		const tabA = mapAndDateStorage<GamesSave>({ version: 1 })
+		const tabB = mapAndDateStorage<GamesSave>({ version: 1 })
+		await tabA.setItem('tabs-key', save(game('old', 1)))
+		await tabB.getItem('tabs-key')
+
+		// Tab A starts a new game; tab B, which hasn't caught up, then edits the old one.
+		await tabA.setItem('tabs-key', save(game('old', 1), game('new', 9, 1)))
+		await tabB.setItem('tabs-key', save(game('old', 4, 2)))
+
+		expect(scores(await tabA.getItem('tabs-key'))).toEqual({ old: 4, new: 9 })
+	})
+
+	it('writes straight through when nobody else saved', async () => {
+		const tab = mapAndDateStorage<GamesSave>({ version: 1 })
+		await tab.getItem('solo-key')
+		await tab.setItem('solo-key', save(game('a', 1)))
+		await tab.setItem('solo-key', save())
+		expect(scores(await tab.getItem('solo-key'))).toEqual({})
+	})
+
+	it('stops saving once another tab has saved in a newer version', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		const tab = mapAndDateStorage<GamesSave>({ version: 1 })
+		await tab.setItem('newer-tab-key', save(game('a', 1)))
+		const newerText = JSON.stringify({
+			state: { games: { __type: 'Map', value: [] } },
+			version: 2,
+		})
+		localStorage.setItem('newer-tab-key', newerText)
+
+		await tab.setItem('newer-tab-key', save(game('a', 5)))
+		expect(localStorage.getItem('newer-tab-key')).toBe(newerText)
+		expect(useSaveStatus.getState().newer.has('newer-tab-key')).toBe(true)
 	})
 })
