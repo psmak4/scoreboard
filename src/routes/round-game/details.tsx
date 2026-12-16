@@ -20,6 +20,7 @@ import {
 	scorePlayers,
 	type ScoredPlayer,
 	playAgain,
+	summarizeGame,
 } from '@/stores/round-game-store'
 import { StarIcon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -175,7 +176,11 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 							</p>
 						</div>
 					</div>
-					<PlayAgain path={config.path} onPlayAgain={() => playAgain(config, game.id)} />
+					<PlayAgain
+						summary={summarizeGame(config, game)}
+						path={config.path}
+						onPlayAgain={() => playAgain(config, game.id)}
+					/>
 				</div>
 			)}
 

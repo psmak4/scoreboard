@@ -19,6 +19,7 @@ import {
 	useSpadesStore,
 	type TeamHand,
 	playAgain,
+	summarizeGame,
 } from '@/stores/spades-store'
 import { Fragment } from 'react'
 import { useParams } from 'react-router'
@@ -120,6 +121,7 @@ const SpadesDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/spades"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same teams and target, fresh scores."
