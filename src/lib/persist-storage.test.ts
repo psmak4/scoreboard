@@ -85,3 +85,22 @@ describe('failed saves', () => {
 		expect(useSaveStatus.getState().failed.has('flaky-key')).toBe(false)
 	})
 })
+
+describe('backUpRaw', () => {
+	it('keeps every different copy instead of writing over the first', async () => {
+		const { backUpRaw } = await import('@/lib/persist-storage')
+		localStorage.setItem('copy-key', 'first')
+		backUpRaw('copy-key', 'copy-key:backup')
+		localStorage.setItem('copy-key', 'second')
+		backUpRaw('copy-key', 'copy-key:backup')
+		backUpRaw('copy-key', 'copy-key:backup')
+		expect(localStorage.getItem('copy-key:backup')).toBe('first')
+		const extra = Object.keys(
+			Object.fromEntries(
+				Array.from({ length: localStorage.length }, (_, i) => [localStorage.key(i)!, 1]),
+			),
+		).filter((k) => k.startsWith('copy-key:backup:'))
+		expect(extra).toHaveLength(1)
+		expect(localStorage.getItem(extra[0])).toBe('second')
+	})
+})

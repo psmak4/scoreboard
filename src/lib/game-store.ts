@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist, type PersistOptions } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
-import { mapAndDateStorage } from '@/lib/persist-storage'
+import { backUpRaw, mapAndDateStorage, unreadableBackupKey } from '@/lib/persist-storage'
 import { requestPersistentStorage } from '@/lib/persistent-storage'
 import { withCurrentName } from '@/lib/current-names'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
@@ -69,10 +69,15 @@ export const createGameStore = <G extends BaseGame>({
 			name,
 			version,
 			...(migrate ? { migrate } : {}),
-			storage: mapAndDateStorage<GamesState<G>>(),
+			storage: mapAndDateStorage<GamesState<G>>({ version }),
 			merge: (persisted, current) => {
 				const games = (persisted as Partial<GamesState<G>> | undefined)?.games
-				if (!(games instanceof Map)) return current
+				if (!(games instanceof Map)) {
+					// Something was saved, but not in a shape this code knows: keep a
+					// copy before the store starts over and its next save replaces it.
+					if (persisted !== undefined) backUpRaw(name, unreadableBackupKey(name))
+					return current
+				}
 				return {
 					...current,
 					games: new Map([...games].map(([id, game]) => [id, withTimestamps(game)])),

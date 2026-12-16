@@ -72,7 +72,7 @@ export const useRosterStore = create<RosterState>()(
 		// Never change this key, or saved players and groups disappear.
 		name: 'scoreboard-roster',
 		version: STORE_VERSION,
-		storage: mapAndDateStorage<RosterState>(),
+		storage: mapAndDateStorage<RosterState>({ version: STORE_VERSION }),
 	}),
 )
 

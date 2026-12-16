@@ -51,6 +51,14 @@ describe('summarizeAll', () => {
 		)
 		expect(ids).toEqual(['old', 'new'])
 	})
+
+	it('skips a game with no real dates instead of breaking the sort', () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		const undated = { id: 'x', createdAt: undefined, updatedAt: undefined } as unknown as Game
+		const bad = { ...game('y', 2), updatedAt: new Date('nope') }
+		const ids = summarizeAll([game('a', 1), undated, bad], summarize).map((s) => s.id)
+		expect(ids).toEqual(['a'])
+	})
 })
 
 describe('savedGames', () => {

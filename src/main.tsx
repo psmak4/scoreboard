@@ -4,17 +4,19 @@ import App from '@/App'
 import AppShell from '@/app-shell'
 import { listenForInstallPrompt } from '@/lib/install-prompt'
 import { prerenderState } from '@/lib/prerender'
+import { reloadOnStaleChunk } from '@/lib/reload-on-stale-chunk'
 import './index.css'
 
 listenForInstallPrompt()
+reloadOnStaleChunk()
 
 const container = document.getElementById('root')!
 const app = (
-  <AppShell>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </AppShell>
+	<AppShell>
+		<BrowserRouter>
+			<App />
+		</BrowserRouter>
+	</AppShell>
 )
 
 // Landing pages arrive with their content already in the HTML (see
@@ -22,9 +24,9 @@ const app = (
 // otherwise start over.
 const state = prerenderState()
 if (state === 'live' || state === 'hold') {
-  hydrateRoot(container, app)
+	hydrateRoot(container, app)
 } else {
-  container.replaceChildren()
-  delete document.documentElement.dataset.prerender
-  createRoot(container).render(app)
+	container.replaceChildren()
+	delete document.documentElement.dataset.prerender
+	createRoot(container).render(app)
 }
