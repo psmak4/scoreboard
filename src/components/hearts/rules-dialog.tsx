@@ -12,7 +12,7 @@ import {
 import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { cn, parseNumberInput } from '@/lib/utils'
 import {
 	MAX_TARGET_SCORE,
 	MIN_TARGET_SCORE,
@@ -79,7 +79,7 @@ const RulesDialog = ({ game }: Params) => {
 		try {
 			setRules(
 				{
-					targetScore: target.trim() === '' ? NaN : Number(target),
+					targetScore: parseNumberInput(target),
 					moonRule,
 					jackOfDiamonds: jack,
 				},

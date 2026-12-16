@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { cn, parseNumberInput } from '@/lib/utils'
 import { playerColor } from '@/lib/player-colors'
 import {
 	addHand,
@@ -98,7 +98,7 @@ const fromForm = (form: SideForm): SideHand => {
 		const breakdown = toBreakdown(form.count)
 		return { points: breakdownParts(breakdown).total, breakdown }
 	}
-	return { points: form.points.trim() === '' ? NaN : Number(form.points) }
+	return { points: parseNumberInput(form.points) }
 }
 
 const signed = (n: number) =>

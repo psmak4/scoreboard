@@ -9,63 +9,63 @@ import { seoPlugin } from './seo-plugin.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // The build's version for the footer, the same in the app and the prerendered HTML.
-  define: buildDefines(),
-  plugins: [
-    react(),
-    tailwindcss(),
-    // Per-page HTML with search and sharing tags, sharing images, sitemap, robots.txt.
-    seoPlugin(),
-    // Installable app with full offline support. The service worker precaches
-    // the whole build (every lazy-loaded game page included), so any game opens
-    // without a connection. A new deploy waits for the player to tap Reload
-    // (see src/components/update-prompt.tsx) instead of swapping mid-game.
-    VitePWA({
-      registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
-      manifest: {
-        id: '/',
-        name: 'Scoreboard',
-        short_name: 'Scoreboard',
-        description: 'Keep score for card and dice games, saved right on your device.',
-        start_url: '/',
-        scope: '/',
-        display: 'standalone',
-        background_color: '#fff4d6',
-        theme_color: '#fff4d6',
-        icons: [
-          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          {
-            src: 'maskable-icon-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-      },
-      workbox: {
-        // woff2 only: every browser that runs service workers reads woff2, so
-        // the .woff fallbacks would just be dead weight in the cache.
-        // Every page's HTML is cached: home, About and each game's landing
-        // page come prerendered (see src/lib/prerender.ts), and Workbox serves
-        // /nertz from nertz.html on its own. Other routes (a saved game at
-        // /nertz/<id>) fall back to index.html, which the app renders over.
-        // The og/ sharing images are for link previews, not the app, so they
-        // stay out of the cache.
-        globPatterns: ['*.html', '**/*.{js,css,svg,png,woff2,webmanifest}'],
-        globIgnores: ['og/**'],
-        navigateFallback: 'index.html',
-        cleanupOutdatedCaches: true,
-      },
-    }),
-  ],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
-  test: {
-    setupFiles: ['./src/test/setup.ts'],
-  },
+	// The build's version for the footer, the same in the app and the prerendered HTML.
+	define: buildDefines(),
+	plugins: [
+		react(),
+		tailwindcss(),
+		// Per-page HTML with search and sharing tags, sharing images, sitemap, robots.txt.
+		seoPlugin(),
+		// Installable app with full offline support. The service worker precaches
+		// the whole build (every lazy-loaded game page included), so any game opens
+		// without a connection. A new deploy waits for the player to tap Reload
+		// (see src/components/update-prompt.tsx) instead of swapping mid-game.
+		VitePWA({
+			registerType: 'prompt',
+			includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
+			manifest: {
+				id: '/',
+				name: 'Scoreboard',
+				short_name: 'Scoreboard',
+				description: 'Keep score for card and dice games, saved right on your device.',
+				start_url: '/',
+				scope: '/',
+				display: 'standalone',
+				background_color: '#fff4d6',
+				theme_color: '#fff4d6',
+				icons: [
+					{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+					{ src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+					{
+						src: 'maskable-icon-512x512.png',
+						sizes: '512x512',
+						type: 'image/png',
+						purpose: 'maskable',
+					},
+				],
+			},
+			workbox: {
+				// woff2 only: every browser that runs service workers reads woff2, so
+				// the .woff fallbacks would just be dead weight in the cache.
+				// Every page's HTML is cached: home, About and each game's landing
+				// page come prerendered (see src/lib/prerender.ts), and Workbox serves
+				// /nertz from nertz.html on its own. Other routes (a saved game at
+				// /nertz/<id>) fall back to index.html, which the app renders over.
+				// The og/ sharing images are for link previews, not the app, so they
+				// stay out of the cache.
+				globPatterns: ['*.html', '**/*.{js,css,svg,png,woff2,webmanifest}'],
+				globIgnores: ['og/**'],
+				navigateFallback: 'index.html',
+				cleanupOutdatedCaches: true,
+			},
+		}),
+	],
+	resolve: {
+		alias: {
+			'@': fileURLToPath(new URL('./src', import.meta.url)),
+		},
+	},
+	test: {
+		setupFiles: ['./src/test/setup.ts'],
+	},
 })

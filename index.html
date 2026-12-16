@@ -1,28 +1,28 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fff4d6" />
-    <meta name="apple-mobile-web-app-title" content="Scoreboard" />
-    <!-- seo: title, description, canonical and sharing tags per page (seo-plugin.ts) -->
-  </head>
-  <body>
-    <div id="root"></div>
-    <!--
+	<head>
+		<meta charset="UTF-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#fff4d6" />
+		<meta name="apple-mobile-web-app-title" content="Scoreboard" />
+		<!-- seo: title, description, canonical and sharing tags per page (seo-plugin.ts) -->
+	</head>
+	<body>
+		<div id="root"></div>
+		<!--
       Netlify Forms reads this at deploy time to set up the "contact" form; the
       Contact page (src/routes/contact.tsx) posts to it with fetch. Keep its
       fields in step with CONTACT_FIELDS in src/lib/contact.ts.
     -->
-    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
-      <input name="topic" />
-      <input name="game" />
-      <textarea name="message"></textarea>
-      <input name="email" />
-      <input name="bot-field" />
-    </form>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+		<form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+			<input name="topic" />
+			<input name="game" />
+			<textarea name="message"></textarea>
+			<input name="email" />
+			<input name="bot-field" />
+		</form>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
 </html>

@@ -7,7 +7,7 @@ import {
 	seatTable,
 	type Seat,
 } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { type GameSummary, oldestFirst } from '@/lib/game-summary'
 
 /**
  * How a box is scored at the table:
@@ -423,12 +423,10 @@ export type YahtzeeRecords = {
  * Ties go to whoever got there first.
  */
 export const getRecords = (games: Iterable<YahtzeeGame>): YahtzeeRecords => {
-	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-
 	let highScore: YahtzeeRecords['highScore'] = null
 	const yahtzees = new Map<string, { name: string; colorIndex: number; count: number }>()
 
-	for (const game of oldestFirst) {
+	for (const game of oldestFirst(games)) {
 		const over = isGameOver(game)
 		for (const player of game.players) {
 			const score = getTotals(player).grand

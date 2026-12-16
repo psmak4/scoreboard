@@ -20,6 +20,7 @@ import {
 	type YahtzeePlayer,
 } from '@/stores/yahtzee-store'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { parseNumberInput } from '@/lib/utils'
 
 type Params = {
 	gameId: string
@@ -81,7 +82,7 @@ const ScoreBoxDialog = ({ gameId, target, onClose }: Params) => {
 
 	const handleSumSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
-		const parsed = sum.trim() === '' ? NaN : Number(sum)
+		const parsed = parseNumberInput(sum)
 		if (!Number.isInteger(parsed)) {
 			setError(`Enter the total of all five dice, from ${MIN_DICE_SUM} to ${MAX_DICE_SUM}.`)
 			return

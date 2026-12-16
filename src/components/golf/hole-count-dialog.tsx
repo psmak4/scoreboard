@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import { MAX_HOLE_COUNT, MIN_HOLE_COUNT, setHoleCount, type GolfGame } from '@/stores/golf-store'
 import { PencilIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { parseNumberInput } from '@/lib/utils'
 
 type Params = {
 	game: GolfGame
@@ -36,7 +37,7 @@ const HoleCountDialog = ({ game }: Params) => {
 		e.preventDefault()
 
 		try {
-			setHoleCount(value.trim() === '' ? NaN : Number(value), game.id)
+			setHoleCount(parseNumberInput(value), game.id)
 			setIsOpen(false)
 		} catch (error) {
 			if (error instanceof Error) setError(error.message)

@@ -1,7 +1,7 @@
 import BackLink from '@/components/game/back-link'
 import GameNotFound from '@/components/game/game-not-found'
 import HandDialog from '@/components/spades/hand-dialog'
-import TargetScoreDialog from '@/components/spades/target-score-dialog'
+import TargetScoreDialog from '@/components/game/target-score-dialog'
 import TeamsDialog from '@/components/game/teams-dialog'
 import Confetti from '@/components/game/confetti'
 import PlayAgain from '@/components/game/play-again'
@@ -20,6 +20,9 @@ import {
 	type TeamHand,
 	playAgain,
 	summarizeGame,
+	MAX_TARGET_SCORE,
+	MIN_TARGET_SCORE,
+	setTargetScore,
 } from '@/stores/spades-store'
 import { Fragment } from 'react'
 import { useParams } from 'react-router'
@@ -95,7 +98,14 @@ const SpadesDetails = () => {
 						teams={game.teams}
 						onSave={(names) => updateTeams(names, game.id)}
 					/>
-					<TargetScoreDialog game={game} />
+					<TargetScoreDialog
+						targetScore={game.targetScore}
+						min={MIN_TARGET_SCORE}
+						max={MAX_TARGET_SCORE}
+						presets={[250, 300, 500, 1000]}
+						description="The game ends after the hand where a team reaches this. Higher score wins."
+						onSave={(target) => setTargetScore(target, game.id)}
+					/>
 				</div>
 			</div>
 

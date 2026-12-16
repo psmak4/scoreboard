@@ -23,9 +23,10 @@ import {
 } from '@/stores/mexican-train-store'
 import { PlusIcon } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
+import { parseNumberInput } from '@/lib/utils'
 
 /** Reads the typed pips; anything blank or not a whole number comes back as NaN. */
-const parseScores = (scores: string[]) => scores.map((s) => (s.trim() === '' ? NaN : Number(s)))
+const parseScores = (scores: string[]) => scores.map(parseNumberInput)
 
 const MISSING = 'Enter the pips left for every player (0 if they went out).'
 

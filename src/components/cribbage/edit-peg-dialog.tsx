@@ -12,7 +12,7 @@ import {
 import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { cn, parseNumberInput } from '@/lib/utils'
 import { playerColor } from '@/lib/player-colors'
 import {
 	MAX_PEG_POINTS,
@@ -48,7 +48,7 @@ const EditPegDialog = ({ game, peg, children }: Params) => {
 		e.preventDefault()
 
 		try {
-			editPeg(peg.id, value.trim() === '' ? NaN : Number(value), playerId, game.id)
+			editPeg(peg.id, parseNumberInput(value), playerId, game.id)
 			setIsOpen(false)
 		} catch (error) {
 			if (error instanceof Error) setError(error.message)

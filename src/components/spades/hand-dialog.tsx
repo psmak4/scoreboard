@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { cn, parseNumberInput } from '@/lib/utils'
 import { playerColor } from '@/lib/player-colors'
 import {
 	addHand,
@@ -64,7 +64,7 @@ const toForm = (hand: TeamHand): TeamForm => {
 	return { bid: String(hand.bid), tricks: String(hand.tricks), seats: [seat(0), seat(1)] }
 }
 
-const toNumber = (s: string) => (s.trim() === '' ? NaN : Number(s))
+const toNumber = parseNumberInput
 
 const fromForm = (form: TeamForm): TeamHand => {
 	const nilCount = form.seats.filter((s) => s.kind !== 'none').length

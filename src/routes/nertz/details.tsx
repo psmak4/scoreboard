@@ -4,7 +4,7 @@ import AddPlayerDialog from '@/components/game/add-player-dialog'
 import AddRoundDialog from '@/components/nertz/add-round-dialog'
 import EditRoundDialog from '@/components/nertz/edit-round-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
-import TargetScoreDialog from '@/components/nertz/target-score-dialog'
+import TargetScoreDialog from '@/components/game/target-score-dialog'
 import Confetti from '@/components/game/confetti'
 import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
@@ -18,6 +18,9 @@ import {
 	type NertzGame,
 	playAgain,
 	summarizeGame,
+	MAX_TARGET_SCORE,
+	MIN_TARGET_SCORE,
+	setTargetScore,
 } from '@/stores/nertz-store'
 import { useParams } from 'react-router'
 
@@ -71,7 +74,14 @@ const NertzDetails = () => {
 					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
 						{game.rounds === 0 ? 'Not started' : `Round ${game.rounds}`}
 					</span>
-					<TargetScoreDialog game={game} />
+					<TargetScoreDialog
+						targetScore={game.targetScore}
+						min={MIN_TARGET_SCORE}
+						max={MAX_TARGET_SCORE}
+						presets={[50, 100, 150, 200]}
+						description="The game ends after the round where someone reaches this. Highest total wins."
+						onSave={(target) => setTargetScore(target, game.id)}
+					/>
 				</div>
 			</div>
 

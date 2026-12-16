@@ -3,15 +3,14 @@ import type { ExtraStat } from '@/components/game/landing/stats-card'
 import type { GameListProps } from '@/lib/games'
 import { playerColor } from '@/lib/player-colors'
 import { addGame, deleteGame, getRecords, summarizeGame, useGolfStore } from '@/stores/golf-store'
+import { lastGameWith } from '@/lib/game-summary'
 
 const GolfList = ({ game, view }: GameListProps) => {
 	const games = useGolfStore((state) => state.games)
 
 	// A rematch plays the same course: as many holes as the table's last game.
 	const lastHoleCount = (playerIds: string[]) =>
-		[...games.values()]
-			.filter((g) => g.players.some((p) => playerIds.includes(p.id)))
-			.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]?.holeCount
+		lastGameWith(games.values(), playerIds)?.holeCount
 
 	const { bestHole, holesPlayed } = getRecords(games.values())
 	const extraStats: ExtraStat[] = []

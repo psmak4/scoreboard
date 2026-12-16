@@ -1,7 +1,8 @@
 import { v4 as uuidv4 } from 'uuid'
 import { createGameStore, gameTimes, profileField, type Seat } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { type GameSummary, newestFirst } from '@/lib/game-summary'
 import { withCurrentName } from '@/lib/current-names'
+import { partnershipProfileField } from '@/lib/teams'
 import { findProfileByName, useRosterStore } from '@/stores/roster-store'
 
 /**
@@ -133,8 +134,7 @@ const defaultSides = (format: CanastaFormat): CanastaSide[] =>
 type TableSeat = { id: string } & Partial<Seat>
 
 const findSide = (id: string) =>
-	[...store.useStore.getState().games.values()]
-		.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+	newestFirst(store.useStore.getState().games.values())
 		.flatMap((g) => g.sides.map((side) => ({ side, format: g.format })))
 		.find(({ side }) => side.id === id)
 
@@ -337,9 +337,7 @@ export const isGameOver = (game: CanastaGame) => getWinner(game) !== null
  */
 const sideProfileField = (side: CanastaSide) => {
 	if (!side.partners) return profileField(side.profileId)
-	const ids = side.partnerProfileIds
-	if (!ids?.[0] || !ids[1]) return {}
-	return { profileId: [ids[0], ids[1]].sort().join('+') }
+	return partnershipProfileField(side.partnerProfileIds)
 }
 
 /** One saved game as the landing page sees it: each side is a "player". */

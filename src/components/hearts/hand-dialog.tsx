@@ -12,7 +12,7 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { cn, parseNumberInput } from '@/lib/utils'
 import { playerColor } from '@/lib/player-colors'
 import {
 	addHand,
@@ -71,7 +71,7 @@ const HandDialog = ({ game, hand, className }: Params) => {
 		setError('')
 	}
 
-	const parsed = scores.map((s) => (s.trim() === '' ? NaN : Number(s)))
+	const parsed = scores.map(parseNumberInput)
 	const allEntered = parsed.length > 0 && parsed.every((s) => Number.isInteger(s))
 	const sum = parsed.reduce((total, s) => total + (Number.isFinite(s) ? s : 0), 0)
 	const expected = expectedHandTotal(game)

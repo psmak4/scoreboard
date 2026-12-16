@@ -70,8 +70,24 @@ export const byLastPlayed = (
 	b: Pick<GameSummary, 'updatedAt'>,
 ) => lastPlayed(b).getTime() - lastPlayed(a).getTime()
 
+/** Games (or summaries) most recently played first. */
 export const newestFirst = <S extends Pick<GameSummary, 'updatedAt'>>(summaries: Iterable<S>) =>
 	[...summaries].sort(byLastPlayed)
+
+/** Games in the order they were started, for records where the first to do it keeps it. */
+export const oldestFirst = <S extends Pick<GameSummary, 'createdAt'>>(games: Iterable<S>) =>
+	[...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+
+/**
+ * The most recently played game any of these players sat at, so a rematch
+ * can copy its setup (hole count, house rules...).
+ */
+export const lastGameWith = <
+	G extends Pick<GameSummary, 'updatedAt'> & { players: { id: string }[] },
+>(
+	games: Iterable<G>,
+	playerIds: readonly string[],
+) => newestFirst([...games].filter((g) => g.players.some((p) => playerIds.includes(p.id))))[0]
 
 /** The most recently played game nobody has won yet, to pick up where you left off. */
 export const findGameInProgress = (summaries: GameSummary[]) =>

@@ -9,6 +9,7 @@ import {
 	type FarklePlayer,
 	type FarkleTally,
 } from '@/stores/farkle-store'
+import { parseNumberInput } from '@/lib/utils'
 
 const QUICK_ADDS = [50, 100, 500, 1000]
 
@@ -33,7 +34,7 @@ const TurnPanel = ({ game, tally, up }: Props) => {
 	const canRoll = tally.triggeredBy ? tally.finalTurnsLeft : game.players
 	const player = canRoll.find((p) => p.id === pickedId) ?? up
 	const mine = tally.byPlayer.get(player.id)
-	const points = value.trim() === '' ? NaN : Number(value)
+	const points = parseNumberInput(value)
 
 	const log = (banked: number) => {
 		try {

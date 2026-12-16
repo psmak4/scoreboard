@@ -88,3 +88,28 @@ describe('ranked standings', () => {
 		expect(computeStats([game], { lowWins: true }).biggestWin).toBeNull()
 	})
 })
+
+describe('game order helpers', () => {
+	const g = (id: string, created: number, played: number, players: string[] = []) => ({
+		id,
+		createdAt: new Date(2026, 11, created),
+		updatedAt: new Date(2026, 11, played),
+		players: players.map((p) => ({ id: p })),
+	})
+
+	it('sorts oldest started first', async () => {
+		const { oldestFirst } = await import('@/lib/game-summary')
+		expect(oldestFirst([g('b', 3, 3), g('a', 1, 9)]).map((x) => x.id)).toEqual(['a', 'b'])
+	})
+
+	it('finds the last game played by any of the table', async () => {
+		const { lastGameWith } = await import('@/lib/game-summary')
+		const games = [
+			g('old', 1, 2, ['p1']),
+			g('new', 2, 5, ['p1', 'p2']),
+			g('other', 3, 9, ['p3']),
+		]
+		expect(lastGameWith(games, ['p1'])?.id).toBe('new')
+		expect(lastGameWith(games, ['nobody'])).toBeUndefined()
+	})
+})

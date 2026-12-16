@@ -25,6 +25,7 @@ import {
 } from '@/stores/euchre-store'
 import { SlidersHorizontalIcon } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
+import { parseNumberInput } from '@/lib/utils'
 
 type Params = {
 	game: EuchreGame
@@ -44,7 +45,7 @@ type PointsForm = Record<EuchreOutcome, string>
 const toForm = (scoring: EuchreScoring) =>
 	Object.fromEntries(OUTCOMES.map((o) => [o, String(scoring[o])])) as PointsForm
 
-const toNumber = (s: string) => (s.trim() === '' ? NaN : Number(s))
+const toNumber = parseNumberInput
 
 /** The target and what each result is worth. Changing points re-scores the hands logged so far. */
 const RulesDialog = ({ game }: Params) => {

@@ -23,6 +23,7 @@ import {
 } from '@/stores/mexican-train-store'
 import { Settings2Icon } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
+import { parseNumberInput } from '@/lib/utils'
 
 type Params = {
 	game: MexicanTrainGame
@@ -38,7 +39,7 @@ const SetupDialog = ({ game }: Params) => {
 
 	const started = game.roundsPlayed > 0
 	const full = fullRoundCount(highestDouble)
-	const roundCount = rounds.trim() === '' ? NaN : Number(rounds)
+	const roundCount = parseNumberInput(rounds)
 	const lastEngine = Number.isInteger(roundCount)
 		? engineDouble({ highestDouble }, roundCount)
 		: null

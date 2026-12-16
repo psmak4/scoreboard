@@ -241,6 +241,11 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 															? `their points and the ${plural(player.handsWon, config.handWord)} they won`
 															: 'their points'
 												}
+												note={
+													played > 0 && config.entry === 'zero-sum'
+														? `Everyone's totals are recounted without them, so what the winners took from ${player.name} goes too.`
+														: undefined
+												}
 												onRemove={() =>
 													deletePlayer(config, player.id, game.id)
 												}

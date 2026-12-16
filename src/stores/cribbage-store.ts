@@ -8,7 +8,7 @@ import {
 	seatTable,
 	type Seat,
 } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { type GameSummary, newestFirst } from '@/lib/game-summary'
 
 /** One side of the board: a single player, or a team of two sharing a peg. */
 export type CribbagePlayer = {
@@ -247,17 +247,15 @@ export type Skunking = {
 
 /** Every skunk in finished games, newest game first: one entry per skunked loser. */
 export const findSkunkings = (games: Iterable<CribbageGame>): Skunking[] =>
-	[...games]
-		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-		.flatMap((game) => {
-			const { scores, winnerId } = tallyPegs(game)
-			const winner = game.players.find((p) => p.id === winnerId)
-			if (!winner) return []
-			return game.players.flatMap((loser): Skunking[] => {
-				if (loser.id === winner.id) return []
-				const total = scores.get(loser.id)?.total ?? 0
-				const level = skunkLevel(total)
-				if (level === 'none') return []
-				return [{ gameId: game.id, createdAt: game.createdAt, winner, loser, level, total }]
-			})
+	newestFirst(games).flatMap((game) => {
+		const { scores, winnerId } = tallyPegs(game)
+		const winner = game.players.find((p) => p.id === winnerId)
+		if (!winner) return []
+		return game.players.flatMap((loser): Skunking[] => {
+			if (loser.id === winner.id) return []
+			const total = scores.get(loser.id)?.total ?? 0
+			const level = skunkLevel(total)
+			if (level === 'none') return []
+			return [{ gameId: game.id, createdAt: game.createdAt, winner, loser, level, total }]
 		})
+	})
