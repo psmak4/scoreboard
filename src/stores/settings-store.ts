@@ -8,11 +8,14 @@ export type SettingsState = {
 	keepScreenOn: boolean
 }
 
+/** Bump this and add a `migrate` step whenever the persisted shape changes. */
+const SETTINGS_VERSION = 1
+
 export const useSettingsStore = create<SettingsState>()(
 	persist((): SettingsState => ({ keepScreenOn: true }), {
 		name: 'scoreboard-settings',
-		version: 1,
-		storage: mapAndDateStorage<SettingsState>(),
+		version: SETTINGS_VERSION,
+		storage: mapAndDateStorage<SettingsState>({ version: SETTINGS_VERSION }),
 	}),
 )
 

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { Button } from '@/components/ui/button'
-import { applyUpdate } from '@/lib/apply-update'
+import { applyUpdate, setUpdateRegistration } from '@/lib/apply-update'
 
 // An installed app can stay open for days, so look for a new deploy every hour
 // as well as on each launch.
@@ -22,6 +22,7 @@ const UpdatePrompt = () => {
 		onRegisteredSW(_url, registration) {
 			if (!registration) return
 			registrationRef.current = registration
+			setUpdateRegistration(registration)
 			setInterval(() => {
 				if (navigator.onLine) void registration.update()
 			}, UPDATE_CHECK_MS)

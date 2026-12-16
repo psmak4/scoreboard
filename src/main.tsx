@@ -4,9 +4,11 @@ import App from '@/App'
 import AppShell from '@/app-shell'
 import { listenForInstallPrompt } from '@/lib/install-prompt'
 import { prerenderState } from '@/lib/prerender'
+import { reloadOnStaleChunk } from '@/lib/reload-on-stale-chunk'
 import './index.css'
 
 listenForInstallPrompt()
+reloadOnStaleChunk()
 
 const container = document.getElementById('root')!
 const app = (

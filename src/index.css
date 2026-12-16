@@ -253,3 +253,18 @@ html[data-prerender='stale'] #root,
 html[data-prerender='hold'] main {
 	visibility: hidden;
 }
+
+/*
+ * If the app never gets going (its JavaScript failed to load), a held page
+ * still shows its prerendered body after a few seconds rather than staying
+ * blank. The app normally reveals it long before this.
+ */
+html[data-prerender='hold'] main {
+	animation: prerender-reveal 0s 3s forwards;
+}
+
+@keyframes prerender-reveal {
+	to {
+		visibility: visible;
+	}
+}
