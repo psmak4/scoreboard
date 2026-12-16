@@ -6,6 +6,7 @@ import ErrorScreen from '@/components/error-screen'
 import GamesMenu from '@/components/games-menu'
 import Logo from '@/components/logo'
 import PageLoading from '@/components/page-loading'
+import RevealPrerender from '@/components/reveal-prerender'
 import SaveWarning from '@/components/save-warning'
 import UpdatePrompt from '@/components/update-prompt'
 import { GAMES } from '@/lib/games'
@@ -18,7 +19,12 @@ const PageError = ({ error }: { error: unknown }) => {
 	const { pathname } = useLocation()
 	const saved = savedDataForPath(pathname, GAMES)
 	const data = saved && rawGameData(saved.storageKey, saved.gameId)
-	return <ErrorScreen error={error} data={data} />
+	return (
+		<>
+			<ErrorScreen error={error} data={data} />
+			<RevealPrerender />
+		</>
+	)
 }
 
 const RootLayout = () => {
@@ -71,6 +77,8 @@ const RootLayout = () => {
 					{/* Each game's pages load on first visit. */}
 					<Suspense fallback={<PageLoading />}>
 						<Outlet />
+						{/* Mounts with the page itself, once its code has loaded. */}
+						<RevealPrerender />
 					</Suspense>
 				</ErrorBoundary>
 			</main>

@@ -112,6 +112,15 @@ own title, description, canonical URL and Open Graph/Twitter tags, a 1200×630 s
 page in `og/`, `sitemap.xml`, `robots.txt` and Netlify `_redirects`. It's all generated from the
 game registry by `seo-plugin.ts` and `src/seo/build.tsx`, so a new game gets them for free.
 
+Each of those pages also has its content prerendered into the HTML (hero, rules card, empty
+state), plus schema.org JSON-LD, so crawlers that don't run JavaScript still read it. The build
+renders the real app with `StaticRouter` and React's `prerender` (`src/seo/prerender.tsx`), and the
+browser hydrates it (`src/main.tsx`). Saved games stay out of the HTML: zustand's hooks return the
+empty initial state while hydrating, then fill in. A tiny head script (`src/lib/prerender.ts`)
+hides the HTML when it belongs to another route (a saved game served `nertz.html`) and holds the
+page body back on devices with saved games, so the empty state never flashes first. Keep
+prerendered pages free of `window`/`localStorage` reads during render, or the build fails.
+
 The site's address comes from `SITE_URL` if set, else Netlify's URL for the deploy (so a custom
 domain is picked up on its own). Deploy previews are marked noindex.
 

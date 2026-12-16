@@ -34,6 +34,10 @@ export type SeoPage = {
 	imageAlt: string
 	/** Draws its sharing image. */
 	card: (draw: Draw) => ReactNode
+	/** The localStorage keys of the saved games the page shows (see lib/prerender.ts). */
+	storageKeys: string[]
+	/** Its schema.org JSON-LD, given the site's address (no trailing slash). */
+	structuredData: (base: string) => object | undefined
 }
 
 /** The Game Night Pop colors by name (ink, butter, tomato...), as hex. */
@@ -234,6 +238,60 @@ const homeCard = (draw: Draw) => {
 	)
 }
 
+const FREE = { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+
+/** Scoreboard itself, for the home page's structured data. */
+const siteData = (base: string) => ({
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'WebSite',
+			'@id': `${base}/#website`,
+			name: SITE_NAME,
+			url: `${base}/`,
+		},
+		{
+			'@type': 'WebApplication',
+			name: SITE_NAME,
+			url: `${base}/`,
+			description: HOME_DESCRIPTION,
+			applicationCategory: 'GameApplication',
+			operatingSystem: 'Any',
+			isAccessibleForFree: true,
+			offers: FREE,
+		},
+	],
+})
+
+/** One game's score keeper, and where it sits on the site, for its landing page. */
+const gameData = (game: GameEntry) => (base: string) => {
+	const url = `${base}${game.path}`
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'WebApplication',
+				name: `${game.name} Score Keeper`,
+				url,
+				description: gameDescription(game),
+				applicationCategory: 'GameApplication',
+				operatingSystem: 'Any',
+				isAccessibleForFree: true,
+				offers: FREE,
+				about: { '@type': 'Game', name: game.name },
+				isPartOf: { '@id': `${base}/#website` },
+			},
+			{
+				'@type': 'BreadcrumbList',
+				itemListElement: [
+					{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${base}/` },
+					{ '@type': 'ListItem', position: 2, name: game.name, item: url },
+				],
+			},
+		],
+	}
+}
+
 /** Every page that gets its own HTML: home, about, and each game's landing page. */
 export const seoPages = (): SeoPage[] => [
 	{
@@ -244,6 +302,8 @@ export const seoPages = (): SeoPage[] => [
 		image: 'og/home.png',
 		imageAlt: `${SITE_NAME}: keep score for card and dice games`,
 		card: homeCard,
+		storageKeys: GAMES.map((game) => game.storageKey),
+		structuredData: siteData,
 	},
 	{
 		path: '/about',
@@ -253,6 +313,8 @@ export const seoPages = (): SeoPage[] => [
 		image: 'og/home.png',
 		imageAlt: `${SITE_NAME}: keep score for card and dice games`,
 		card: homeCard,
+		storageKeys: [],
+		structuredData: () => undefined,
 	},
 	...GAMES.map((game) => {
 		const slug = game.path.slice(1)
@@ -264,6 +326,8 @@ export const seoPages = (): SeoPage[] => [
 			image: `og/${slug}.png`,
 			imageAlt: `${game.name} score keeper on ${SITE_NAME}`,
 			card: gameCard(game),
+			storageKeys: [game.storageKey],
+			structuredData: gameData(game),
 		}
 	}),
 ]
@@ -279,3 +343,6 @@ export const renderOgSvg = (page: SeoPage, draw: Draw, fonts: OgFonts) =>
 			{ name: 'Nunito', data: fonts.bodyBlack, weight: 900, style: 'normal' },
 		],
 	})
+
+export { renderPage } from '@/seo/prerender'
+export { prerenderScript } from '@/lib/prerender'
