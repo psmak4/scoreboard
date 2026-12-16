@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { PrivacyHeroArt } from '@/components/about/art'
 import PageHero from '@/components/about/page-hero'
-import { FEEDBACK_URL, NETLIFY_PRIVACY_URL, POLICY_UPDATED } from '@/lib/links'
+import { NETLIFY_PRIVACY_URL, POLICY_UPDATED } from '@/lib/links'
 
 type Point = { title: string; body: ReactNode }
 
@@ -14,7 +14,7 @@ const External = ({ href, children }: { href: string; children: ReactNode }) => 
 
 const PRIVACY: Point[] = [
 	{
-		title: 'We don’t collect anything',
+		title: 'We don’t track you',
 		body: 'There’s no account, no analytics, no ads and no tracking cookies. Scoreboard doesn’t know who you are or how you use it.',
 	},
 	{
@@ -29,6 +29,22 @@ const PRIVACY: Point[] = [
 				routine logs of requests (such as IP address, browser type and the page asked for)
 				to run and protect the service. We don’t use them to track anyone. See{' '}
 				<External href={NETLIFY_PRIVACY_URL}>Netlify’s privacy policy</External>.
+			</>
+		),
+	},
+	{
+		title: 'If you write to us',
+		body: (
+			<>
+				The{' '}
+				<Link to="/contact" className="underline underline-offset-4">
+					contact form
+				</Link>{' '}
+				is the one place you can send us something. It sends what you choose (the topic, the
+				game’s name for a suggestion, your message and, if you add it, your email) to
+				Netlify, which stores it so we can read it. We use it only to answer you and improve
+				Scoreboard, never to market to you, and we don’t share it. Want it deleted? Ask
+				through the same form.
 			</>
 		),
 	},
@@ -87,7 +103,7 @@ const PrivacyPage = () => (
 	<div className="space-y-8">
 		<PageHero
 			title="Privacy & terms"
-			tagline="The short version: we don’t collect anything, and your scores never leave your device."
+			tagline="The short version: we don’t track you, and your scores never leave your device."
 			facts={['No account', 'No analytics', 'No ads']}
 			color="var(--mint)"
 			Art={PrivacyHeroArt}
@@ -126,8 +142,11 @@ const PrivacyPage = () => (
 				Questions?
 			</h2>
 			<p className="font-bold">
-				Ask away on <External href={FEEDBACK_URL}>Scoreboard’s GitHub page</External>, or
-				read more{' '}
+				Ask through the{' '}
+				<Link to="/contact?topic=question" className="underline underline-offset-4">
+					contact form
+				</Link>
+				, or read more{' '}
 				<Link to="/about" className="underline underline-offset-4">
 					about Scoreboard
 				</Link>

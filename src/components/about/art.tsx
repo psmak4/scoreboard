@@ -89,3 +89,44 @@ export const PrivacyHeroArt = (props: SVGProps<SVGSVGElement>) => (
 		</g>
 	</svg>
 )
+
+/**
+ * The Contact hero: a letter flying off with a speech bubble and a die, for
+ * game ideas, bug reports and questions alike.
+ */
+export const ContactHeroArt = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 260 180" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
+			{/* Speed lines behind the letter */}
+			<path d="M14 96h30M22 116h24M10 136h34" strokeWidth={4} />
+			<g transform="rotate(-8 112 116)">
+				<rect x="56" y="74" width="124" height="84" rx="8" fill="#fff" />
+				<path d="M56 82l62 40 62-40" fill="none" strokeWidth={3} />
+				{/* A heart seal */}
+				<path
+					d="M118 118c-4-6-13-2-9 5l9 9 9-9c4-7-5-11-9-5z"
+					fill="var(--tomato)"
+					strokeWidth={3}
+				/>
+			</g>
+			{/* The speech bubble */}
+			<path
+				d="M162 14h76a12 12 0 0 1 12 12v36a12 12 0 0 1-12 12h-46l-18 16 4-16h-16a12 12 0 0 1-12-12V26a12 12 0 0 1 12-12z"
+				fill="var(--sky)"
+			/>
+			<circle cx="180" cy="44" r="5" fill="var(--ink)" strokeWidth={0} />
+			<circle cx="200" cy="44" r="5" fill="var(--ink)" strokeWidth={0} />
+			<circle cx="220" cy="44" r="5" fill="var(--ink)" strokeWidth={0} />
+			{/* A die tumbling along */}
+			<g transform="rotate(14 222 132)">
+				<rect x="198" y="108" width="48" height="48" rx="10" fill="var(--sun)" />
+				<circle cx="211" cy="121" r="4.5" fill="var(--ink)" strokeWidth={0} />
+				<circle cx="222" cy="132" r="4.5" fill="var(--ink)" strokeWidth={0} />
+				<circle cx="233" cy="143" r="4.5" fill="var(--ink)" strokeWidth={0} />
+			</g>
+			<Bit x={40} y={40} r={-30} fill="var(--mint)" />
+			<Bit x={134} y={30} r={20} fill="var(--grape)" />
+			<Bit x={186} y={168} r={-20} fill="var(--tomato)" />
+		</g>
+	</svg>
+)

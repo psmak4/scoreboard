@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { APP_VERSION } from '@/lib/build-info'
 import { GAME_CATEGORIES, GAMES } from '@/lib/games'
-import { SUGGEST_GAME_URL } from '@/lib/links'
+import { SUGGEST_GAME_PATH } from '@/lib/contact'
 import { cn } from '@/lib/utils'
 
 const linkClass =
@@ -56,7 +56,7 @@ const SiteFooter = () => {
 
 					<nav aria-label="Card games" className="col-span-2">
 						<Column
-							title={`${cards.label} games`}
+							title="Card games"
 							listClassName="columns-2 gap-6 [&>li]:mb-1.5 space-y-0"
 						>
 							<GameLinks category={cards.id} />
@@ -89,14 +89,14 @@ const SiteFooter = () => {
 								</Link>
 							</li>
 							<li>
-								<a
-									href={SUGGEST_GAME_URL}
-									target="_blank"
-									rel="noreferrer"
-									className={linkClass}
-								>
+								<Link to={SUGGEST_GAME_PATH} className={linkClass}>
 									Suggest a game
-								</a>
+								</Link>
+							</li>
+							<li>
+								<Link to="/contact" className={linkClass}>
+									Contact
+								</Link>
 							</li>
 							<li>
 								<Link to="/privacy" className={linkClass}>

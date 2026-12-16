@@ -7,12 +7,14 @@
 import type { ComponentType, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import satori from 'satori'
-import { AboutHeroArt, PrivacyHeroArt } from '@/components/about/art'
+import { AboutHeroArt, ContactHeroArt, PrivacyHeroArt } from '@/components/about/art'
 import { GAMES, type GameEntry } from '@/lib/games'
 import { LOGO_WORDS } from '@/lib/logo-tiles'
 import {
 	ABOUT_DESCRIPTION,
 	ABOUT_TITLE,
+	CONTACT_DESCRIPTION,
+	CONTACT_TITLE,
 	HOME_DESCRIPTION,
 	HOME_TITLE,
 	PRIVACY_DESCRIPTION,
@@ -309,9 +311,17 @@ const aboutCard = pageCard({
 const privacyCard = pageCard({
 	color: 'var(--mint)',
 	headline: 'Privacy & terms',
-	line: 'We don’t collect anything. Your scores stay on your device.',
+	line: 'We don’t track you. Your scores stay on your device.',
 	chips: ['No account', 'No analytics', 'No ads'],
 	Art: PrivacyHeroArt,
+})
+
+const contactCard = pageCard({
+	color: 'var(--sky)',
+	headline: 'Get in touch',
+	line: 'Suggest a game, report a bug or ask a question.',
+	chips: ['Game ideas', 'Bug reports', 'Questions'],
+	Art: ContactHeroArt,
 })
 
 /** A plain page of the site, and where it sits, for its structured data. */
@@ -319,7 +329,8 @@ const pageData = (path: string, name: string, description: string) => (base: str
 	'@context': 'https://schema.org',
 	'@graph': [
 		{
-			'@type': path === '/about' ? 'AboutPage' : 'WebPage',
+			'@type':
+				path === '/about' ? 'AboutPage' : path === '/contact' ? 'ContactPage' : 'WebPage',
 			name,
 			url: `${base}${path}`,
 			description,
@@ -389,7 +400,7 @@ const gameData = (game: GameEntry) => (base: string) => {
 	}
 }
 
-/** Every page that gets its own HTML: home, About, Privacy & terms, and each game's landing page. */
+/** Every page that gets its own HTML: home, About, Privacy & terms, Contact, and each game's landing page. */
 export const seoPages = (): SeoPage[] => [
 	{
 		path: '/',
@@ -423,6 +434,17 @@ export const seoPages = (): SeoPage[] => [
 		card: privacyCard,
 		storageKeys: [],
 		structuredData: pageData('/privacy', 'Privacy & terms', PRIVACY_DESCRIPTION),
+	},
+	{
+		path: '/contact',
+		file: 'contact.html',
+		title: CONTACT_TITLE,
+		description: CONTACT_DESCRIPTION,
+		image: 'og/contact.png',
+		imageAlt: `Contact ${SITE_NAME}: suggest a game, report a bug or ask a question`,
+		card: contactCard,
+		storageKeys: [],
+		structuredData: pageData('/contact', 'Contact', CONTACT_DESCRIPTION),
 	},
 	...GAMES.map((game) => {
 		const slug = game.path.slice(1)

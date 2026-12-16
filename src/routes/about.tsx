@@ -18,7 +18,7 @@ import GameTile from '@/components/game-tile'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { GAME_CATEGORIES, GAMES } from '@/lib/games'
 import { promptInstall, useInstallState } from '@/lib/install-prompt'
-import { FEEDBACK_URL, SUGGEST_GAME_URL } from '@/lib/links'
+import { SUGGEST_GAME_PATH } from '@/lib/contact'
 import { cn } from '@/lib/utils'
 
 type Feature = { Icon: LucideIcon; color: string; title: string; body: ReactNode }
@@ -272,17 +272,14 @@ const AboutPage = () => (
 					Missing your game?
 				</h2>
 				<p className="font-bold">
-					Tell us what you play and how it’s scored. Requests come in on GitHub, so you’ll
-					need a free account there.
+					Tell us what you play and how it’s scored, and we’ll look at adding it.
 				</p>
-				<a
-					href={SUGGEST_GAME_URL}
-					target="_blank"
-					rel="noreferrer"
+				<Link
+					to={SUGGEST_GAME_PATH}
 					className={cn(buttonVariants({ variant: 'outline' }), 'mt-auto self-start')}
 				>
 					Suggest a game
-				</a>
+				</Link>
 			</section>
 			<section
 				aria-labelledby="data-heading"
@@ -292,8 +289,8 @@ const AboutPage = () => (
 					Your scores are yours
 				</h2>
 				<p className="font-bold">
-					Nothing is collected and nothing is sent anywhere. Clear your browser’s data and
-					your games go with it, so think of this device as the score pad.
+					Your games are never sent anywhere. Clear your browser’s data and they go with
+					it, so think of this device as the score pad.
 				</p>
 				<Link
 					to="/privacy"
@@ -306,14 +303,9 @@ const AboutPage = () => (
 
 		<p className="text-center font-bold text-muted-foreground">
 			Found a bug or have an idea?{' '}
-			<a
-				href={FEEDBACK_URL}
-				target="_blank"
-				rel="noreferrer"
-				className="text-foreground underline underline-offset-4"
-			>
+			<Link to="/contact?topic=bug" className="text-foreground underline underline-offset-4">
 				Let us know
-			</a>
+			</Link>
 			.
 		</p>
 	</div>

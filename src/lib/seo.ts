@@ -21,7 +21,12 @@ export const ABOUT_DESCRIPTION =
 export const PRIVACY_TITLE = `Privacy & terms | ${SITE_NAME}`
 
 export const PRIVACY_DESCRIPTION =
-	'Scoreboard collects nothing: no account, no analytics, no ads. Your scores stay on your device. The plain-English privacy policy and terms of use.'
+	'Scoreboard doesn’t track you: no account, no analytics, no ads. Your scores stay on your device. The plain-English privacy policy and terms of use.'
+
+export const CONTACT_TITLE = `Contact | ${SITE_NAME}`
+
+export const CONTACT_DESCRIPTION =
+	'Suggest a game for Scoreboard to keep score for, report a bug or ask a question. No account needed.'
 
 type GameLike = { name: string; blurb: string; about?: { description: string } }
 
@@ -38,6 +43,7 @@ export const titleForPath = (pathname: string, games: readonly (GameLike & { pat
 	if (pathname === '/about') return ABOUT_TITLE
 	if (pathname === '/players') return PLAYERS_TITLE
 	if (pathname === '/privacy') return PRIVACY_TITLE
+	if (pathname === '/contact') return CONTACT_TITLE
 	const game = games.find((g) => pathname === g.path || pathname.startsWith(`${g.path}/`))
 	if (game && pathname === `${game.path}/games`) return `${game.name} games | ${SITE_NAME}`
 	return game ? gameTitle(game) : SITE_NAME
