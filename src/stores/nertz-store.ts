@@ -20,8 +20,6 @@ export type NertzPlayer = {
 	 * who joined mid-game has `null` for the rounds before they joined.
 	 */
 	scores: (number | null)[]
-	/** Always the sum of `scores`; recomputed on every change, never edited directly. */
-	total: number
 	/** Which player color they got when they joined, so it never shifts. */
 	colorIndex: number
 	/** Their saved player id, when picked from Players; guests have none. */
@@ -40,6 +38,9 @@ export type NertzGame = {
 	targetScore: number
 }
 
+/** A player with their running total, worked out from their scores (it isn't saved). */
+export type ScoredNertzPlayer = NertzPlayer & { total: number }
+
 type NertzState = GamesState<NertzGame>
 
 /**
@@ -55,21 +56,22 @@ export const MIN_TARGET_SCORE = 1
 export const MAX_TARGET_SCORE = 10000
 
 /** Bump this and extend `migrate` below whenever the persisted shape changes. */
-const STORE_VERSION = 2
+const STORE_VERSION = 3
 
 const sumScores = (scores: (number | null)[]) =>
 	scores.reduce<number>((sum, score) => sum + (score ?? 0), 0)
 
-/** Recomputes each player's total from their scores. */
-const withTotals = (players: NertzPlayer[]) =>
-	players.map((p) => ({ ...p, total: sumScores(p.scores) }))
+/** Each player with their total, in seat order. */
+export const scorePlayers = (game: NertzGame): ScoredNertzPlayer[] =>
+	game.players.map((p) => ({ ...p, total: sumScores(p.scores) }))
 
 /**
  * Brings saved state from an older version up to date.
  * v0 -> v1: players had no id (they were keyed by name), so give each one an id.
  * v1 -> v2: scores were stored without the rounds a late joiner missed, so pad
  * them with nulls to one entry per round; colors were picked by seat, so save
- * each player's current seat color; and totals are recomputed from scores.
+ * each player's current seat color.
+ * v2 -> v3: totals were saved beside the scores; they're worked out instead now.
  */
 const migrate = (persistedState: unknown, version: number) => {
 	const state = persistedState as NertzState
@@ -87,16 +89,23 @@ const migrate = (persistedState: unknown, version: number) => {
 		if (version < 2) {
 			game = {
 				...game,
-				players: withTotals(
-					game.players.map((p, seat) => {
-						const missed = Math.max(0, game.rounds - p.scores.length)
-						return {
-							...p,
-							scores: [...Array<null>(missed).fill(null), ...p.scores],
-							colorIndex: seat % PLAYER_COLOR_COUNT,
-						}
-					}),
-				),
+				players: game.players.map((p, seat) => {
+					const missed = Math.max(0, game.rounds - p.scores.length)
+					return {
+						...p,
+						scores: [...Array<null>(missed).fill(null), ...p.scores],
+						colorIndex: seat % PLAYER_COLOR_COUNT,
+					}
+				}),
+			}
+		}
+		if (version < 3) {
+			game = {
+				...game,
+				players: game.players.map((player) => {
+					const { total: _total, ...rest } = player as NertzPlayer & { total?: number }
+					return rest
+				}),
 			}
 		}
 		games.set(gameId, game)
@@ -122,7 +131,7 @@ export const deleteGame = store.deleteGame
 export const addGame = (table: readonly Seat[] = [], targetScore = DEFAULT_TARGET_SCORE) =>
 	store.addGame({
 		rounds: 0,
-		players: seatTable(table).map((p) => ({ ...p, scores: [], total: 0 })),
+		players: seatTable(table).map((p) => ({ ...p, scores: [] })),
 		targetScore,
 	})
 
@@ -140,18 +149,19 @@ export const playAgain = (id: string) => {
  * target score, the player with the highest total wins. A tie for the lead
  * means nobody has won yet, so the table plays another hand.
  */
-export const getWinners = (game: NertzGame): NertzPlayer[] => {
-	const reachedTarget = game.players.some((p) => p.total >= game.targetScore)
+export const getWinners = (game: NertzGame): ScoredNertzPlayer[] => {
+	const players = scorePlayers(game)
+	const reachedTarget = players.some((p) => p.total >= game.targetScore)
 	if (!reachedTarget) return []
 
-	const highest = Math.max(...game.players.map((p) => p.total))
-	const leaders = game.players.filter((p) => p.total === highest)
+	const highest = Math.max(...players.map((p) => p.total))
+	const leaders = players.filter((p) => p.total === highest)
 	return leaders.length === 1 ? leaders : []
 }
 
 /** True when someone has reached the target but the lead is tied. */
 export const isTiedAtTarget = (game: NertzGame) =>
-	game.players.some((p) => p.total >= game.targetScore) && getWinners(game).length === 0
+	scorePlayers(game).some((p) => p.total >= game.targetScore) && getWinners(game).length === 0
 
 export const isGameOver = (game: NertzGame) => getWinners(game).length > 0
 
@@ -163,7 +173,6 @@ export const addPlayer = (seat: string | Seat, id: string) => {
 		...newPlayer(seat, game.players),
 		// They sat out every round played before they joined.
 		scores: Array<null>(game.rounds).fill(null),
-		total: 0,
 	}
 
 	updateGame(id, (g) => ({ ...g, players: [...g.players, player] }))
@@ -183,9 +192,7 @@ export const deletePlayer = (playerId: string, id: string) => {
 		return {
 			...g,
 			rounds: keep.filter(Boolean).length,
-			players: withTotals(
-				players.map((p) => ({ ...p, scores: p.scores.filter((_, i) => keep[i]) })),
-			),
+			players: players.map((p) => ({ ...p, scores: p.scores.filter((_, i) => keep[i]) })),
 		}
 	})
 }
@@ -212,7 +219,7 @@ export const addRound = (scores: number[], id: string) => {
 	updateGame(id, (g) => ({
 		...g,
 		rounds: g.rounds + 1,
-		players: withTotals(g.players.map((p, i) => ({ ...p, scores: [...p.scores, scores[i]] }))),
+		players: g.players.map((p, i) => ({ ...p, scores: [...p.scores, scores[i]] })),
 	}))
 }
 
@@ -235,12 +242,10 @@ export const editRound = (round: number, scores: (number | null)[], id: string) 
 
 	updateGame(id, (g) => ({
 		...g,
-		players: withTotals(
-			g.players.map((p, i) => ({
-				...p,
-				scores: p.scores.map((s, r) => (r === round - 1 ? scores[i] : s)),
-			})),
-		),
+		players: g.players.map((p, i) => ({
+			...p,
+			scores: p.scores.map((s, r) => (r === round - 1 ? scores[i] : s)),
+		})),
 	}))
 }
 
@@ -253,9 +258,10 @@ export const deleteRound = (round: number, id: string) => {
 	updateGame(id, (g) => ({
 		...g,
 		rounds: g.rounds - 1,
-		players: withTotals(
-			g.players.map((p) => ({ ...p, scores: p.scores.filter((_, r) => r !== round - 1) })),
-		),
+		players: g.players.map((p) => ({
+			...p,
+			scores: p.scores.filter((_, r) => r !== round - 1),
+		})),
 	}))
 }
 
@@ -277,7 +283,7 @@ export const setTargetScore = (targetScore: number, id: string) => {
 export const summarizeGame = (game: NertzGame): GameSummary => ({
 	id: game.id,
 	...gameTimes(game),
-	players: game.players.map(({ id, name, colorIndex, profileId, total }) => ({
+	players: scorePlayers(game).map(({ id, name, colorIndex, profileId, total }) => ({
 		id,
 		name,
 		colorIndex,

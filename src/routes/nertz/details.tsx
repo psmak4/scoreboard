@@ -21,6 +21,7 @@ import {
 	MAX_TARGET_SCORE,
 	MIN_TARGET_SCORE,
 	setTargetScore,
+	scorePlayers,
 } from '@/stores/nertz-store'
 import { useParams } from 'react-router'
 
@@ -35,7 +36,7 @@ const RaceTrack = ({ game }: { game: NertzGame }) => (
 	<div className="pop flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
 		<span className="shrink-0 text-sm font-extrabold">Race to {game.targetScore}</span>
 		<div className="relative h-4 flex-1 rounded-full border-2 border-ink bg-butter">
-			{game.players.map((player) => {
+			{scorePlayers(game).map((player) => {
 				const pct = Math.min(100, Math.max(0, (player.total / game.targetScore) * 100))
 				return (
 					<span
@@ -62,7 +63,8 @@ const NertzDetails = () => {
 	const isTied = isTiedAtTarget(game)
 	const winnerIds = new Set(winners.map((p) => p.id))
 	const roundNumbers = Array.from({ length: game.rounds }, (_, idx) => idx + 1)
-	const standings = rankByTotal(game.players)
+	const players = scorePlayers(game)
+	const standings = rankByTotal(players)
 
 	return (
 		<section className="space-y-6">
@@ -238,7 +240,7 @@ const NertzDetails = () => {
 										</tr>
 									</thead>
 									<tbody>
-										{game.players.map((player) => {
+										{players.map((player) => {
 											return (
 												<tr
 													key={player.id}
