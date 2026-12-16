@@ -23,6 +23,7 @@ import {
 	wildName,
 	type FiveCrownsGame,
 	playAgain,
+	summarizeGame,
 } from '@/stores/five-crowns-store'
 import { useParams } from 'react-router'
 
@@ -142,6 +143,7 @@ const FiveCrownsDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/five-crowns"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players and rounds, fresh scores."

@@ -17,6 +17,7 @@ import {
 	useGolfStore,
 	type GolfGame,
 	playAgain,
+	summarizeGame,
 } from '@/stores/golf-store'
 import { useParams } from 'react-router'
 
@@ -107,6 +108,7 @@ const GolfDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/golf"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players and course, fresh scores."

@@ -21,6 +21,7 @@ import {
 	type FarkleTally,
 	type TurnResult,
 	playAgain,
+	summarizeGame,
 } from '@/stores/farkle-store'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
@@ -135,6 +136,7 @@ const FarkleDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/farkle"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players and house rules, fresh scores."

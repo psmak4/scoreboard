@@ -17,6 +17,7 @@ import {
 	useNertzStore,
 	type NertzGame,
 	playAgain,
+	summarizeGame,
 } from '@/stores/nertz-store'
 import { useParams } from 'react-router'
 
@@ -95,6 +96,7 @@ const NertzDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/nertz"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players and target, fresh scores."

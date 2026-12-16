@@ -26,6 +26,7 @@ import {
 	type EuchreGame,
 	type EuchreHand,
 	playAgain,
+	summarizeGame,
 } from '@/stores/euchre-store'
 import { RotateCcwIcon, Undo2Icon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -246,6 +247,7 @@ const EuchreDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/euchre"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same teams and scoring, fresh scores."

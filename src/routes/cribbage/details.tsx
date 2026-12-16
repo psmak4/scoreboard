@@ -22,6 +22,7 @@ import {
 	useCribbageStore,
 	type CribbageGame,
 	playAgain,
+	summarizeGame,
 } from '@/stores/cribbage-store'
 import { Undo2Icon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -141,6 +142,7 @@ const CribbageDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/cribbage"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players, fresh board."

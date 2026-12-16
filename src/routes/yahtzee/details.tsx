@@ -26,6 +26,7 @@ import {
 	type CategoryId,
 	type YahtzeePlayer,
 	playAgain,
+	summarizeGame,
 } from '@/stores/yahtzee-store'
 import { useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
@@ -194,6 +195,7 @@ const YahtzeeDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/yahtzee"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players, fresh score cards."

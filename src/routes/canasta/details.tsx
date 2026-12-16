@@ -17,6 +17,7 @@ import {
 	useCanastaStore,
 	type CanastaSide,
 	playAgain,
+	summarizeGame,
 } from '@/stores/canasta-store'
 import { Fragment } from 'react'
 import { useParams } from 'react-router'
@@ -102,6 +103,7 @@ const CanastaDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/canasta"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same sides and target, fresh scores."

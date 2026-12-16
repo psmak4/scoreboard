@@ -24,6 +24,7 @@ import {
 	type Phase10Game,
 	type Phase10Player,
 	playAgain,
+	summarizeGame,
 } from '@/stores/phase10-store'
 import { CheckIcon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -152,6 +153,7 @@ const Phase10Details = () => {
 						)}
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/phase10"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players, back to phase 1."

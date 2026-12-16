@@ -19,6 +19,7 @@ import {
 	useHeartsStore,
 	type HeartsGame,
 	playAgain,
+	summarizeGame,
 } from '@/stores/hearts-store'
 import { MoonIcon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -99,6 +100,7 @@ const HeartsDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/hearts"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players and house rules, fresh scores."

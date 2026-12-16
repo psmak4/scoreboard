@@ -20,6 +20,7 @@ import {
 	useMexicanTrainStore,
 	type MexicanTrainGame,
 	playAgain,
+	summarizeGame,
 } from '@/stores/mexican-train-store'
 import { useParams } from 'react-router'
 
@@ -132,6 +133,7 @@ const MexicanTrainDetails = () => {
 						</div>
 					</div>
 					<PlayAgain
+						summary={summarizeGame(game)}
 						path="/mexican-train"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players and set, fresh scores."
