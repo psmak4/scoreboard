@@ -2,8 +2,11 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from '@/App'
 import AppShell from '@/app-shell'
+import { listenForInstallPrompt } from '@/lib/install-prompt'
 import { prerenderState } from '@/lib/prerender'
 import './index.css'
+
+listenForInstallPrompt()
 
 const container = document.getElementById('root')!
 const app = (

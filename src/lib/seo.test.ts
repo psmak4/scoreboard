@@ -9,6 +9,9 @@ describe('page titles', () => {
 		expect(titleForPath('/nertz/abc', GAMES)).toBe('Nertz Score Keeper | Scoreboard')
 		expect(titleForPath('/nertz/games', GAMES)).toBe('Nertz games | Scoreboard')
 		expect(titleForPath('/nertzy', GAMES)).toBe('Scoreboard')
+		expect(titleForPath('/about', GAMES)).toBe('About | Scoreboard')
+		expect(titleForPath('/privacy', GAMES)).toBe('Privacy & terms | Scoreboard')
+		expect(titleForPath('/contact', GAMES)).toBe('Contact | Scoreboard')
 	})
 
 	it('gives every game a search description of a sensible length', () => {

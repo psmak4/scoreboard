@@ -8,6 +8,8 @@ import Logo from '@/components/logo'
 import PageLoading from '@/components/page-loading'
 import RevealPrerender from '@/components/reveal-prerender'
 import SaveWarning from '@/components/save-warning'
+import ScrollManager from '@/components/scroll-manager'
+import SiteFooter from '@/components/site-footer'
 import UpdatePrompt from '@/components/update-prompt'
 import { GAMES } from '@/lib/games'
 import { rawGameData, savedDataForPath } from '@/lib/raw-game-data'
@@ -82,14 +84,8 @@ const RootLayout = () => {
 					</Suspense>
 				</ErrorBoundary>
 			</main>
-			<footer className="mx-auto w-full max-w-4xl px-4 pb-6 text-sm font-bold text-muted-foreground sm:px-6">
-				<Link
-					to="/about"
-					className="underline-offset-4 hover:text-foreground hover:underline"
-				>
-					About Scoreboard
-				</Link>
-			</footer>
+			<SiteFooter />
+			<ScrollManager />
 			<UpdatePrompt />
 		</div>
 	)

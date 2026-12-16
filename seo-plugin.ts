@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib'
 import { fileURLToPath, URL } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
 import { createServer, type Plugin } from 'vite'
+import { buildDefines } from './build-info.ts'
 import { HOME_TITLE } from './src/lib/seo.ts'
 
 /**
@@ -109,6 +110,7 @@ type SeoPage = {
 	image: string
 	imageAlt: string
 	storageKeys: string[]
+	hasSubpages?: boolean
 	structuredData: (base: string) => object | undefined
 }
 type BuildModule = {
@@ -209,6 +211,7 @@ export const seoPlugin = (): Plugin => {
 				configFile: false,
 				logLevel: 'warn',
 				appType: 'custom',
+				define: buildDefines(),
 				server: { middlewareMode: true, hmr: false, ws: false },
 				resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 				plugins: [pwaRegisterStub()],
@@ -297,11 +300,13 @@ export const seoPlugin = (): Plugin => {
 						: 'User-agent: *\nDisallow: /\n',
 				})
 
-				// Netlify: each game's HTML for its landing page and saved games, then the SPA fallback.
+				// Netlify: each page's HTML, plus each game's for its saved games, then the SPA fallback.
 				const rewrites = pages
 					.filter((p) => p.path !== '/')
-					.flatMap((p) => [`${p.path} /${p.file} 200`, `${p.path}/* /${p.file} 200`])
-					.filter((rule) => !rule.startsWith('/about/'))
+					.flatMap((p) => [
+						`${p.path} /${p.file} 200`,
+						...(p.hasSubpages ? [`${p.path}/* /${p.file} 200`] : []),
+					])
 				this.emitFile({
 					type: 'asset',
 					fileName: '_redirects',

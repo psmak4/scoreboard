@@ -11,6 +11,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      Netlify Forms reads this at deploy time to set up the "contact" form; the
+      Contact page (src/routes/contact.tsx) posts to it with fetch. Keep its
+      fields in step with CONTACT_FIELDS in src/lib/contact.ts.
+    -->
+    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="topic" />
+      <input name="game" />
+      <textarea name="message"></textarea>
+      <input name="email" />
+      <input name="bot-field" />
+    </form>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
