@@ -48,7 +48,7 @@ const SiteFooter = () => {
 				<div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
 					<div className="col-span-2 sm:col-span-4">
 						<p className="font-heading text-3xl">Scoreboard</p>
-						<p className="mt-1 max-w-md font-bold text-muted-foreground">
+						<p className="mt-1 font-bold text-muted-foreground">
 							Keep score, crown a winner, skip the pencil. Free, works offline,
 							nothing to sign up for.
 						</p>
