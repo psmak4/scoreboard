@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { cn, parseNumberInput } from '@/lib/utils'
 import { playerColor } from '@/lib/player-colors'
 import {
 	addHand,
@@ -38,7 +38,7 @@ type Params = {
 	className?: string
 }
 
-const toNumber = (s: string) => (s.trim() === '' ? NaN : Number(s))
+const toNumber = parseNumberInput
 
 /** "+2 to Team 2": what an outcome is worth, and to whom. */
 const outcomeEffect = (game: EuchreGame, caller: 0 | 1, outcome: EuchreOutcome) => {

@@ -72,7 +72,8 @@ const StatsCard = ({ stats, extra = [] }: { stats: GameStats; extra?: ExtraStat[
 						{biggestWin && (
 							<div className="col-span-2">
 								<Stat label="Biggest win">
-									{biggestWin.winner.name} by {biggestWin.margin.toLocaleString('en-US')}
+									{biggestWin.winner.name} by{' '}
+									{biggestWin.margin.toLocaleString('en-US')}
 									<span className="ml-1 font-sans text-sm font-extrabold text-muted-foreground">
 										{shortDate.format(biggestWin.createdAt)}
 									</span>

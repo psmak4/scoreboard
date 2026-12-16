@@ -1,10 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
-import {
-	GamesMenuLabel,
-	gamesMenuTriggerClass,
-	isOnGamePage,
-} from '@/components/games-menu-trigger'
+import GamesMenuLabel from '@/components/games-menu-label'
+import { gamesMenuTriggerClass, isOnGamePage } from '@/lib/games-menu'
 
 const loadPopup = () => import('@/components/games-menu-popup')
 const GamesMenuPopup = lazy(loadPopup)

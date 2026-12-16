@@ -1,5 +1,6 @@
 import { GIN } from '@/lib/round-games'
 import { getWinners, ginFinalTally, scorePlayers, type RoundGame } from '@/stores/round-game-store'
+import { oldestFirst } from '@/lib/game-summary'
 
 export type GinRivalry = {
 	/** The two players, the one with more wins first. */
@@ -23,8 +24,7 @@ export const computeGinStats = (games: Iterable<RoundGame>): GinStats => {
 	const pairs = new Map<string, { names: Map<string, string>; wins: Map<string, number> }>()
 
 	// Oldest first, so each name ends up spelled the way it was last entered.
-	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-	for (const game of oldestFirst) {
+	for (const game of oldestFirst(games)) {
 		const winners = getWinners(GIN, game)
 		if (winners.length !== 1 || game.players.length !== 2) continue
 

@@ -105,11 +105,14 @@ export const teamLabel = (team: Team) => {
  * A partnership of two saved players counts as the same team in the Hall of
  * fame whatever it's called, and whichever seat each partner took.
  */
-export const partnershipField = (team: Team) => {
-	const ids = team.profileIds
-	if (!ids?.[0] || !ids[1]) return {}
-	return { profileId: [ids[0], ids[1]].sort().join('+') }
-}
+export const partnershipField = (team: Team) => partnershipProfileField(team.profileIds)
+
+/**
+ * The Hall of fame id for two partners, when both are saved players: their
+ * ids sorted and joined, so either seating counts as the same partnership.
+ */
+export const partnershipProfileField = (ids: readonly (string | null | undefined)[] | undefined) =>
+	ids?.[0] && ids[1] ? { profileId: [ids[0], ids[1]].sort().join('+') } : {}
 
 /**
  * Checks new team and partner names and returns the two teams renamed.

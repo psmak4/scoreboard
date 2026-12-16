@@ -7,7 +7,7 @@ import {
 	seatTable,
 	type Seat,
 } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { type GameSummary, oldestFirst } from '@/lib/game-summary'
 
 export type GolfPlayer = {
 	id: string
@@ -222,8 +222,7 @@ export type GolfRecords = {
 export const getRecords = (games: Iterable<GolfGame>): GolfRecords => {
 	let bestHole: GolfRecords['bestHole'] = null
 	let holesPlayed = 0
-	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-	for (const game of oldestFirst) {
+	for (const game of oldestFirst(games)) {
 		holesPlayed += game.holesPlayed
 		for (let hole = 0; hole < game.holesPlayed; hole++) {
 			for (const { name, colorIndex, scores } of game.players) {

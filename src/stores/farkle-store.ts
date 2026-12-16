@@ -8,7 +8,7 @@ import {
 	seatTable,
 	type Seat,
 } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { type GameSummary, oldestFirst, newestFirst } from '@/lib/game-summary'
 
 export type FarklePlayer = {
 	id: string
@@ -81,9 +81,7 @@ export const deleteGame = store.deleteGame
 
 /** The rules of the newest saved game, so a table's house rules carry over. */
 const lastRules = (): FarkleRules => {
-	const newest = [...useFarkleStore.getState().games.values()].sort(
-		(a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
-	)[0]
+	const newest = newestFirst(useFarkleStore.getState().games.values())[0]
 	if (!newest) return { ...DEFAULT_RULES }
 	const { targetScore, minToBoard, farklePenalty } = newest
 	return { targetScore, minToBoard, farklePenalty }
@@ -354,8 +352,7 @@ export type FarkleRecords = {
 export const getRecords = (games: Iterable<FarkleGame>): FarkleRecords => {
 	let bestTurn: FarkleRecords['bestTurn'] = null
 	let farkles = 0
-	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-	for (const game of oldestFirst) {
+	for (const game of oldestFirst(games)) {
 		for (const turn of game.turns) {
 			if (turn.points === 0) {
 				farkles += 1

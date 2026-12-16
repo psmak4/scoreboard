@@ -90,3 +90,45 @@ describe('playAgainTable', () => {
 		])
 	})
 })
+
+describe('createGameStore and saves from other versions', () => {
+	const saved = (version: number, games: unknown = { __type: 'Map', value: [] }) =>
+		JSON.stringify({ state: { games }, version })
+
+	it("leaves a newer version's save alone, even after a change here", async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		const { useSaveStatus } = await import('@/lib/save-status')
+		const newer = saved(3, {
+			__type: 'Map',
+			value: [['g1', { id: 'g1', createdAt: '2026-12-01T19:00:00.000Z', shape: 'new' }]],
+		})
+		localStorage.setItem('test-newer-games', newer)
+
+		const store = createGameStore<TestGame>({ name: 'test-newer-games', version: 2 })
+		expect(store.useStore.getState().games.size).toBe(0)
+		expect(useSaveStatus.getState().newer.has('test-newer-games')).toBe(true)
+
+		store.addGame({ done: false })
+		expect(localStorage.getItem('test-newer-games')).toBe(newer)
+	})
+
+	it('keeps a copy of an older save before migrating it', () => {
+		const old = saved(1)
+		localStorage.setItem('test-older-games', old)
+		createGameStore<TestGame>({
+			name: 'test-older-games',
+			version: 2,
+			migrate: (state) => state as never,
+		})
+		expect(localStorage.getItem('test-older-games:v1')).toBe(old)
+		expect(JSON.parse(localStorage.getItem('test-older-games')!).version).toBe(2)
+	})
+
+	it('keeps a copy of a save that has no games list before starting over', () => {
+		const odd = JSON.stringify({ state: { games: [] }, version: 1 })
+		localStorage.setItem('test-odd-games', odd)
+		const store = createGameStore<TestGame>({ name: 'test-odd-games', version: 1 })
+		store.addGame({ done: false })
+		expect(localStorage.getItem('test-odd-games:unreadable')).toBe(odd)
+	})
+})

@@ -1,11 +1,8 @@
 import { Menu } from '@base-ui/react/menu'
 import { ArrowRightIcon } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
-import {
-	GamesMenuLabel,
-	gamesMenuTriggerClass,
-	isOnGamePage,
-} from '@/components/games-menu-trigger'
+import GamesMenuLabel from '@/components/games-menu-label'
+import { gamesMenuTriggerClass, isOnGamePage } from '@/lib/games-menu'
 import { GAME_CATEGORIES, GAMES } from '@/lib/games'
 
 type Props = {

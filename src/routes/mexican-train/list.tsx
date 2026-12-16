@@ -10,6 +10,7 @@ import {
 	useMexicanTrainStore,
 	type MexicanTrainSetup,
 } from '@/stores/mexican-train-store'
+import { lastGameWith } from '@/lib/game-summary'
 
 const Holder = ({ name, colorIndex, text }: { name: string; colorIndex: number; text: string }) => (
 	<span className="inline-flex items-center gap-1.5">
@@ -27,9 +28,7 @@ const MexicanTrainList = ({ game, view }: GameListProps) => {
 
 	// A rematch plays the same way: the set, rounds and double-blank rule of the table's last game.
 	const lastSetup = (playerIds: string[]): MexicanTrainSetup | undefined => {
-		const last = [...games.values()]
-			.filter((g) => g.players.some((p) => playerIds.includes(p.id)))
-			.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]
+		const last = lastGameWith(games.values(), playerIds)
 		return (
 			last && {
 				highestDouble: last.highestDouble,

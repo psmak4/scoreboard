@@ -1,4 +1,3 @@
-import { ChevronDownIcon } from 'lucide-react'
 import { GAMES } from '@/lib/games'
 import { cn } from '@/lib/utils'
 
@@ -14,14 +13,3 @@ export const gamesMenuTriggerClass = (isOnGame: boolean) =>
 			? 'border-ink bg-sun shadow-[3px_3px_0_var(--ink)]'
 			: 'border-transparent hover:bg-ink/8',
 	)
-
-export const GamesMenuLabel = () => (
-	<>
-		Games
-		<ChevronDownIcon
-			className="size-4 transition-transform in-data-popup-open:rotate-180"
-			strokeWidth={3}
-			aria-hidden="true"
-		/>
-	</>
-)

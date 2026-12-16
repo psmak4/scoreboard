@@ -16,6 +16,7 @@ import { addHole, type GolfGame } from '@/stores/golf-store'
 import { playerColor } from '@/lib/player-colors'
 import { PlusIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { parseNumberInput } from '@/lib/utils'
 
 type Params = {
 	game: GolfGame
@@ -43,7 +44,7 @@ const AddHoleDialog = ({ game, disabled = false, className }: Params) => {
 	const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
 
-		const parsed = scores.map((s) => (s.trim() === '' ? NaN : Number(s)))
+		const parsed = scores.map(parseNumberInput)
 		if (parsed.some((s) => !Number.isInteger(s))) {
 			setError('Enter a whole-number score for every player.')
 			return

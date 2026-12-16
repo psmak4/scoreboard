@@ -58,3 +58,13 @@ export function applyUpdate(
 	timer = setTimeout(reloadOnce, timeoutMs)
 	waiting.postMessage({ type: 'SKIP_WAITING' })
 }
+
+let registration: ServiceWorkerRegistration | undefined
+
+/** Remembers the app's service worker registration, so anything can reload into a waiting update. */
+export const setUpdateRegistration = (value: ServiceWorkerRegistration | undefined) => {
+	registration = value
+}
+
+/** Reloads into the newest version: the waiting one if there is one, else just reloads. */
+export const reloadToLatest = () => applyUpdate(registration)

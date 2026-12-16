@@ -10,15 +10,14 @@ import {
 	useHeartsStore,
 	type HeartsSetup,
 } from '@/stores/hearts-store'
+import { lastGameWith } from '@/lib/game-summary'
 
 const HeartsList = ({ game, view }: GameListProps) => {
 	const games = useHeartsStore((state) => state.games)
 
 	// A rematch keeps the table's house rules: the target, the moon rule and the jack.
 	const lastSetup = (playerIds: string[]): HeartsSetup | undefined =>
-		[...games.values()]
-			.filter((g) => g.players.some((p) => playerIds.includes(p.id)))
-			.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]
+		lastGameWith(games.values(), playerIds)
 
 	const { moonShooter, moonShots, handsPlayed } = getRecords(games.values())
 	const extraStats: ExtraStat[] = []
