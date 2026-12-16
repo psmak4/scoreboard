@@ -314,7 +314,7 @@ const AboutPage = () => (
 			>
 				Let us know
 			</a>
-			. Built with React, Vite and Tailwind CSS.
+			.
 		</p>
 	</div>
 )
