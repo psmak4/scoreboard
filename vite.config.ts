@@ -47,13 +47,15 @@ export default defineConfig({
       workbox: {
         // woff2 only: every browser that runs service workers reads woff2, so
         // the .woff fallbacks would just be dead weight in the cache.
+        // Only the Latin subsets, though: the Cyrillic and Vietnamese ones still
+        // load online if a name needs them, but aren't worth caching everywhere.
         // Every page's HTML is cached: home, About and each game's landing
         // page come prerendered (see src/lib/prerender.ts), and Workbox serves
         // /nertz from nertz.html on its own. Other routes (a saved game at
         // /nertz/<id>) fall back to index.html, which the app renders over.
         // The og/ sharing images are for link previews, not the app, so they
         // stay out of the cache.
-        globPatterns: ['*.html', '**/*.{js,css,svg,png,woff2,webmanifest}'],
+        globPatterns: ['*.html', '**/*.{js,css,svg,png,webmanifest}', '**/*-latin-*.woff2'],
         globIgnores: ['og/**'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
