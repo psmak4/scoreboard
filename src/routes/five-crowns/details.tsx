@@ -3,6 +3,7 @@ import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import RoundDialog from '@/components/five-crowns/round-dialog'
 import RoundsDialog from '@/components/five-crowns/rounds-dialog'
@@ -21,6 +22,7 @@ import {
 	useFiveCrownsStore,
 	wildName,
 	type FiveCrownsGame,
+	playAgain,
 } from '@/stores/five-crowns-store'
 import { useParams } from 'react-router'
 
@@ -139,6 +141,11 @@ const FiveCrownsDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/five-crowns"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players and rounds, fresh scores."
+					/>
 				</div>
 			)}
 

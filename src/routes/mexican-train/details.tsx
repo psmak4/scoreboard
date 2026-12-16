@@ -3,6 +3,7 @@ import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import { EngineDouble } from '@/components/mexican-train/domino'
 import { AddRoundDialog, EditRoundDialog } from '@/components/mexican-train/round-dialogs'
@@ -18,6 +19,7 @@ import {
 	getWinners,
 	useMexicanTrainStore,
 	type MexicanTrainGame,
+	playAgain,
 } from '@/stores/mexican-train-store'
 import { useParams } from 'react-router'
 
@@ -129,6 +131,11 @@ const MexicanTrainDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/mexican-train"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players and set, fresh scores."
+					/>
 				</div>
 			)}
 

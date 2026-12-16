@@ -3,6 +3,7 @@ import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import BonusDialog from '@/components/yahtzee/bonus-dialog'
 import ScoreBoxDialog from '@/components/yahtzee/score-box-dialog'
@@ -24,6 +25,7 @@ import {
 	type Category,
 	type CategoryId,
 	type YahtzeePlayer,
+	playAgain,
 } from '@/stores/yahtzee-store'
 import { useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
@@ -191,6 +193,11 @@ const YahtzeeDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/yahtzee"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players, fresh score cards."
+					/>
 				</div>
 			)}
 

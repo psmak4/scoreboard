@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
 	addGame,
+	playAgain,
 	addPlayer,
 	addRound,
 	deleteGame,
@@ -158,5 +159,25 @@ describe('Nertz store', () => {
 		const done = summarizeGame(game(id))
 		expect(done.winnerIds).toEqual([game(id).players[0].id])
 		expect(done.players.map((p) => p.score)).toEqual([104, 20])
+	})
+})
+
+describe('Nertz play again', () => {
+	it('seats the same table with the same target, scores cleared, and marks the win', () => {
+		const id = addGame()
+		addPlayer({ name: 'Ann', colorIndex: 5 }, id)
+		addPlayer('Bob', id)
+		setTargetScore(20, id)
+		addRound([25, 3], id)
+		expect(game(id).completedAt).toBeInstanceOf(Date)
+
+		const next = playAgain(id)!
+		expect(next).not.toBe(id)
+		expect(game(next)).toMatchObject({ rounds: 0, targetScore: 20 })
+		expect(game(next).completedAt).toBeUndefined()
+		expect(game(next).players.map((p) => [p.name, p.colorIndex, p.total])).toEqual(
+			game(id).players.map((p) => [p.name, p.colorIndex, 0]),
+		)
+		expect(game(next).players[0].id).not.toBe(game(id).players[0].id)
 	})
 })

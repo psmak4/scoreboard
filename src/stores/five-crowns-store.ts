@@ -1,4 +1,12 @@
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 export type FiveCrownsPlayer = {
@@ -17,6 +25,10 @@ export type FiveCrownsPlayer = {
 export type FiveCrownsGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	/** Cards dealt in the first round, which also makes that rank wild (3 = 3s wild). */
 	firstCards: number
 	/**
@@ -77,6 +89,7 @@ const withTotals = (players: FiveCrownsPlayer[]) =>
 const store = createGameStore<FiveCrownsGame>({
 	name: 'scoreboard-five-crowns-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, updateGame } = store
 
@@ -102,6 +115,21 @@ export const addGame = (table: readonly Seat[] = [], setup: RoundSetup = FULL_GA
 		roundsPlayed: 0,
 		players: seatTable(table).map((p) => ({ ...p, scores: [], total: 0 })),
 	})
+}
+
+/**
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept) and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	return (
+		game &&
+		addGame(playAgainTable(game.players), {
+			firstCards: game.firstCards,
+			lastCards: game.lastCards,
+		})
+	)
 }
 
 export const isGameOver = (game: FiveCrownsGame) =>
@@ -243,7 +271,7 @@ export const summarizeGame = (game: FiveCrownsGame): GameSummary => {
 	const next = currentRound(game)
 	return {
 		id: game.id,
-		createdAt: game.createdAt,
+		...gameTimes(game),
 		players: game.players.map(({ id, name, colorIndex, profileId, total }) => ({
 			id,
 			name,

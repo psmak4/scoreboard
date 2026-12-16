@@ -6,6 +6,7 @@ import EditHoleDialog from '@/components/golf/edit-hole-dialog'
 import HoleCountDialog from '@/components/golf/hole-count-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import { cn } from '@/lib/utils'
 import { joinNames, ordinal, playerColor, rankByLowestTotal } from '@/lib/player-colors'
@@ -15,6 +16,7 @@ import {
 	getWinners,
 	useGolfStore,
 	type GolfGame,
+	playAgain,
 } from '@/stores/golf-store'
 import { useParams } from 'react-router'
 
@@ -104,6 +106,11 @@ const GolfDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/golf"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players and course, fresh scores."
+					/>
 				</div>
 			)}
 

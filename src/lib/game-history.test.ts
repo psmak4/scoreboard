@@ -18,6 +18,7 @@ const player = (id: string, name: string, profileId?: string): SummaryPlayer => 
 const summary = (day: number, players: SummaryPlayer[], winnerIds: string[] = []): GameSummary => ({
 	id: `game-${day}`,
 	createdAt: new Date(2026, 11, day),
+	updatedAt: new Date(2026, 11, day),
 	players,
 	winnerIds,
 	progress: '',

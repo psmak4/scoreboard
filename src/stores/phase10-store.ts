@@ -1,4 +1,12 @@
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 /** The ten phases, in order, as printed on the official Mattel rules. */
@@ -40,6 +48,10 @@ export type Phase10Player = {
 export type Phase10Game = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	rounds: number
 	players: Phase10Player[]
 	/**
@@ -63,6 +75,7 @@ const STORE_VERSION = 1
 const store = createGameStore<Phase10Game>({
 	name: 'scoreboard-phase10-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, saveGame } = store
 
@@ -178,6 +191,15 @@ export const addGame = (table: readonly Seat[] = []) =>
 		players: seatTable(table).map((p) => ({ ...p, results: [] })),
 		tiebreakWinnerId: null,
 	})
+
+/**
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept) and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	return game && addGame(playAgainTable(game.players))
+}
 
 export const addPlayer = (seat: string | Seat, id: string) => {
 	const game = getGame(id)
@@ -308,7 +330,7 @@ export const summarizeGame = (game: Phase10Game): GameSummary => {
 	const outcome = getOutcome(game)
 	return {
 		id: game.id,
-		createdAt: game.createdAt,
+		...gameTimes(game),
 		players: rankPlayers(game).map(({ player, rank }) => ({
 			id: player.id,
 			name: player.name,

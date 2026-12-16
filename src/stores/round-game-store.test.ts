@@ -3,6 +3,7 @@ import { roundGameRecords } from '@/components/round-game/records'
 import { GIN, ROUND_GAMES, RUMMIKUB, RUMMY, UNO, scoreRound } from '@/lib/round-games'
 import {
 	addGame,
+	playAgain,
 	addPlayer,
 	addRound,
 	canAddPlayer,
@@ -199,5 +200,16 @@ describe('landing page', () => {
 		expect(records.map((r) => r.label)).toEqual(['Biggest round', 'Rounds played'])
 		expect(records[1].value).toBe(1)
 		expect(roundGameRecords(RUMMIKUB, [])).toEqual([])
+	})
+})
+
+describe('Round game play again', () => {
+	it('keeps the players and the goal', () => {
+		const id = addGame(UNO, [{ name: 'Ann' }, { name: 'Bob' }])
+		setGoal(UNO, 200, id)
+		const next = playAgain(UNO, id)!
+		expect(game(UNO, next).goal).toBe(200)
+		expect(game(UNO, next).players.map((p) => p.name)).toEqual(['Ann', 'Bob'])
+		expect(game(UNO, next).rounds).toEqual([])
 	})
 })

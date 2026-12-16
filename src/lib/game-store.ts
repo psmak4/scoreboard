@@ -3,12 +3,22 @@ import { persist, type PersistOptions } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
 import { mapAndDateStorage } from '@/lib/persist-storage'
 import { requestPersistentStorage } from '@/lib/persistent-storage'
+import { withCurrentName } from '@/lib/current-names'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
+import { useRosterStore } from '@/stores/roster-store'
 
 /** What every saved game has, whatever it is. */
 export type BaseGame = {
 	id: string
 	createdAt: Date
+	/**
+	 * When it was last changed: a score entered, fixed or removed, a player
+	 * added, a rule changed. Lists sort by it, so a game picked back up comes
+	 * first. Games saved before it existed start with `createdAt`.
+	 */
+	updatedAt: Date
+	/** When it was won. Cleared if the win is undone (say, the last round deleted). */
+	completedAt?: Date
 }
 
 /** The persisted state of every game store: its saved games, by id. */
@@ -22,7 +32,26 @@ type GameStoreOptions<G extends BaseGame> = {
 	/** Bump this and extend `migrate` whenever the saved shape changes. */
 	version: number
 	migrate?: PersistOptions<GamesState<G>>['migrate']
+	/**
+	 * True once the game has a winner, so saving it can stamp `completedAt`.
+	 * Pass an arrow (`(game) => isGameOver(game)`): it's only called on save.
+	 */
+	isFinished?: (game: G) => boolean
 }
+
+/**
+ * Fills in what older saves don't have: `updatedAt` starts as `createdAt`.
+ * `completedAt` is left out; summaries fall back to `updatedAt` for it.
+ */
+export const withTimestamps = <G extends BaseGame>(game: G): G =>
+	game.updatedAt instanceof Date ? game : { ...game, updatedAt: game.createdAt }
+
+/** The timestamps a game's summary carries. */
+export const gameTimes = (game: BaseGame) => ({
+	createdAt: game.createdAt,
+	updatedAt: game.updatedAt ?? game.createdAt,
+	...(game.completedAt ? { completedAt: game.completedAt } : {}),
+})
 
 /**
  * A saved-games store for one game, persisted to localStorage, plus the
@@ -33,6 +62,7 @@ export const createGameStore = <G extends BaseGame>({
 	name,
 	version,
 	migrate,
+	isFinished,
 }: GameStoreOptions<G>) => {
 	const useStore = create<GamesState<G>>()(
 		persist(() => ({ games: new Map<string, G>() }), {
@@ -40,15 +70,38 @@ export const createGameStore = <G extends BaseGame>({
 			version,
 			...(migrate ? { migrate } : {}),
 			storage: mapAndDateStorage<GamesState<G>>(),
+			merge: (persisted, current) => {
+				const games = (persisted as Partial<GamesState<G>> | undefined)?.games
+				if (!(games instanceof Map)) return current
+				return {
+					...current,
+					games: new Map([...games].map(([id, game]) => [id, withTimestamps(game)])),
+				}
+			},
 		}),
 	)
 
 	const getGame = (id: string) => useStore.getState().games.get(id)
 
-	/** Saves `game`, replacing any saved game with the same id. */
+	/**
+	 * Saves `game`, replacing any saved game with the same id, stamped with the
+	 * time: `updatedAt` always, and `completedAt` when this save is the win.
+	 */
 	const saveGame = (game: G) => {
+		const now = new Date()
+		const stamped: G = { ...game, updatedAt: now }
+		if (isFinished) {
+			let finished = false
+			try {
+				finished = isFinished(stamped)
+			} catch {
+				// A game that can't be scored isn't over; keep it saved anyway.
+			}
+			if (finished) stamped.completedAt = game.completedAt ?? now
+			else delete stamped.completedAt
+		}
 		const games = new Map(useStore.getState().games)
-		games.set(game.id, game)
+		games.set(game.id, stamped)
 		useStore.setState({ games })
 		void requestPersistentStorage()
 	}
@@ -62,7 +115,8 @@ export const createGameStore = <G extends BaseGame>({
 
 	/** Starts a new game with a fresh id and today's date, and returns its id. */
 	const addGame = (fields: Omit<G, keyof BaseGame>) => {
-		const game = { id: uuidv4(), createdAt: new Date(), ...fields } as G
+		const now = new Date()
+		const game = { id: uuidv4(), createdAt: now, updatedAt: now, ...fields } as G
 		saveGame(game)
 		return game.id
 	}
@@ -144,4 +198,17 @@ export const seatTable = (table: readonly Seat[]) => {
 		})
 	}
 	return seated
+}
+
+/**
+ * The seats for playing a game again: the same players in the same order and
+ * colors, saved players under their current name (as the landing page's
+ * Rematch shows them).
+ */
+export const playAgainTable = (players: readonly SeatedPlayer[]): Seat[] => {
+	const roster = useRosterStore.getState().players
+	return players.map((player) => {
+		const { name, colorIndex, profileId } = withCurrentName(player, roster)
+		return { name, colorIndex, ...profileField(profileId) }
+	})
 }

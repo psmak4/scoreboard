@@ -2,11 +2,18 @@ import { describe, expect, it, vi } from 'vitest'
 import type { GameSummary } from '@/lib/game-summary'
 import { combineSavedGames, savedGames, summarizeAll } from '@/lib/saved-games'
 
-type Game = { id: string; createdAt: Date; broken?: boolean }
+type Game = { id: string; createdAt: Date; updatedAt: Date; broken?: boolean }
 
 const summarize = (game: Game): GameSummary => {
 	if (game.broken) throw new Error('bad save')
-	return { id: game.id, createdAt: game.createdAt, players: [], winnerIds: [], progress: '' }
+	return {
+		id: game.id,
+		createdAt: game.createdAt,
+		updatedAt: game.updatedAt,
+		players: [],
+		winnerIds: [],
+		progress: '',
+	}
 }
 
 const fakeStore = (games: Map<string, Game>) => {
@@ -22,9 +29,10 @@ const fakeStore = (games: Map<string, Game>) => {
 	}
 }
 
-const game = (id: string, day: number, broken = false): Game => ({
+const game = (id: string, day: number, broken = false, playedDay = day): Game => ({
 	id,
 	createdAt: new Date(2026, 11, day),
+	updatedAt: new Date(2026, 11, playedDay),
 	broken,
 })
 
@@ -35,6 +43,13 @@ describe('summarizeAll', () => {
 			(s) => s.id,
 		)
 		expect(ids).toEqual(['b', 'a'])
+	})
+
+	it('puts the game played last first, even if it was started earlier', () => {
+		const ids = summarizeAll([game('old', 1, false, 9), game('new', 5)], summarize).map(
+			(s) => s.id,
+		)
+		expect(ids).toEqual(['old', 'new'])
 	})
 })
 

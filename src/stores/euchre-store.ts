@@ -1,6 +1,7 @@
-import { createGameStore } from '@/lib/game-store'
+import { createGameStore, gameTimes } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 import {
+	copyTeams,
 	partnershipField,
 	renameTeams,
 	seatName,
@@ -33,6 +34,10 @@ export type EuchreHand =
 export type EuchreGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	teams: [EuchreTeam, EuchreTeam]
 	hands: EuchreHand[]
 	/** The game ends once a team reaches this many points. */
@@ -66,6 +71,7 @@ const STORE_VERSION = 1
 const store = createGameStore<EuchreGame>({
 	name: 'scoreboard-euchre-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, updateGame } = store
 
@@ -74,7 +80,7 @@ export const deleteGame = store.deleteGame
 
 const newestFirst = () =>
 	[...store.useStore.getState().games.values()].sort(
-		(a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+		(a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
 	)
 
 /** Finds a team by id in any saved game, newest game first. */
@@ -101,6 +107,24 @@ export const addGame = (table: readonly TableSeat[] = []) => {
 		scoring: { ...(earlier?.scoring ?? DEFAULT_SCORING) },
 		firstDealer: 0,
 	})
+}
+
+/**
+ * Starts a new game with this game's teams (same names, partners and colors)
+ * and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	return (
+		game &&
+		store.addGame({
+			teams: copyTeams(game.teams),
+			hands: [],
+			targetScore: game.targetScore,
+			scoring: { ...game.scoring },
+			firstDealer: 0,
+		})
+	)
 }
 
 /** The points each team got from one hand, in team order. */
@@ -182,7 +206,7 @@ export const summarizeGame = (game: EuchreGame): GameSummary => {
 
 	return {
 		id: game.id,
-		createdAt: game.createdAt,
+		...gameTimes(game),
 		players: standings.map(({ team, total }) => ({
 			id: team.id,
 			name: teamLabel(team),

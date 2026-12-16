@@ -18,7 +18,7 @@ const HeartsList = ({ game, view }: GameListProps) => {
 	const lastSetup = (playerIds: string[]): HeartsSetup | undefined =>
 		[...games.values()]
 			.filter((g) => g.players.some((p) => playerIds.includes(p.id)))
-			.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]
+			.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]
 
 	const { moonShooter, moonShots, handsPlayed } = getRecords(games.values())
 	const extraStats: ExtraStat[] = []

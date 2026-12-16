@@ -1,4 +1,12 @@
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 export type HeartsPlayer = {
@@ -23,6 +31,10 @@ export type MoonRule = 'others-add' | 'shooter-subtracts'
 export type HeartsGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	/** How many hands have been scored so far. */
 	hands: number
 	/** Who shot the moon each hand (`moons[i]` is hand i + 1), or null. Only for the records. */
@@ -70,6 +82,7 @@ const withTotals = (players: HeartsPlayer[]) =>
 const store = createGameStore<HeartsGame>({
 	name: 'scoreboard-hearts-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, updateGame } = store
 
@@ -86,6 +99,22 @@ export const addGame = (table: readonly Seat[] = [], setup: HeartsSetup = DEFAUL
 		moonRule: setup.moonRule,
 		jackOfDiamonds: setup.jackOfDiamonds,
 	})
+
+/**
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept) and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	return (
+		game &&
+		addGame(playAgainTable(game.players), {
+			targetScore: game.targetScore,
+			moonRule: game.moonRule,
+			jackOfDiamonds: game.jackOfDiamonds,
+		})
+	)
+}
 
 /**
  * Once anyone reaches the target, the lowest total wins. A tie for the lowest
@@ -262,7 +291,7 @@ export const setRules = (setup: HeartsSetup, id: string) => {
 /** The landing page's view of a game: totals, who won and how far along it is. */
 export const summarizeGame = (game: HeartsGame): GameSummary => ({
 	id: game.id,
-	createdAt: game.createdAt,
+	...gameTimes(game),
 	players: game.players.map(({ id, name, colorIndex, profileId, total }) => ({
 		id,
 		name,

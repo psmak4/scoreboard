@@ -19,7 +19,7 @@ import type { Profile } from '@/stores/roster-store'
 
 type Props = {
 	game: GameEntry
-	/** Every saved game, newest first, with saved players under their current names. */
+	/** Every saved game, most recently played first, with saved players under their current names. */
 	summaries: GameSummary[]
 	lowWins: boolean
 	roster: Map<string, Profile>
@@ -47,7 +47,7 @@ const HistoryRow = ({
 						to={`${path}/${summary.id}`}
 						className="font-heading text-lg tracking-wide outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-ring/60"
 					>
-						{gameDateFormat.format(summary.createdAt)}
+						{gameDateFormat.format(summary.updatedAt)}
 					</Link>
 					<span className="text-xs font-extrabold">
 						<StatusBadge summary={summary} />
@@ -133,7 +133,7 @@ const HistoryList = ({
 }
 
 /**
- * Every saved game of one kind, newest first, at /<game>/games: compact rows,
+ * Every saved game of one kind, most recently played first, at /<game>/games: compact rows,
  * filters for in progress or finished and for who played, more as you scroll.
  * The filters live in the URL so Back from a game returns to the same view.
  */
@@ -179,7 +179,7 @@ const GameHistory = ({ game, summaries, lowWins, roster, onDeleteGame }: Props) 
 						{summaries.length === 1
 							? 'One saved game'
 							: `${summaries.length} saved games`}
-						, newest first.
+						, most recently played first.
 					</p>
 				</div>
 				<Art className="hidden w-24 shrink-0 sm:block" />

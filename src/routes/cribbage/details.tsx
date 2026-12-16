@@ -3,6 +3,7 @@ import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import EditPegDialog from '@/components/cribbage/edit-peg-dialog'
 import PegBoard from '@/components/cribbage/peg-board'
@@ -20,6 +21,7 @@ import {
 	undoLastPeg,
 	useCribbageStore,
 	type CribbageGame,
+	playAgain,
 } from '@/stores/cribbage-store'
 import { Undo2Icon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -138,6 +140,11 @@ const CribbageDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/cribbage"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players, fresh board."
+					/>
 				</div>
 			)}
 

@@ -117,7 +117,7 @@ const GameLanding = <G extends BaseGame>({
 									Pick up where you left off
 								</p>
 								<h2 id="continue-heading" className="text-2xl">
-									{gameDateFormat.format(inProgress.createdAt)}
+									{gameDateFormat.format(inProgress.updatedAt)}
 								</h2>
 								<div className="mt-1 text-sm font-extrabold">
 									<StatusBadge summary={inProgress} />
@@ -193,7 +193,7 @@ const GameLanding = <G extends BaseGame>({
 											to={`${path}/${summary.id}`}
 											className="block font-heading text-xl tracking-wide outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-ring/60"
 										>
-											{gameDateFormat.format(summary.createdAt)}
+											{gameDateFormat.format(summary.updatedAt)}
 										</Link>
 										<div className="text-sm font-extrabold">
 											<StatusBadge summary={summary} />

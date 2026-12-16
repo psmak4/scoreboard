@@ -1,4 +1,12 @@
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 export type GolfPlayer = {
@@ -17,6 +25,10 @@ export type GolfPlayer = {
 export type GolfGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	/** How many holes (hands) have been scored so far. */
 	holesPlayed: number
 	/** How many holes the game lasts; the game ends once this many are scored. */
@@ -45,6 +57,7 @@ const withTotals = (players: GolfPlayer[]) =>
 const store = createGameStore<GolfGame>({
 	name: 'scoreboard-golf-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, updateGame } = store
 
@@ -58,6 +71,15 @@ export const addGame = (table: readonly Seat[] = [], holeCount = DEFAULT_HOLE_CO
 		holeCount,
 		players: seatTable(table).map((p) => ({ ...p, scores: [], total: 0 })),
 	})
+
+/**
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept) and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	return game && addGame(playAgainTable(game.players), game.holeCount)
+}
 
 export const isGameOver = (game: GolfGame) =>
 	game.players.length > 0 && game.holesPlayed >= game.holeCount
@@ -174,7 +196,7 @@ export const setHoleCount = (holeCount: number, id: string) => {
 /** The landing page's view of a game: totals, who won and how far along it is. */
 export const summarizeGame = (game: GolfGame): GameSummary => ({
 	id: game.id,
-	createdAt: game.createdAt,
+	...gameTimes(game),
 	players: game.players.map(({ id, name, colorIndex, profileId, total }) => ({
 		id,
 		name,

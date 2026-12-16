@@ -138,6 +138,7 @@ describe('Hall of fame with saved players', () => {
 		return {
 			id: `g${day}`,
 			createdAt: new Date(2026, 11, day),
+			updatedAt: new Date(2026, 11, day),
 			players: seated,
 			winnerIds: [seated[winner].id],
 			progress: '',

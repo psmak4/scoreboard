@@ -1,7 +1,8 @@
 import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, profileField, type Seat } from '@/lib/game-store'
+import { createGameStore, gameTimes, profileField, type Seat } from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
-import { findProfileByName } from '@/stores/roster-store'
+import { withCurrentName } from '@/lib/current-names'
+import { findProfileByName, useRosterStore } from '@/stores/roster-store'
 
 /**
  * How the table plays: four players as two partnerships (the classic game),
@@ -59,6 +60,10 @@ export type CanastaHand = SideHand[]
 export type CanastaGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	format: CanastaFormat
 	sides: CanastaSide[]
 	hands: CanastaHand[]
@@ -105,6 +110,7 @@ const STORE_VERSION = 1
 const store = createGameStore<CanastaGame>({
 	name: 'scoreboard-canasta-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, updateGame } = store
 
@@ -128,7 +134,7 @@ type TableSeat = { id: string } & Partial<Seat>
 
 const findSide = (id: string) =>
 	[...store.useStore.getState().games.values()]
-		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+		.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
 		.flatMap((g) => g.sides.map((side) => ({ side, format: g.format })))
 		.find(({ side }) => side.id === id)
 
@@ -203,6 +209,23 @@ export const addGame = (table: readonly TableSeat[] = []) => {
 		sides: defaultSides('partners'),
 		hands: [],
 		targetScore: DEFAULT_TARGET_SCORE,
+	})
+}
+
+/**
+ * Starts a new game with this game's sides (same format, names, partners and
+ * colors) and target, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	if (!game) return undefined
+	const roster = useRosterStore.getState().players
+	return store.addGame({
+		format: game.format,
+		// A single player picked from Players shows under their current name.
+		sides: game.sides.map((side) => withCurrentName(copySide(side), roster)),
+		hands: [],
+		targetScore: game.targetScore,
 	})
 }
 
@@ -330,7 +353,7 @@ export const summarizeGame = (game: CanastaGame): GameSummary => {
 
 	return {
 		id: game.id,
-		createdAt: game.createdAt,
+		...gameTimes(game),
 		players: standings.map(({ side, total }) => ({
 			id: side.id,
 			name: sideLabel(side),

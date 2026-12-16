@@ -5,6 +5,7 @@ import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import EditTurnDialog from '@/components/farkle/edit-turn-dialog'
 import RulesDialog from '@/components/farkle/rules-dialog'
@@ -19,6 +20,7 @@ import {
 	type FarkleGame,
 	type FarkleTally,
 	type TurnResult,
+	playAgain,
 } from '@/stores/farkle-store'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
@@ -132,6 +134,11 @@ const FarkleDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/farkle"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players and house rules, fresh scores."
+					/>
 				</div>
 			)}
 

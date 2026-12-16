@@ -18,6 +18,7 @@ const player = (id: string, score: number, name = id): SummaryPlayer => ({
 const summary = (day: number, players: SummaryPlayer[], winnerIds: string[] = []): GameSummary => ({
 	id: `game-${day}`,
 	createdAt: new Date(2026, 11, day),
+	updatedAt: new Date(2026, 11, day),
 	players,
 	winnerIds,
 	progress: '',
@@ -79,6 +80,7 @@ describe('ranked standings', () => {
 		const game: GameSummary = {
 			id: 'g',
 			createdAt: new Date(2026, 0, 1),
+			updatedAt: new Date(2026, 0, 1),
 			players: ranked,
 			winnerIds: ['a'],
 			progress: '',

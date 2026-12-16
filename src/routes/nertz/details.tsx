@@ -6,6 +6,7 @@ import EditRoundDialog from '@/components/nertz/edit-round-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import TargetScoreDialog from '@/components/nertz/target-score-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import { ordinal, playerColor, rankByTotal } from '@/lib/player-colors'
 import {
@@ -15,6 +16,7 @@ import {
 	isTiedAtTarget,
 	useNertzStore,
 	type NertzGame,
+	playAgain,
 } from '@/stores/nertz-store'
 import { useParams } from 'react-router'
 
@@ -92,6 +94,11 @@ const NertzDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/nertz"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players and target, fresh scores."
+					/>
 				</div>
 			)}
 

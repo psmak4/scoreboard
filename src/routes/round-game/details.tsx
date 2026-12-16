@@ -3,6 +3,7 @@ import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import GoalDialog from '@/components/round-game/goal-dialog'
 import RoundDialog from '@/components/round-game/round-dialog'
@@ -18,6 +19,7 @@ import {
 	roundGameStore,
 	scorePlayers,
 	type ScoredPlayer,
+	playAgain,
 } from '@/stores/round-game-store'
 import { StarIcon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -173,6 +175,7 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain path={config.path} onPlayAgain={() => playAgain(config, game.id)} />
 				</div>
 			)}
 

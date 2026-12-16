@@ -6,6 +6,7 @@ import ErrorScreen from '@/components/error-screen'
 import GamesMenu from '@/components/games-menu'
 import Logo from '@/components/logo'
 import PageLoading from '@/components/page-loading'
+import SaveWarning from '@/components/save-warning'
 import UpdatePrompt from '@/components/update-prompt'
 import { GAMES } from '@/lib/games'
 import { rawGameData, savedDataForPath } from '@/lib/raw-game-data'
@@ -63,6 +64,7 @@ const RootLayout = () => {
 					</div>
 				</nav>
 			</header>
+			<SaveWarning />
 			<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
 				{/* A crash shows an error screen for this page only; moving to another page starts fresh. */}
 				<ErrorBoundary key={pathname} fallback={(error) => <PageError error={error} />}>
