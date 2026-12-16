@@ -2,7 +2,7 @@ import BackLink from '@/components/game/back-link'
 import GameNotFound from '@/components/game/game-not-found'
 import HandDialog from '@/components/canasta/hand-dialog'
 import SetupDialog from '@/components/canasta/setup-dialog'
-import TargetScoreDialog from '@/components/canasta/target-score-dialog'
+import TargetScoreDialog from '@/components/game/target-score-dialog'
 import Confetti from '@/components/game/confetti'
 import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
@@ -18,6 +18,9 @@ import {
 	type CanastaSide,
 	playAgain,
 	summarizeGame,
+	MAX_TARGET_SCORE,
+	MIN_TARGET_SCORE,
+	setTargetScore,
 } from '@/stores/canasta-store'
 import { Fragment } from 'react'
 import { useParams } from 'react-router'
@@ -77,7 +80,15 @@ const CanastaDetails = () => {
 								: `${handCount} ${handCount === 1 ? 'hand' : 'hands'} played`}
 					</span>
 					<SetupDialog game={game} />
-					<TargetScoreDialog game={game} />
+					<TargetScoreDialog
+						targetScore={game.targetScore}
+						min={MIN_TARGET_SCORE}
+						max={MAX_TARGET_SCORE}
+						step={5}
+						presets={[2500, 5000, 7500, 10000]}
+						description="The game ends after the hand where a side reaches this. Higher score wins."
+						onSave={(target) => setTargetScore(target, game.id)}
+					/>
 				</div>
 			</div>
 

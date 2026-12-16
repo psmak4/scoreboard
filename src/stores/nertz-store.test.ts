@@ -13,6 +13,7 @@ import {
 	setTargetScore,
 	summarizeGame,
 	useNertzStore,
+	scorePlayers,
 } from '@/stores/nertz-store'
 
 const game = (id: string) => useNertzStore.getState().games.get(id)!
@@ -52,13 +53,13 @@ describe('Nertz store', () => {
 		addRound([10], id)
 		addPlayer('Bob', id)
 		addRound([5, 7], id)
-		expect(game(id).players.map((p) => [p.scores, p.total])).toEqual([
+		expect(scorePlayers(game(id)).map((p) => [p.scores, p.total])).toEqual([
 			[[10, 5], 15],
 			[[null, 7], 7],
 		])
 
 		editRound(1, [20, null], id)
-		expect(game(id).players[0].total).toBe(25)
+		expect(scorePlayers(game(id))[0].total).toBe(25)
 		deleteRound(1, id)
 		expect(game(id).rounds).toBe(1)
 		expect(game(id).players.map((p) => p.scores)).toEqual([[5], [7]])
@@ -128,10 +129,54 @@ describe('Nertz store', () => {
 		const old = game('old')
 		expect(old.createdAt).toBeInstanceOf(Date)
 		expect(old.players.every((p) => typeof p.id === 'string' && p.id.length > 0)).toBe(true)
-		expect(old.players.map((p) => [p.scores, p.total, p.colorIndex])).toEqual([
+		expect(scorePlayers(old).map((p) => [p.scores, p.total, p.colorIndex])).toEqual([
 			[[10, 20], 30, 0],
 			[[null, 7], 7, 1],
 		])
+		// Totals are worked out now, not saved.
+		expect(old.players.some((p) => 'total' in p)).toBe(false)
+	})
+
+	it('drops the saved totals from a v2 save, keeping the scores', async () => {
+		localStorage.setItem(
+			'scoreboard-nertz-games',
+			JSON.stringify({
+				state: {
+					games: {
+						__type: 'Map',
+						value: [
+							[
+								'v2',
+								{
+									id: 'v2',
+									createdAt: '2026-12-01T00:00:00.000Z',
+									updatedAt: '2026-12-01T00:00:00.000Z',
+									rounds: 1,
+									targetScore: 100,
+									players: [
+										{
+											id: 'a',
+											name: 'Ann',
+											colorIndex: 0,
+											scores: [12],
+											total: 999,
+										},
+									],
+								},
+							],
+						],
+					},
+				},
+				version: 2,
+			}),
+		)
+		await useNertzStore.persist.rehydrate()
+
+		const saved = game('v2')
+		expect('total' in saved.players[0]).toBe(false)
+		expect(scorePlayers(saved)[0].total).toBe(12)
+		expect(JSON.parse(localStorage.getItem('scoreboard-nertz-games')!).version).toBe(3)
+		expect(localStorage.getItem('scoreboard-nertz-games:v2')).not.toBeNull()
 	})
 
 	it('seats the same table for a rematch, with fresh ids and no scores', () => {
@@ -139,12 +184,12 @@ describe('Nertz store', () => {
 		addPlayer('Ann', first)
 		addPlayer('Bob', first)
 		const rematch = addGame(game(first).players)
-		expect(game(rematch).players.map((p) => [p.name, p.colorIndex, p.scores, p.total])).toEqual(
-			[
-				['Ann', 0, [], 0],
-				['Bob', 1, [], 0],
-			],
-		)
+		expect(
+			scorePlayers(game(rematch)).map((p) => [p.name, p.colorIndex, p.scores, p.total]),
+		).toEqual([
+			['Ann', 0, [], 0],
+			['Bob', 1, [], 0],
+		])
 		expect(game(rematch).players[0].id).not.toBe(game(first).players[0].id)
 	})
 
@@ -175,7 +220,7 @@ describe('Nertz play again', () => {
 		expect(next).not.toBe(id)
 		expect(game(next)).toMatchObject({ rounds: 0, targetScore: 20 })
 		expect(game(next).completedAt).toBeUndefined()
-		expect(game(next).players.map((p) => [p.name, p.colorIndex, p.total])).toEqual(
+		expect(scorePlayers(game(next)).map((p) => [p.name, p.colorIndex, p.total])).toEqual(
 			game(id).players.map((p) => [p.name, p.colorIndex, 0]),
 		)
 		expect(game(next).players[0].id).not.toBe(game(id).players[0].id)

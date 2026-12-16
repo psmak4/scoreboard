@@ -15,10 +15,12 @@ type Params = {
 	name: string
 	/** What leaves the game with them, e.g. "their 42 points". */
 	losing: string
+	/** Anything else removing them changes, as a sentence. */
+	note?: string
 	onRemove: () => void
 }
 
-const RemovePlayerDialog = ({ name, losing, onRemove }: Params) => {
+const RemovePlayerDialog = ({ name, losing, note, onRemove }: Params) => {
 	return (
 		<Dialog>
 			<DialogTrigger
@@ -32,7 +34,8 @@ const RemovePlayerDialog = ({ name, losing, onRemove }: Params) => {
 				<DialogHeader>
 					<DialogTitle>Remove {name}?</DialogTitle>
 					<DialogDescription>
-						{name} and {losing} will leave this game. This can't be undone.
+						{name} and {losing} will leave this game.{note ? ` ${note}` : ''} This can't
+						be undone.
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>

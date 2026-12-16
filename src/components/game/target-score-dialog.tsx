@@ -12,22 +12,37 @@ import {
 import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-	MAX_TARGET_SCORE,
-	MIN_TARGET_SCORE,
-	setTargetScore,
-	type SpadesGame,
-} from '@/stores/spades-store'
+import { parseNumberInput } from '@/lib/utils'
 import { PencilIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 
 type Params = {
-	game: SpadesGame
+	/** The game's current target. */
+	targetScore: number
+	min: number
+	max: number
+	/** What the target must be a multiple of. */
+	step?: number
+	/** Quick picks shown under the field. */
+	presets: readonly number[]
+	/** How the game ends, shown under the title. */
+	description: string
+	/** Saves the new target; throws a message to show if it isn't allowed. */
+	onSave: (targetScore: number) => void
 }
 
-const PRESETS = [250, 300, 500, 1000]
+const format = (n: number) => n.toLocaleString('en-US')
 
-const TargetScoreDialog = ({ game }: Params) => {
+/** The "Target 100" button on a game's page and the dialog that changes it. */
+const TargetScoreDialog = ({
+	targetScore,
+	min,
+	max,
+	step = 1,
+	presets,
+	description,
+	onSave,
+}: Params) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [value, setValue] = useState<string>('')
 	const [error, setError] = useState<string>('')
@@ -41,7 +56,7 @@ const TargetScoreDialog = ({ game }: Params) => {
 		e.preventDefault()
 
 		try {
-			setTargetScore(value.trim() === '' ? NaN : Number(value), game.id)
+			onSave(parseNumberInput(value))
 			setIsOpen(false)
 		} catch (error) {
 			if (error instanceof Error) setError(error.message)
@@ -50,7 +65,7 @@ const TargetScoreDialog = ({ game }: Params) => {
 
 	const handleOpenChange = (open: boolean) => {
 		if (open) {
-			setValue(String(game.targetScore))
+			setValue(String(targetScore))
 			setError('')
 		}
 		setIsOpen(open)
@@ -62,7 +77,7 @@ const TargetScoreDialog = ({ game }: Params) => {
 				render={
 					<Button variant="outline" size="sm" aria-label="Change target score">
 						<PencilIcon />
-						Target {game.targetScore}
+						Target {format(targetScore)}
 					</Button>
 				}
 			/>
@@ -70,10 +85,7 @@ const TargetScoreDialog = ({ game }: Params) => {
 				<form onSubmit={handleFormSubmit} className="grid gap-5">
 					<DialogHeader>
 						<DialogTitle>Target score</DialogTitle>
-						<DialogDescription>
-							The game ends after the hand where a team reaches this. Higher score
-							wins.
-						</DialogDescription>
+						<DialogDescription>{description}</DialogDescription>
 					</DialogHeader>
 					<FieldGroup>
 						<Field data-invalid={error ? true : undefined}>
@@ -83,9 +95,9 @@ const TargetScoreDialog = ({ game }: Params) => {
 								name="target"
 								type="number"
 								inputMode="numeric"
-								min={MIN_TARGET_SCORE}
-								max={MAX_TARGET_SCORE}
-								step={1}
+								min={min}
+								max={max}
+								step={step}
 								autoComplete="off"
 								autoFocus
 								value={value}
@@ -96,7 +108,7 @@ const TargetScoreDialog = ({ game }: Params) => {
 							<FieldError id="target-error">{error}</FieldError>
 						</Field>
 						<div className="flex flex-wrap gap-2">
-							{PRESETS.map((preset) => (
+							{presets.map((preset) => (
 								<Button
 									key={preset}
 									type="button"
@@ -107,7 +119,7 @@ const TargetScoreDialog = ({ game }: Params) => {
 										setError('')
 									}}
 								>
-									{preset}
+									{format(preset)}
 								</Button>
 							))}
 						</div>

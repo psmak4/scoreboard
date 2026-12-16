@@ -13,6 +13,7 @@ import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { deleteTurn, editTurn, type TurnResult } from '@/stores/farkle-store'
+import { parseNumberInput } from '@/lib/utils'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 
@@ -40,7 +41,7 @@ const EditTurnDialog = ({ gameId, playerName, turn }: Props) => {
 
 	const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
-		const points = value.trim() === '' ? NaN : Number(value)
+		const points = parseNumberInput(value)
 		if (!Number.isInteger(points) || points < 0) {
 			setError('Enter the points banked, or tap Farkle.')
 			return

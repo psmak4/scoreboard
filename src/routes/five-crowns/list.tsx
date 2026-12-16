@@ -9,15 +9,13 @@ import {
 	summarizeGame,
 	useFiveCrownsStore,
 } from '@/stores/five-crowns-store'
+import { lastGameWith } from '@/lib/game-summary'
 
 const FiveCrownsList = ({ game, view }: GameListProps) => {
 	const games = useFiveCrownsStore((state) => state.games)
 
 	// A rematch deals the same rounds as the table's last game.
-	const lastSetup = (playerIds: string[]) =>
-		[...games.values()]
-			.filter((g) => g.players.some((p) => playerIds.includes(p.id)))
-			.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]
+	const lastSetup = (playerIds: string[]) => lastGameWith(games.values(), playerIds)
 
 	const { bestGame, wentOut, roundsPlayed } = getRecords(games.values())
 	const extraStats: ExtraStat[] = []

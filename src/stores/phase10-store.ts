@@ -7,7 +7,7 @@ import {
 	seatTable,
 	type Seat,
 } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { type GameSummary, oldestFirst } from '@/lib/game-summary'
 
 /** The ten phases, in order, as printed on the official Mattel rules. */
 export const PHASES = [
@@ -360,8 +360,7 @@ export type Phase10Record = { name: string; colorIndex: number; value: number }
 export const phase10Records = (games: Iterable<Phase10Game>) => {
 	let fastest: Phase10Record | null = null
 	let lowestWin: Phase10Record | null = null
-	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-	for (const game of oldestFirst) {
+	for (const game of oldestFirst(games)) {
 		const outcome = getOutcome(game)
 		if (outcome.status !== 'won') continue
 		const { name, colorIndex } = outcome.winner

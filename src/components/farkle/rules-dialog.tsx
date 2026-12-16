@@ -15,6 +15,7 @@ import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { STANDARD_FARKLE_PENALTY, setRules, type FarkleGame } from '@/stores/farkle-store'
+import { parseNumberInput } from '@/lib/utils'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 
@@ -82,7 +83,7 @@ const RulesDialog = ({ game }: { game: FarkleGame }) => {
 
 	const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
-		const num = (s: string) => (s.trim() === '' ? NaN : Number(s))
+		const num = parseNumberInput
 		try {
 			setRules(
 				{

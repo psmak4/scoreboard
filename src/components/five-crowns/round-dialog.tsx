@@ -24,6 +24,7 @@ import {
 } from '@/stores/five-crowns-store'
 import { PlusIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { parseNumberInput } from '@/lib/utils'
 
 type Params = {
 	game: FiveCrownsGame
@@ -64,7 +65,7 @@ const RoundDialog = ({ game, round, className }: Params) => {
 	const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
 
-		const parsed = scores.map((s) => (s.trim() === '' ? NaN : Number(s)))
+		const parsed = scores.map(parseNumberInput)
 		if (parsed.some((s) => !Number.isInteger(s))) {
 			setError('Enter a whole-number score for every player.')
 			return

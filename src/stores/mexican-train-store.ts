@@ -7,7 +7,7 @@ import {
 	seatTable,
 	type Seat,
 } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { type GameSummary, oldestFirst } from '@/lib/game-summary'
 
 export type MexicanTrainPlayer = {
 	id: string
@@ -293,8 +293,7 @@ export const getRecords = (games: Iterable<MexicanTrainGame>): MexicanTrainRecor
 	const outs = new Map<string, RecordHolder & { count: number }>()
 	let biggestHand: MexicanTrainRecords['biggestHand'] = null
 	let roundsPlayed = 0
-	const oldestFirst = [...games].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-	for (const game of oldestFirst) {
+	for (const game of oldestFirst(games)) {
 		roundsPlayed += game.roundsPlayed
 		for (const { name, colorIndex, profileId, scores } of game.players) {
 			const count = scores.slice(0, game.roundsPlayed).filter((s) => s === 0).length

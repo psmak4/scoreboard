@@ -13,7 +13,7 @@ import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { configFor, type RoundGameConfig, type ScoringMode } from '@/lib/round-games'
-import { cn } from '@/lib/utils'
+import { cn, parseNumberInput } from '@/lib/utils'
 import { setGoal, setMode, type RoundGame } from '@/stores/round-game-store'
 import { PencilIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
@@ -60,7 +60,7 @@ const GoalDialog = ({ config: base, game }: Params) => {
 		e.preventDefault()
 
 		try {
-			const goal = value.trim() === '' ? NaN : Number(value)
+			const goal = parseNumberInput(value)
 			const { min, max } = config.goal
 			// Check first, so a bad number doesn't leave the mode half-changed.
 			if (!Number.isInteger(goal) || goal < min || goal > max) {

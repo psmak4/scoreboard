@@ -46,7 +46,7 @@ describe('saved-game storage', () => {
 				return `${name} v${version}`
 			}),
 		).toEqual([
-			'scoreboard-nertz-games v2',
+			'scoreboard-nertz-games v3',
 			'scoreboard-phase10-games v1',
 			'scoreboard-golf-games v1',
 			'scoreboard-yahtzee-games v1',

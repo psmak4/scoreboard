@@ -19,6 +19,7 @@ import {
 	type CribbagePlayer,
 } from '@/stores/cribbage-store'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { parseNumberInput } from '@/lib/utils'
 
 type Params = {
 	gameId: string
@@ -50,7 +51,7 @@ const PointsDialog = ({ gameId, player }: Params) => {
 
 	const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
-		save(value.trim() === '' ? NaN : Number(value))
+		save(parseNumberInput(value))
 	}
 
 	const handleOpenChange = (open: boolean) => {

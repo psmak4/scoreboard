@@ -1,5 +1,5 @@
 import { createGameStore, gameTimes } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { type GameSummary, newestFirst } from '@/lib/game-summary'
 import {
 	copyTeams,
 	partnershipField,
@@ -73,8 +73,7 @@ export const deleteGame = store.deleteGame
 
 /** Finds a team by id in any saved game, newest game first. */
 const findTeam = (id: string) =>
-	[...store.useStore.getState().games.values()]
-		.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+	newestFirst(store.useStore.getState().games.values())
 		.flatMap((g) => g.teams)
 		.find((team) => team.id === id)
 

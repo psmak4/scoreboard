@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { playerColor } from '@/lib/player-colors'
 import { scoreRound, type RoundEntry, type RoundGameConfig } from '@/lib/round-games'
-import { cn } from '@/lib/utils'
+import { cn, parseNumberInput } from '@/lib/utils'
 import {
 	addRound,
 	deleteRound,
@@ -95,7 +95,7 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 				points[p.id] = 0
 				continue
 			}
-			const n = raw === '' ? NaN : Number(raw)
+			const n = parseNumberInput(raw)
 			if (!Number.isInteger(n)) return 'Enter a whole number for every player.'
 			points[p.id] = n
 		}
