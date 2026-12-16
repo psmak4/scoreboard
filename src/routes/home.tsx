@@ -6,7 +6,7 @@ import { ProgressBadge } from '@/components/game/saved-games-list'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { withCurrentNames } from '@/lib/current-names'
-import { gameDateFormat, isFinished, type GameSummary } from '@/lib/game-summary'
+import { byLastPlayed, gameDateFormat, isFinished, type GameSummary } from '@/lib/game-summary'
 import { GAME_CATEGORIES, GAMES, type GameCategory, type GameEntry } from '@/lib/games'
 import { matchesSearch } from '@/lib/game-search'
 import { combineSavedGames } from '@/lib/saved-games'
@@ -18,7 +18,7 @@ const ROW_LIMIT = 4
 
 const allSaved = combineSavedGames(GAMES.map((game) => game.saved))
 
-/** Every game's saved games, summarized newest first, in `GAMES` order. */
+/** Every game's saved games, summarized most recently played first, in `GAMES` order. */
 const useAllSaved = () =>
 	useSyncExternalStore(allSaved.subscribe, allSaved.getSnapshot, allSaved.getSnapshot)
 
@@ -31,7 +31,7 @@ const ContinueCard = ({ game, summary }: { game: GameEntry; summary: GameSummary
 	return (
 		<Link
 			to={`${game.path}/${summary.id}`}
-			aria-label={`Continue ${game.name}, ${summary.progress}, started ${gameDateFormat.format(summary.createdAt)}`}
+			aria-label={`Continue ${game.name}, ${summary.progress}, last played ${gameDateFormat.format(summary.updatedAt)}`}
 			className={cn(
 				'pop flex overflow-hidden rounded-3xl bg-white active:shadow-[1px_1px_0_var(--ink)]',
 				pressIn,
@@ -48,7 +48,7 @@ const ContinueCard = ({ game, summary }: { game: GameEntry; summary: GameSummary
 				<span className="flex flex-wrap items-baseline justify-between gap-x-2">
 					<span className="font-heading text-2xl">{game.name}</span>
 					<span className="text-xs font-extrabold text-muted-foreground">
-						{gameDateFormat.format(summary.createdAt)}
+						{gameDateFormat.format(summary.updatedAt)}
 					</span>
 				</span>
 				<span className="self-start text-sm font-extrabold">
@@ -277,7 +277,7 @@ const HomePage = () => {
 		(p) => p.summaries.length > 0,
 	)
 
-	// Games nobody has won yet, newest first, across every game. A game nobody
+	// Games nobody has won yet, most recently played first, across every game. A game nobody
 	// joined is left out: there's nothing to pick back up.
 	const inProgress = played
 		.flatMap(({ game, summaries }) =>
@@ -285,15 +285,15 @@ const HomePage = () => {
 				.filter((s) => !isFinished(s) && s.players.length > 0)
 				.map((summary) => ({ game, summary })),
 		)
-		.sort((a, b) => b.summary.createdAt.getTime() - a.summary.createdAt.getTime())
+		.sort((a, b) => byLastPlayed(a.summary, b.summary))
 		.slice(0, ROW_LIMIT)
 
-	// The games with the newest saved game first, other than the ones already
+	// The games played most recently first, other than the ones already
 	// in Continue playing, so each game shows up once at the top.
 	const continuing = new Set(inProgress.map(({ game }) => game.path))
 	const recent = played
 		.filter(({ game }) => !continuing.has(game.path))
-		.sort((a, b) => b.summaries[0].createdAt.getTime() - a.summaries[0].createdAt.getTime())
+		.sort((a, b) => byLastPlayed(a.summaries[0], b.summaries[0]))
 		.slice(0, ROW_LIMIT)
 
 	return (

@@ -52,7 +52,7 @@ const SavedGamesList = <G extends BaseGame>({
 	}
 
 	const sortedGames = [...games.values()].sort(
-		(a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+		(a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
 	)
 
 	return (
@@ -61,7 +61,7 @@ const SavedGamesList = <G extends BaseGame>({
 				<div>
 					<h1 className="text-5xl">{title}</h1>
 					<p className="mt-1 font-bold text-muted-foreground">
-						Your saved games, newest first.
+						Your saved games, most recently played first.
 					</p>
 				</div>
 				<Button size="lg" onClick={handleStartNewGameClick}>
@@ -93,7 +93,7 @@ const SavedGamesList = <G extends BaseGame>({
 										to={`${path}/${game.id}`}
 										className="block font-heading text-xl tracking-wide outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-ring/60"
 									>
-										{gameDateFormat.format(game.createdAt)}
+										{gameDateFormat.format(game.updatedAt)}
 									</Link>
 									<div className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
 										{status(game)}

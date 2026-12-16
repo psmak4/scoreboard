@@ -1,4 +1,12 @@
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 import {
 	GIN_BOX_BONUS,
@@ -25,6 +33,10 @@ export type RoundPlayer = {
 export type RoundGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	players: RoundPlayer[]
 	/** Every hand scored so far, in order, as it was entered. */
 	rounds: RoundEntry[]
@@ -52,10 +64,14 @@ export type ScoredPlayer = RoundPlayer & {
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
 
-const makeStore = (key: RoundGameKey) =>
-	createGameStore<RoundGame>({ name: `scoreboard-${key}-games`, version: STORE_VERSION })
+const makeStore = (config: RoundGameConfig) =>
+	createGameStore<RoundGame>({
+		name: `scoreboard-${config.key}-games`,
+		version: STORE_VERSION,
+		isFinished: (game) => summarizeGame(config, game).winnerIds.length > 0,
+	})
 
-const STORES = Object.fromEntries(ROUND_GAMES.map((c) => [c.key, makeStore(c.key)])) as Record<
+const STORES = Object.fromEntries(ROUND_GAMES.map((c) => [c.key, makeStore(c)])) as Record<
 	RoundGameKey,
 	ReturnType<typeof makeStore>
 >
@@ -92,7 +108,18 @@ export const addGame = (
 }
 
 /**
- * How the newest saved game was set up, so the next one plays the same way.
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept), scoring mode and goal, and returns its id.
+ */
+export const playAgain = (config: RoundGameConfig, id: string) => {
+	const game = getGame(config, id)
+	return (
+		game && addGame(config, playAgainTable(game.players), { goal: game.goal, mode: game.mode })
+	)
+}
+
+/**
+ * How the most recently played game was set up, so the next one plays the same way.
  * Only for games that offer more than one scoring mode.
  */
 export const lastSetup = (
@@ -101,7 +128,7 @@ export const lastSetup = (
 ): RoundGameSetup | undefined => {
 	if (!config.handsMode) return undefined
 	let newest: RoundGame | undefined
-	for (const g of games) if (!newest || g.createdAt > newest.createdAt) newest = g
+	for (const g of games) if (!newest || g.updatedAt > newest.updatedAt) newest = g
 	return newest && { goal: newest.goal, mode: newest.mode }
 }
 
@@ -398,7 +425,7 @@ export const summarizeGame = (base: RoundGameConfig, game: RoundGame): GameSumma
 			: undefined
 	return {
 		id: game.id,
-		createdAt: game.createdAt,
+		...gameTimes(game),
 		players: players.map(({ id, name, colorIndex, profileId, total }) => ({
 			id,
 			name,

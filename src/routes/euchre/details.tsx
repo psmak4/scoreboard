@@ -1,5 +1,6 @@
 import BackLink from '@/components/game/back-link'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import GameNotFound from '@/components/game/game-not-found'
 import { TrophyIcon } from '@/components/game/icons'
 import TeamsDialog from '@/components/game/teams-dialog'
@@ -24,6 +25,7 @@ import {
 	useEuchreStore,
 	type EuchreGame,
 	type EuchreHand,
+	playAgain,
 } from '@/stores/euchre-store'
 import { RotateCcwIcon, Undo2Icon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -243,6 +245,11 @@ const EuchreDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/euchre"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same teams and scoring, fresh scores."
+					/>
 				</div>
 			)}
 

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mapAndDateStorage, unreadableBackupKey } from '@/lib/persist-storage'
+import { isQuotaError, retryFailedSaves, useSaveStatus } from '@/lib/save-status'
 
 type State = { games: Map<string, { id: string; createdAt: Date; nested: { createdAt: Date } }> }
 
@@ -45,5 +46,42 @@ describe('mapAndDateStorage', () => {
 		localStorage.setItem('broken-key', 'still broken')
 		await storage.getItem('broken-key')
 		expect(localStorage.getItem(unreadableBackupKey('broken-key'))).toBe('{"state": {"games"')
+	})
+})
+
+describe('failed saves', () => {
+	it('reports a full device instead of throwing, and saves on Try again', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		const storage = mapAndDateStorage<State>()
+		const full = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+			throw new DOMException('full', 'QuotaExceededError')
+		})
+
+		await storage.setItem('quota-key', { state: { games: new Map() }, version: 1 })
+		expect(localStorage.getItem('quota-key')).toBeNull()
+		expect(useSaveStatus.getState().failed.has('quota-key')).toBe(true)
+		expect(isQuotaError(useSaveStatus.getState().error)).toBe(true)
+
+		// Still full: it stays on the list.
+		retryFailedSaves()
+		expect(useSaveStatus.getState().failed.has('quota-key')).toBe(true)
+
+		full.mockRestore()
+		retryFailedSaves()
+		expect(useSaveStatus.getState().failed.size).toBe(0)
+		expect(localStorage.getItem('quota-key')).not.toBeNull()
+	})
+
+	it('clears the warning once the next save of that store works', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		const storage = mapAndDateStorage<State>()
+		const fail = vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {
+			throw new Error('nope')
+		})
+		await storage.setItem('flaky-key', { state: { games: new Map() }, version: 1 })
+		expect(useSaveStatus.getState().failed.has('flaky-key')).toBe(true)
+		fail.mockRestore()
+		await storage.setItem('flaky-key', { state: { games: new Map() }, version: 1 })
+		expect(useSaveStatus.getState().failed.has('flaky-key')).toBe(false)
 	})
 })

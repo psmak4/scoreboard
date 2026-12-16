@@ -23,6 +23,10 @@ export type SummaryPlayer = {
 export type GameSummary = {
 	id: string
 	createdAt: Date
+	/** When it was last played (any change); lists sort by this. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	players: SummaryPlayer[]
 	/** Who won; empty while the game is still going. Several ids mean a shared win. */
 	winnerIds: string[]
@@ -53,14 +57,27 @@ export const sortStandings = (players: SummaryPlayer[], { lowWins = false }: Sum
 			(a.rank ?? 0) - (b.rank ?? 0) || (lowWins ? a.score - b.score : b.score - a.score),
 	)
 
-const newestFirst = (summaries: GameSummary[]) =>
-	[...summaries].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+/** When a game was last played. */
+export const lastPlayed = (summary: Pick<GameSummary, 'updatedAt'>) => summary.updatedAt
 
-/** The newest game nobody has won yet, to pick up where you left off. */
+/** When a game was won: older saves didn't record it, so their last change stands in. */
+export const finishedAt = (summary: Pick<GameSummary, 'updatedAt' | 'completedAt'>) =>
+	summary.completedAt ?? summary.updatedAt
+
+/** Most recently played first. */
+export const byLastPlayed = (
+	a: Pick<GameSummary, 'updatedAt'>,
+	b: Pick<GameSummary, 'updatedAt'>,
+) => lastPlayed(b).getTime() - lastPlayed(a).getTime()
+
+export const newestFirst = <S extends Pick<GameSummary, 'updatedAt'>>(summaries: Iterable<S>) =>
+	[...summaries].sort(byLastPlayed)
+
+/** The most recently played game nobody has won yet, to pick up where you left off. */
 export const findGameInProgress = (summaries: GameSummary[]) =>
 	newestFirst(summaries).find((s) => !isFinished(s))
 
-/** The table from the newest game that had anyone at it, for a one-tap rematch. */
+/** The table from the most recently played game that had anyone at it, for a one-tap rematch. */
 export const findLastTable = (summaries: GameSummary[]) =>
 	newestFirst(summaries).find((s) => s.players.length > 0)?.players ?? []
 
@@ -78,7 +95,7 @@ export type GameStats = {
 	/** Every saved game, finished or not. */
 	saved: number
 	finished: number
-	/** Whoever won the newest finished game (several on a shared win). */
+	/** Whoever won the most recently finished game (several on a shared win). */
 	champs: SummaryPlayer[]
 	/** The widest winning margin over the runner-up in one game. */
 	biggestWin: { winner: SummaryPlayer; margin: number; createdAt: Date } | null
@@ -101,7 +118,9 @@ export const computeStats = (
 	summaries: GameSummary[],
 	{ lowWins = false }: SummaryOptions = {},
 ): GameStats => {
-	const finished = newestFirst(summaries).filter(isFinished)
+	const finished = summaries
+		.filter(isFinished)
+		.sort((a, b) => finishedAt(b).getTime() - finishedAt(a).getTime())
 
 	const champs = finished[0]
 		? finished[0].players.filter((p) => finished[0].winnerIds.includes(p.id))

@@ -1,5 +1,13 @@
 import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 export type FarklePlayer = {
@@ -35,6 +43,10 @@ export type FarkleRules = {
 export type FarkleGame = FarkleRules & {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	/** Seat order, which is also turn order. */
 	players: FarklePlayer[]
 	/** Every turn, oldest first. */
@@ -57,7 +69,11 @@ export const MAX_TURN_POINTS = 50000
 export const MIN_TARGET_SCORE = 1000
 export const MAX_TARGET_SCORE = 100000
 
-const store = createGameStore<FarkleGame>({ name: 'scoreboard-farkle-games', version: 1 })
+const store = createGameStore<FarkleGame>({
+	name: 'scoreboard-farkle-games',
+	version: 1,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+})
 const { getGame, updateGame } = store
 
 export const useFarkleStore = store.useStore
@@ -66,7 +82,7 @@ export const deleteGame = store.deleteGame
 /** The rules of the newest saved game, so a table's house rules carry over. */
 const lastRules = (): FarkleRules => {
 	const newest = [...useFarkleStore.getState().games.values()].sort(
-		(a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+		(a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
 	)[0]
 	if (!newest) return { ...DEFAULT_RULES }
 	const { targetScore, minToBoard, farklePenalty } = newest
@@ -77,8 +93,19 @@ const lastRules = (): FarkleRules => {
  * Starts a game and returns its id, with the house rules of the last game
  * played. Pass a table (from an earlier game or a group) to seat those players.
  */
-export const addGame = (table: readonly Seat[] = []) =>
-	store.addGame({ ...lastRules(), players: seatTable(table), turns: [] })
+export const addGame = (table: readonly Seat[] = [], rules: FarkleRules = lastRules()) =>
+	store.addGame({ ...rules, players: seatTable(table), turns: [] })
+
+/**
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept) and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	if (!game) return undefined
+	const { targetScore, minToBoard, farklePenalty } = game
+	return addGame(playAgainTable(game.players), { targetScore, minToBoard, farklePenalty })
+}
 
 export type PlayerTally = {
 	total: number
@@ -298,7 +325,7 @@ export const summarizeGame = (game: FarkleGame): GameSummary => {
 	const rounds = Math.max(0, ...[...tally.byPlayer.values()].map((t) => t.turns))
 	return {
 		id: game.id,
-		createdAt: game.createdAt,
+		...gameTimes(game),
 		players: game.players.map(({ id, name, colorIndex, profileId }) => ({
 			id,
 			name,

@@ -4,6 +4,7 @@ import HandDialog from '@/components/canasta/hand-dialog'
 import SetupDialog from '@/components/canasta/setup-dialog'
 import TargetScoreDialog from '@/components/canasta/target-score-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import { cn } from '@/lib/utils'
 import { joinNames, playerColor } from '@/lib/player-colors'
@@ -15,6 +16,7 @@ import {
 	scoreGame,
 	useCanastaStore,
 	type CanastaSide,
+	playAgain,
 } from '@/stores/canasta-store'
 import { Fragment } from 'react'
 import { useParams } from 'react-router'
@@ -99,6 +101,11 @@ const CanastaDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/canasta"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same sides and target, fresh scores."
+					/>
 				</div>
 			)}
 

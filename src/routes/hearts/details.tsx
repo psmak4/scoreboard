@@ -3,6 +3,7 @@ import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import HandDialog from '@/components/hearts/hand-dialog'
 import RulesDialog from '@/components/hearts/rules-dialog'
@@ -17,6 +18,7 @@ import {
 	MIN_PLAYERS,
 	useHeartsStore,
 	type HeartsGame,
+	playAgain,
 } from '@/stores/hearts-store'
 import { MoonIcon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -96,6 +98,11 @@ const HeartsDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/hearts"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players and house rules, fresh scores."
+					/>
 				</div>
 			)}
 

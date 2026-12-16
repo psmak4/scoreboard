@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
 	addGame,
+	playAgain,
 	addHand,
 	computeRecords,
 	getStandings,
@@ -208,5 +209,26 @@ describe('Spades landing page', () => {
 			blindNilsMade: 1,
 		})
 		expect(computeRecords([])).toEqual({ bestHand: null, nilsMade: 0, blindNilsMade: 0 })
+	})
+})
+
+describe('Spades play again', () => {
+	it('copies both teams and the target into a fresh game', () => {
+		const id = addGame()
+		updateTeams(
+			[
+				{ name: 'Sharks', players: ['Ann', 'Cy'] },
+				{ name: 'Jets', players: ['Bob', 'Dee'] },
+			],
+			id,
+		)
+		setTargetScore(300, id)
+		const next = playAgain(id)!
+		expect(game(next).targetScore).toBe(300)
+		expect(game(next).hands).toEqual([])
+		expect(game(next).teams.map((t) => [t.name, t.players, t.colorIndex])).toEqual(
+			game(id).teams.map((t) => [t.name, t.players, t.colorIndex]),
+		)
+		expect(game(next).teams[0].id).not.toBe(game(id).teams[0].id)
 	})
 })

@@ -1,0 +1,92 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createGameStore, gameTimes, playAgainTable } from '@/lib/game-store'
+import { addProfile, useRosterStore } from '@/stores/roster-store'
+
+type TestGame = { id: string; createdAt: Date; updatedAt: Date; completedAt?: Date; done: boolean }
+
+afterEach(() => {
+	vi.useRealTimers()
+})
+
+const at = (iso: string) => vi.setSystemTime(new Date(iso))
+
+describe('createGameStore timestamps', () => {
+	it('stamps updatedAt on every save, and completedAt when the game is won', () => {
+		vi.useFakeTimers()
+		const store = createGameStore<TestGame>({
+			name: 'test-timestamps-games',
+			version: 1,
+			isFinished: (game) => game.done,
+		})
+
+		at('2026-12-01T19:00:00Z')
+		const id = store.addGame({ done: false })
+		const started = store.getGame(id)!
+		expect(started.updatedAt).toEqual(started.createdAt)
+		expect(started.completedAt).toBeUndefined()
+
+		at('2026-12-05T20:00:00Z')
+		store.updateGame(id, (g) => ({ ...g, done: true }))
+		expect(store.getGame(id)!.updatedAt).toEqual(new Date('2026-12-05T20:00:00Z'))
+		expect(store.getGame(id)!.completedAt).toEqual(new Date('2026-12-05T20:00:00Z'))
+		expect(store.getGame(id)!.createdAt).toEqual(new Date('2026-12-01T19:00:00Z'))
+
+		// Fixing a score after the win keeps when it was won.
+		at('2026-12-06T09:00:00Z')
+		store.updateGame(id, (g) => ({ ...g }))
+		expect(store.getGame(id)!.completedAt).toEqual(new Date('2026-12-05T20:00:00Z'))
+		expect(store.getGame(id)!.updatedAt).toEqual(new Date('2026-12-06T09:00:00Z'))
+
+		// Undoing the win (say, deleting the last round) clears it.
+		store.updateGame(id, (g) => ({ ...g, done: false }))
+		expect(store.getGame(id)!.completedAt).toBeUndefined()
+	})
+
+	it('gives games saved before updatedAt existed their start time', () => {
+		const createdAt = '2026-11-20T18:30:00.000Z'
+		localStorage.setItem(
+			'test-old-games',
+			JSON.stringify({
+				state: {
+					games: { __type: 'Map', value: [['g1', { id: 'g1', createdAt, done: true }]] },
+				},
+				version: 1,
+			}),
+		)
+		const store = createGameStore<TestGame>({ name: 'test-old-games', version: 1 })
+		const game = store.getGame('g1')!
+		expect(game.updatedAt).toEqual(new Date(createdAt))
+		expect(gameTimes(game)).toEqual({ createdAt: game.createdAt, updatedAt: game.createdAt })
+	})
+
+	it('reads updatedAt and completedAt back as Dates', () => {
+		const store = createGameStore<TestGame>({
+			name: 'test-roundtrip-games',
+			version: 1,
+			isFinished: (game) => game.done,
+		})
+		const id = store.addGame({ done: true })
+		const raw = localStorage.getItem('test-roundtrip-games')!
+		localStorage.setItem('test-roundtrip-copy', raw)
+		const copy = createGameStore<TestGame>({ name: 'test-roundtrip-copy', version: 1 })
+		const game = copy.getGame(id)!
+		expect(game.updatedAt).toBeInstanceOf(Date)
+		expect(game.completedAt).toBeInstanceOf(Date)
+	})
+})
+
+describe('playAgainTable', () => {
+	it('keeps seats, colors and saved players, under their current names', () => {
+		useRosterStore.setState({ players: new Map(), groups: new Map() })
+		const { id: profile } = addProfile({ name: 'Sam', colorIndex: 4 })
+		expect(
+			playAgainTable([
+				{ name: 'Ann', colorIndex: 2 },
+				{ name: 'Sammy', colorIndex: 1, profileId: profile },
+			]),
+		).toEqual([
+			{ name: 'Ann', colorIndex: 2 },
+			{ name: 'Sam', colorIndex: 4, profileId: profile },
+		])
+	})
+})

@@ -11,7 +11,7 @@ const GolfList = ({ game, view }: GameListProps) => {
 	const lastHoleCount = (playerIds: string[]) =>
 		[...games.values()]
 			.filter((g) => g.players.some((p) => playerIds.includes(p.id)))
-			.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]?.holeCount
+			.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]?.holeCount
 
 	const { bestHole, holesPlayed } = getRecords(games.values())
 	const extraStats: ExtraStat[] = []

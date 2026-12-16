@@ -4,6 +4,7 @@ import HandDialog from '@/components/spades/hand-dialog'
 import TargetScoreDialog from '@/components/spades/target-score-dialog'
 import TeamsDialog from '@/components/game/teams-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import { cn } from '@/lib/utils'
 import { playerColor } from '@/lib/player-colors'
@@ -17,6 +18,7 @@ import {
 	updateTeams,
 	useSpadesStore,
 	type TeamHand,
+	playAgain,
 } from '@/stores/spades-store'
 import { Fragment } from 'react'
 import { useParams } from 'react-router'
@@ -117,6 +119,11 @@ const SpadesDetails = () => {
 							</p>
 						</div>
 					</div>
+					<PlayAgain
+						path="/spades"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same teams and target, fresh scores."
+					/>
 				</div>
 			)}
 

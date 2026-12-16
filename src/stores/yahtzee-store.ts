@@ -1,4 +1,12 @@
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 /**
@@ -169,6 +177,10 @@ export type YahtzeePlayer = {
 export type YahtzeeGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	players: YahtzeePlayer[]
 }
 
@@ -178,6 +190,7 @@ const STORE_VERSION = 1
 const store = createGameStore<YahtzeeGame>({
 	name: 'scoreboard-yahtzee-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, updateGame } = store
 
@@ -192,6 +205,15 @@ export const addGame = (table: readonly Seat[] = []) =>
 	store.addGame({
 		players: seatTable(table).map((p) => ({ ...p, scores: {}, yahtzeeBonuses: 0 })),
 	})
+
+/**
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept) and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	return game && addGame(playAgainTable(game.players))
+}
 
 export const getCategory = (id: CategoryId): Category =>
 	CATEGORIES.find((c) => c.id === id) as Category
@@ -371,7 +393,7 @@ export const summarizeGame = (game: YahtzeeGame): GameSummary => {
 	const started = game.players.some((p) => filledCount(p) > 0)
 	return {
 		id: game.id,
-		createdAt: game.createdAt,
+		...gameTimes(game),
 		players: game.players.map((p) => ({
 			id: p.id,
 			name: p.name,

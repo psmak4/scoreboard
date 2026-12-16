@@ -36,6 +36,12 @@ export const newTeam = (
 	colorIndex,
 })
 
+/** Fresh copies of two teams for a new game: same names, partners and colors. */
+export const copyTeams = ([a, b]: readonly [Team, Team]): [Team, Team] => [
+	newTeam(a.name, a.colorIndex, [...a.players], a.profileIds),
+	newTeam(b.name, b.colorIndex, [...b.players], b.profileIds),
+]
+
 /**
  * A seat at the table: a team from an earlier game, looked up by its id for a
  * rematch, or one of four players picked from a group.
@@ -53,12 +59,7 @@ export const seatTeams = (
 	findTeam: (id: string) => Team | undefined,
 ): [Team, Team] => {
 	const [a, b] = table.map((seat) => findTeam(seat.id))
-	if (a && b) {
-		return [
-			newTeam(a.name, a.colorIndex, [...a.players], a.profileIds),
-			newTeam(b.name, b.colorIndex, [...b.players], b.profileIds),
-		]
-	}
+	if (a && b) return copyTeams([a, b])
 
 	const seats = table.length === 4 && table.every((s) => s.name) ? table : null
 	if (seats) {

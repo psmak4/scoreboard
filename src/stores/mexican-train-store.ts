@@ -1,4 +1,12 @@
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 export type MexicanTrainPlayer = {
@@ -17,6 +25,10 @@ export type MexicanTrainPlayer = {
 export type MexicanTrainGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	/** The set's highest double, like 12 for a double-12 set. Round 1's engine is this double. */
 	highestDouble: number
 	/** How many rounds the game lasts. Each one starts on the next double down. */
@@ -59,6 +71,7 @@ const withTotals = (players: MexicanTrainPlayer[]) =>
 const store = createGameStore<MexicanTrainGame>({
 	name: 'scoreboard-mexican-train-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, updateGame } = store
 
@@ -98,6 +111,22 @@ export const addGame = (table: readonly Seat[] = [], setup: MexicanTrainSetup = 
 		roundsPlayed: 0,
 		players: seatTable(table).map((p) => ({ ...p, scores: [], total: 0 })),
 	})
+}
+
+/**
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept) and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	return (
+		game &&
+		addGame(playAgainTable(game.players), {
+			highestDouble: game.highestDouble,
+			roundCount: game.roundCount,
+			doubleBlank: game.doubleBlank,
+		})
+	)
 }
 
 export const isGameOver = (game: MexicanTrainGame) =>
@@ -230,7 +259,7 @@ export const doubleName = (n: number) => `Double-${n === 0 ? 'blank' : n}`
 /** The landing page's view of a game: totals, who won and how far along it is. */
 export const summarizeGame = (game: MexicanTrainGame): GameSummary => ({
 	id: game.id,
-	createdAt: game.createdAt,
+	...gameTimes(game),
 	players: game.players.map(({ id, name, colorIndex, profileId, total }) => ({
 		id,
 		name,

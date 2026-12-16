@@ -29,7 +29,7 @@ const MexicanTrainList = ({ game, view }: GameListProps) => {
 	const lastSetup = (playerIds: string[]): MexicanTrainSetup | undefined => {
 		const last = [...games.values()]
 			.filter((g) => g.players.some((p) => playerIds.includes(p.id)))
-			.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]
+			.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]
 		return (
 			last && {
 				highestDouble: last.highestDouble,

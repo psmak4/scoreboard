@@ -2,6 +2,7 @@ import BackLink from '@/components/game/back-link'
 import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import Confetti from '@/components/game/confetti'
+import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import RoundDialog from '@/components/phase10/round-dialog'
@@ -22,6 +23,7 @@ import {
 	usePhase10Store,
 	type Phase10Game,
 	type Phase10Player,
+	playAgain,
 } from '@/stores/phase10-store'
 import { CheckIcon } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -149,6 +151,11 @@ const Phase10Details = () => {
 							</Button>
 						)}
 					</div>
+					<PlayAgain
+						path="/phase10"
+						onPlayAgain={() => playAgain(game.id)}
+						keeps="Same players, back to phase 1."
+					/>
 				</div>
 			)}
 

@@ -1,5 +1,5 @@
 import type { BaseGame } from '@/lib/game-store'
-import type { GameSummary } from '@/lib/game-summary'
+import { byLastPlayed, type GameSummary } from '@/lib/game-summary'
 
 /** A zustand game store, as far as reading its saved games from outside React goes. */
 type GamesStore<G> = {
@@ -13,12 +13,12 @@ type GamesStore<G> = {
  */
 export type SavedGames = {
 	subscribe: (listener: () => void) => () => void
-	/** Every saved game as a summary, newest first. The same array until the games change. */
+	/** Every saved game as a summary, most recently played first. The same array until the games change. */
 	getSummaries: () => GameSummary[]
 }
 
 /**
- * Turns saved games into summaries, newest first. A damaged saved game is
+ * Turns saved games into summaries, most recently played first. A damaged saved game is
  * left out rather than taking the whole page down; opening it shows the error
  * screen, with a way to download its data.
  */
@@ -36,7 +36,7 @@ export const summarizeAll = <G extends BaseGame>(
 				return []
 			}
 		})
-		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+		.sort(byLastPlayed)
 
 /** Wraps a game's store so its summaries are only worked out again when its games change. */
 export const savedGames = <G extends BaseGame>(

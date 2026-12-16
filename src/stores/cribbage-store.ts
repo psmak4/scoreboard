@@ -1,5 +1,13 @@
 import { v4 as uuidv4 } from 'uuid'
-import { createGameStore, newPlayer, profileField, seatTable, type Seat } from '@/lib/game-store'
+import {
+	createGameStore,
+	gameTimes,
+	playAgainTable,
+	newPlayer,
+	profileField,
+	seatTable,
+	type Seat,
+} from '@/lib/game-store'
 import type { GameSummary } from '@/lib/game-summary'
 
 /** One side of the board: a single player, or a team of two sharing a peg. */
@@ -22,6 +30,10 @@ export type CribbagePeg = {
 export type CribbageGame = {
 	id: string
 	createdAt: Date
+	/** Last change; see `BaseGame`. */
+	updatedAt: Date
+	/** When it was won, if it has been. */
+	completedAt?: Date
 	players: CribbagePlayer[]
 	/** Every peg move in the order it happened, so totals and the winner are derived. */
 	pegs: CribbagePeg[]
@@ -47,6 +59,7 @@ const STORE_VERSION = 1
 const store = createGameStore<CribbageGame>({
 	name: 'scoreboard-cribbage-games',
 	version: STORE_VERSION,
+	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
 })
 const { getGame, updateGame } = store
 
@@ -62,6 +75,15 @@ export const addGame = (table: readonly Seat[] = []) =>
 		players: seatTable(table),
 		pegs: [],
 	})
+
+/**
+ * Starts a new game with this game's players (same seats and colors, saved
+ * players kept) and rules, and returns its id.
+ */
+export const playAgain = (id: string) => {
+	const game = getGame(id)
+	return game && addGame(playAgainTable(game.players))
+}
 
 export type CribbageScore = {
 	/** Where the front peg is, capped at 121. */
@@ -197,7 +219,7 @@ export const summarizeGame = (game: CribbageGame): GameSummary => {
 
 	return {
 		id: game.id,
-		createdAt: game.createdAt,
+		...gameTimes(game),
 		players: game.players.map(({ id, name, colorIndex, profileId }, i) => ({
 			id,
 			name,
