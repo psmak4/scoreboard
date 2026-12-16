@@ -8,18 +8,33 @@ type SaveStatus = {
 	failed: Map<string, () => void>
 	/** The latest failure, so the warning can say why. */
 	error: unknown
+	/**
+	 * Storage keys holding saves from a newer version of the app (updated in
+	 * another tab). This copy leaves them alone and asks the player to reload.
+	 */
+	newer: Set<string>
 }
 
 /**
  * Whether everything the app meant to keep actually got written to storage.
  * Not persisted: it's about this visit only.
  */
-export const useSaveStatus = create<SaveStatus>()(() => ({ failed: new Map(), error: null }))
+export const useSaveStatus = create<SaveStatus>()(() => ({
+	failed: new Map(),
+	error: null,
+	newer: new Set(),
+}))
 
 export const reportSaveFailed = (key: string, retry: () => void, error: unknown) => {
 	const failed = new Map(useSaveStatus.getState().failed)
 	failed.set(key, retry)
 	useSaveStatus.setState({ failed, error })
+}
+
+export const reportNewerSave = (key: string) => {
+	const { newer } = useSaveStatus.getState()
+	if (newer.has(key)) return
+	useSaveStatus.setState({ newer: new Set(newer).add(key) })
 }
 
 export const reportSaved = (key: string) => {

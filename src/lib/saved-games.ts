@@ -17,6 +17,8 @@ export type SavedGames = {
 	getSummaries: () => GameSummary[]
 }
 
+const isValidDate = (value: unknown) => value instanceof Date && !Number.isNaN(value.getTime())
+
 /**
  * Turns saved games into summaries, most recently played first. A damaged saved game is
  * left out rather than taking the whole page down; opening it shows the error
@@ -30,7 +32,12 @@ export const summarizeAll = <G extends BaseGame>(
 	[...games]
 		.flatMap((saved) => {
 			try {
-				return [summarize(saved)]
+				const summary = summarize(saved)
+				// Lists sort by these, so a game without real dates would break them all.
+				if (!isValidDate(summary.createdAt) || !isValidDate(summary.updatedAt)) {
+					throw new Error('Saved game has no valid date')
+				}
+				return [summary]
 			} catch (error) {
 				console.error(`Skipping a ${name} game that can't be read`, saved.id, error)
 				return []
