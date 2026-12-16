@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
 import { fileURLToPath, URL } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
-import { runnerImport, type Plugin } from 'vite'
+import { createServer, type Plugin } from 'vite'
 import { HOME_TITLE } from './src/lib/seo.ts'
 
 /**
@@ -13,7 +13,9 @@ import { HOME_TITLE } from './src/lib/seo.ts'
  * app's JavaScript, so every page they might read gets real HTML at build time:
  *
  * - `index.html`, `about.html` and one per game (`nertz.html`...) with its own
- *   title, description, canonical URL and Open Graph / Twitter tags;
+ *   title, description, canonical URL, Open Graph / Twitter tags and schema.org
+ *   JSON-LD, and the page itself rendered into `#root` (src/seo/prerender.tsx;
+ *   the browser hydrates it, see src/lib/prerender.ts);
  * - a 1200×630 sharing image per page in `og/`, drawn with satori + resvg in
  *   the Game Night Pop style;
  * - `sitemap.xml`, `robots.txt`, and Netlify `_redirects` that serve each
@@ -28,6 +30,7 @@ import { HOME_TITLE } from './src/lib/seo.ts'
 
 const FALLBACK_SITE_URL = 'https://the-scoreboard-app.netlify.app'
 const MARKER = /<!-- seo:[^>]*-->/
+const ROOT = '<div id="root"></div>'
 
 const siteUrl = () => {
 	const env = process.env
@@ -105,9 +108,13 @@ type SeoPage = {
 	description: string
 	image: string
 	imageAlt: string
+	storageKeys: string[]
+	structuredData: (base: string) => object | undefined
 }
 type BuildModule = {
 	seoPages: () => SeoPage[]
+	renderPage: (path: string) => Promise<string>
+	prerenderScript: (path: string, storageKeys: readonly string[]) => string
 	renderOgSvg: (
 		page: SeoPage,
 		draw: {
@@ -118,11 +125,13 @@ type BuildModule = {
 	) => Promise<string>
 }
 
-const headTags = (page: SeoPage, base: string) => {
+const headTags = (page: SeoPage, base: string, script: string) => {
 	const url = `${base}${page.path === '/' ? '/' : page.path}`
 	const image = `${base}/${page.image}`
 	const e = escapeHtml
 	const tags = [
+		// Runs before the first paint; see src/lib/prerender.ts.
+		`<script>${script}</script>`,
 		`<title>${e(page.title)}</title>`,
 		`<meta name="description" content="${e(page.description)}" />`,
 		indexable() ? '' : '<meta name="robots" content="noindex" />',
@@ -144,23 +153,28 @@ const headTags = (page: SeoPage, base: string) => {
 		`<meta name="twitter:image" content="${image}" />`,
 		`<meta name="twitter:image:alt" content="${e(page.imageAlt)}" />`,
 	]
-	if (page.path === '/') {
-		const app = {
-			'@context': 'https://schema.org',
-			'@type': 'WebApplication',
-			name: 'Scoreboard',
-			url: `${base}/`,
-			description: page.description,
-			applicationCategory: 'GameApplication',
-			operatingSystem: 'Any',
-			offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-		}
+	const data = page.structuredData(base)
+	if (data) {
 		tags.push(
-			`<script type="application/ld+json">${JSON.stringify(app).replace(/</g, '\\u003c')}</script>`,
+			`<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`,
 		)
 	}
 	return tags.filter(Boolean).join('\n    ')
 }
+
+/**
+ * The update prompt registers the service worker through vite-plugin-pwa's
+ * virtual module, which only exists in the app build. Prerendering just needs
+ * its first render: no update waiting.
+ */
+const pwaRegisterStub = (): Plugin => ({
+	name: 'scoreboard:pwa-register-stub',
+	resolveId: (id) => (id === 'virtual:pwa-register/react' ? '\0pwa-register-stub' : undefined),
+	load: (id) =>
+		id === '\0pwa-register-stub'
+			? 'export const useRegisterSW = () => ({ needRefresh: [false, () => {}], offlineReady: [false, () => {}], updateServiceWorker: async () => {} })'
+			: undefined,
+})
 
 export const seoPlugin = (): Plugin => {
 	let root = process.cwd()
@@ -184,100 +198,118 @@ export const seoPlugin = (): Plugin => {
 			if (indexHtml?.type !== 'asset') return
 			const template = String(indexHtml.source)
 			if (!MARKER.test(template)) this.error('index.html is missing its <!-- seo: --> marker')
+			if (!template.includes(ROOT)) this.error(`index.html is missing its empty ${ROOT}`)
 
-			// The page list and image layouts live with the app's code (registry,
-			// art), so load them through Vite to get its TSX and `@/` imports.
-			const { module } = await runnerImport<BuildModule>('/src/seo/build.tsx', {
+			// The page list, image layouts and pages themselves live with the
+			// app's code (registry, art, routes), so load them through a Vite
+			// server for its TSX and `@/` imports. It stays open while the pages
+			// render, since each game's page is a lazy import.
+			const server = await createServer({
 				root,
 				configFile: false,
 				logLevel: 'warn',
+				appType: 'custom',
+				server: { middlewareMode: true, hmr: false, ws: false },
 				resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+				plugins: [pwaRegisterStub()],
 			})
-			const pages = module.seoPages()
-			const palette = readPalette(`${root}/src/index.css`)
-			const fonts = {
-				heading: font('@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff'),
-				body: font('@fontsource/nunito/files/nunito-latin-800-normal.woff'),
-				bodyBlack: font('@fontsource/nunito/files/nunito-latin-900-normal.woff'),
-			}
-			const base = siteUrl()
-			const headingTtf = join(mkdtempSync(join(tmpdir(), 'scoreboard-og-')), 'lilita-one.ttf')
-			writeFileSync(
-				headingTtf,
-				woffToSfnt(
-					readFileSync(
-						require.resolve('@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff'),
+			try {
+				const module = (await server.ssrLoadModule('/src/seo/build.tsx')) as BuildModule
+				const pages = module.seoPages()
+				const palette = readPalette(`${root}/src/index.css`)
+				const fonts = {
+					heading: font('@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff'),
+					body: font('@fontsource/nunito/files/nunito-latin-800-normal.woff'),
+					bodyBlack: font('@fontsource/nunito/files/nunito-latin-900-normal.woff'),
+				}
+				const base = siteUrl()
+				const headingTtf = join(
+					mkdtempSync(join(tmpdir(), 'scoreboard-og-')),
+					'lilita-one.ttf',
+				)
+				writeFileSync(
+					headingTtf,
+					woffToSfnt(
+						readFileSync(
+							require.resolve('@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff'),
+						),
 					),
-				),
-			)
+				)
 
-			const fontOptions = {
-				fontFiles: [headingTtf],
-				loadSystemFonts: false,
-				defaultFontFamily: 'Lilita One',
-			}
-			const rasterize = (svg: string, width: number) => {
-				const png = new Resvg(svg, {
-					fitTo: { mode: 'width', value: width },
-					font: fontOptions,
+				const fontOptions = {
+					fontFiles: [headingTtf],
+					loadSystemFonts: false,
+					defaultFontFamily: 'Lilita One',
+				}
+				const rasterize = (svg: string, width: number) => {
+					const png = new Resvg(svg, {
+						fitTo: { mode: 'width', value: width },
+						font: fontOptions,
+					})
+						.render()
+						.asPng()
+					return `data:image/png;base64,${png.toString('base64')}`
+				}
+
+				const drawn = new Set<string>()
+				for (const page of pages) {
+					const body = await module.renderPage(page.path)
+					const script = module.prerenderScript(page.path, page.storageKeys)
+					const html = template
+						.replace(MARKER, () => headTags(page, base, script))
+						.replace(ROOT, () => `<div id="root">${body}</div>`)
+					if (page.file === 'index.html') indexHtml.source = html
+					else this.emitFile({ type: 'asset', fileName: page.file, source: html })
+
+					if (drawn.has(page.image)) continue
+					drawn.add(page.image)
+					const svg = await module.renderOgSvg(page, { palette, rasterize }, fonts)
+					const png = new Resvg(svg, {
+						fitTo: { mode: 'width', value: 1200 },
+						font: fontOptions,
+					})
+						.render()
+						.asPng()
+					this.emitFile({ type: 'asset', fileName: page.image, source: png })
+				}
+
+				const today = new Date().toISOString().slice(0, 10)
+				this.emitFile({
+					type: 'asset',
+					fileName: 'sitemap.xml',
+					source: [
+						'<?xml version="1.0" encoding="UTF-8"?>',
+						'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+						...pages.map(
+							(p) =>
+								`  <url><loc>${base}${p.path}</loc><lastmod>${today}</lastmod></url>`,
+						),
+						'</urlset>',
+						'',
+					].join('\n'),
 				})
-					.render()
-					.asPng()
-				return `data:image/png;base64,${png.toString('base64')}`
-			}
 
-			const drawn = new Set<string>()
-			for (const page of pages) {
-				const html = template.replace(MARKER, headTags(page, base))
-				if (page.file === 'index.html') indexHtml.source = html
-				else this.emitFile({ type: 'asset', fileName: page.file, source: html })
-
-				if (drawn.has(page.image)) continue
-				drawn.add(page.image)
-				const svg = await module.renderOgSvg(page, { palette, rasterize }, fonts)
-				const png = new Resvg(svg, {
-					fitTo: { mode: 'width', value: 1200 },
-					font: fontOptions,
+				this.emitFile({
+					type: 'asset',
+					fileName: 'robots.txt',
+					source: indexable()
+						? `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`
+						: 'User-agent: *\nDisallow: /\n',
 				})
-					.render()
-					.asPng()
-				this.emitFile({ type: 'asset', fileName: page.image, source: png })
+
+				// Netlify: each game's HTML for its landing page and saved games, then the SPA fallback.
+				const rewrites = pages
+					.filter((p) => p.path !== '/')
+					.flatMap((p) => [`${p.path} /${p.file} 200`, `${p.path}/* /${p.file} 200`])
+					.filter((rule) => !rule.startsWith('/about/'))
+				this.emitFile({
+					type: 'asset',
+					fileName: '_redirects',
+					source: [...rewrites, '/* /index.html 200', ''].join('\n'),
+				})
+			} finally {
+				await server.close()
 			}
-
-			const today = new Date().toISOString().slice(0, 10)
-			this.emitFile({
-				type: 'asset',
-				fileName: 'sitemap.xml',
-				source: [
-					'<?xml version="1.0" encoding="UTF-8"?>',
-					'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-					...pages.map(
-						(p) =>
-							`  <url><loc>${base}${p.path}</loc><lastmod>${today}</lastmod></url>`,
-					),
-					'</urlset>',
-					'',
-				].join('\n'),
-			})
-
-			this.emitFile({
-				type: 'asset',
-				fileName: 'robots.txt',
-				source: indexable()
-					? `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`
-					: 'User-agent: *\nDisallow: /\n',
-			})
-
-			// Netlify: each game's HTML for its landing page and saved games, then the SPA fallback.
-			const rewrites = pages
-				.filter((p) => p.path !== '/')
-				.flatMap((p) => [`${p.path} /${p.file} 200`, `${p.path}/* /${p.file} 200`])
-				.filter((rule) => !rule.startsWith('/about/'))
-			this.emitFile({
-				type: 'asset',
-				fileName: '_redirects',
-				source: [...rewrites, '/* /index.html 200', ''].join('\n'),
-			})
 		},
 	}
 }

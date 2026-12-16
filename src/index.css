@@ -242,3 +242,14 @@
 		transition-duration: 1ms !important;
 	}
 }
+
+/*
+ * Prerendered pages (see src/lib/prerender.ts): another page's HTML stays
+ * hidden until the app replaces it, and a page waiting on this device's saved
+ * games keeps its body hidden until they're drawn, so the empty state never
+ * flashes up first.
+ */
+html[data-prerender='stale'] #root,
+html[data-prerender='hold'] main {
+	visibility: hidden;
+}

@@ -44,11 +44,13 @@ export default defineConfig({
       workbox: {
         // woff2 only: every browser that runs service workers reads woff2, so
         // the .woff fallbacks would just be dead weight in the cache.
-        // Only the app shell's HTML: the per-page copies (nertz.html...) differ
-        // only in their head tags for crawlers, and every navigation is served
-        // index.html anyway. The og/ sharing images are for link previews, not
-        // the app, so they stay out of the cache too.
-        globPatterns: ['index.html', '**/*.{js,css,svg,png,woff2,webmanifest}'],
+        // Every page's HTML is cached: home, About and each game's landing
+        // page come prerendered (see src/lib/prerender.ts), and Workbox serves
+        // /nertz from nertz.html on its own. Other routes (a saved game at
+        // /nertz/<id>) fall back to index.html, which the app renders over.
+        // The og/ sharing images are for link previews, not the app, so they
+        // stay out of the cache.
+        globPatterns: ['*.html', '**/*.{js,css,svg,png,woff2,webmanifest}'],
         globIgnores: ['og/**'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,

@@ -18,9 +18,16 @@ const ROW_LIMIT = 4
 
 const allSaved = combineSavedGames(GAMES.map((game) => game.saved))
 
+/**
+ * Nothing saved: what the page is prerendered with at build time, so the
+ * browser hydrates with it too before filling in this device's games.
+ */
+const NOTHING_SAVED: GameSummary[][] = GAMES.map(() => [])
+const nothingSaved = () => NOTHING_SAVED
+
 /** Every game's saved games, summarized most recently played first, in `GAMES` order. */
 const useAllSaved = () =>
-	useSyncExternalStore(allSaved.subscribe, allSaved.getSnapshot, allSaved.getSnapshot)
+	useSyncExternalStore(allSaved.subscribe, allSaved.getSnapshot, nothingSaved)
 
 const pressIn =
 	'outline-none transition-[transform,box-shadow] duration-100 focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-x-1 active:translate-y-1'
