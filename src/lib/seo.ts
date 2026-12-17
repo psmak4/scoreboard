@@ -6,6 +6,12 @@
 
 export const SITE_NAME = 'Scoreboard'
 
+/**
+ * The app's public address. The build uses Netlify's primary domain when it
+ * has one and falls back to this; shared results always point here.
+ */
+export const SITE_URL = 'https://thescoreboard.games'
+
 export const HOME_TITLE = 'Scoreboard: a free score keeper for card and dice games'
 
 export const HOME_DESCRIPTION =

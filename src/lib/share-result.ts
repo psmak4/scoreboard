@@ -1,10 +1,8 @@
 import { sortStandings, type GameSummary, type SummaryPlayer } from '@/lib/game-summary'
+import { SITE_URL } from '@/lib/seo'
 
-/**
- * Where shared results point people. The one place the app's public address
- * lives, so moving domains is a one-line change.
- */
-export const SHARE_SITE_URL = 'https://thescoreboard.games'
+/** Where shared results point people: the app's public address. */
+export const SHARE_SITE_URL = SITE_URL
 
 /** The address without its scheme, as printed on the results image. */
 export const SHARE_SITE_LABEL = SHARE_SITE_URL.replace(/^https?:\/\//, '')
