@@ -3,6 +3,8 @@ import {
 	addGame,
 	addPlayer,
 	addRound,
+	maxHandPips,
+	setPips,
 	deletePlayer,
 	deleteRound,
 	doubleName,
@@ -73,8 +75,11 @@ describe('Mexican Train store', () => {
 	it('checks pips and seats', () => {
 		const id = addGame()
 		addPlayer('Ann', id)
-		expect(() => addRound([-1], id)).toThrow('between 0 and 999')
-		expect(() => addRound([1000], id)).toThrow('between 0 and 999')
+		// A double-12 set holds 1,092 pips, less the double-12 engine.
+		expect(setPips(12)).toBe(1092)
+		expect(maxHandPips(game(id), 1)).toBe(1068)
+		expect(() => addRound([-1], id)).toThrow('between 0 and 1068')
+		expect(() => addRound([1069], id)).toThrow('between 0 and 1068')
 		expect(() => addRound([2.5], id)).toThrow('pips left for every player')
 		expect(() => addRound([], id)).toThrow('pips left for every player')
 		for (const name of ['B', 'C', 'D', 'E', 'F', 'G', 'H']) addPlayer(name, id)
@@ -82,6 +87,19 @@ describe('Mexican Train store', () => {
 		deletePlayer(game(id).players[7].id, id)
 		addRound([1, 2, 3, 4, 5, 6, 7], id)
 		expect(() => addPlayer('Ivy', id)).toThrow('before the first round')
+	})
+
+	it('caps a hand at what the set holds', () => {
+		const small = addGame([], { highestDouble: 6, roundCount: 7, doubleBlank: 0 })
+		addPlayer('Ann', small)
+		expect(setPips(6)).toBe(168)
+		expect(() => addRound([200], small)).toThrow('between 0 and 156 pips')
+		addRound([156], small)
+		// Round 2 starts on the double-5, so one more pip-pair is in hand.
+		expect(maxHandPips(game(small), 2)).toBe(158)
+
+		const blank = addGame([], { highestDouble: 6, roundCount: 7, doubleBlank: 50 })
+		expect(maxHandPips(game(blank), 1)).toBe(206)
 	})
 
 	it('keeps totals in step with edits and deletes, and later rounds move up a double', () => {

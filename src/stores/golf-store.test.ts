@@ -7,8 +7,11 @@ import {
 	editHole,
 	getRecords,
 	getWinners,
+	holeScoreRange,
 	isGameOver,
+	rulesOf,
 	setHoleCount,
+	setRules,
 	summarizeGame,
 	useGolfStore,
 } from '@/stores/golf-store'
@@ -44,7 +47,43 @@ describe('Golf store', () => {
 		expect(game(id).players[0].total).toBe(5)
 		deleteHole(2, id)
 		expect(game(id).players[0]).toMatchObject({ scores: [-1], total: -1 })
-		expect(() => addHole([151], id)).toThrow('between -50 and 150')
+		expect(() => addHole([61], id)).toThrow('highest hand in 6-card golf is 60')
+	})
+
+	it('only takes hands the deal can make', () => {
+		expect(holeScoreRange({ cards: 6, jokers: false })).toEqual({ min: -6, max: 60 })
+		expect(holeScoreRange({ cards: 6, jokers: true })).toEqual({ min: -12, max: 60 })
+		expect(holeScoreRange({ cards: 4, jokers: false })).toEqual({ min: -4, max: 40 })
+
+		const id = addGame()
+		expect(rulesOf(game(id))).toEqual({ cards: 6, jokers: false })
+		addPlayer('Ann', id)
+		addPlayer('Bob', id)
+		// The Reddit screenshot: −14 on one hole can't happen in six-card golf.
+		expect(() => addHole([-14, 3], id)).toThrow('lowest hand in 6-card golf is -6')
+		addHole([-6, 60], id)
+
+		// Jokers open up −12; switching back needs every hole to still fit.
+		setRules({ cards: 6, jokers: true }, id)
+		addHole([-12, 0], id)
+		expect(() => setRules({ cards: 6, jokers: false }, id)).toThrow('Ann scored -12 on hole 2')
+		editHole(2, [-6, 0], id)
+		expect(() => setRules({ cards: 4, jokers: true }, id)).toThrow('Bob scored 60 on hole 1')
+		setRules({ cards: 6, jokers: false }, id)
+		expect(rulesOf(game(id))).toEqual({ cards: 6, jokers: false })
+	})
+
+	it('treats games saved before the rules existed as six cards, no jokers', () => {
+		const id = addGame()
+		addPlayer('Ann', id)
+		useGolfStore.setState((state) => {
+			const games = new Map(state.games)
+			const { cards: _cards, jokers: _jokers, ...old } = games.get(id)!
+			games.set(id, old)
+			return { games }
+		})
+		expect(rulesOf(game(id))).toEqual({ cards: 6, jokers: false })
+		expect(() => addHole([-7], id)).toThrow('-6')
 	})
 
 	it("won't shrink below the holes played", () => {
@@ -79,8 +118,9 @@ describe('Golf store', () => {
 		addPlayer('Bob', first)
 		addHole([5, 2], first)
 		const table = game(first).players
-		const id = addGame(table, 18)
+		const id = addGame(table, 18, { cards: 4, jokers: true })
 		expect(game(id).holeCount).toBe(18)
+		expect(rulesOf(game(id))).toEqual({ cards: 4, jokers: true })
 		expect(game(id).holesPlayed).toBe(0)
 		expect(game(id).players.map((p) => [p.name, p.colorIndex, p.total])).toEqual([
 			['Ann', 0, 0],

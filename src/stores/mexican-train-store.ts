@@ -48,12 +48,9 @@ export const DOUBLE_BLANK_VALUES = [0, 50] as const
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 8
 
-/**
- * The most pips one hand can hold at the end of a round. Hands are counted at
- * the table, so this only catches typos (a full double-12 hand of 15 big tiles
- * is under 400; a double-18 set can go a little higher).
- */
-export const MAX_ROUND_SCORE = 999
+/** Every pip in a double-n set: each number shows up n + 2 times. */
+export const setPips = (highestDouble: number) =>
+	(highestDouble * (highestDouble + 1) * (highestDouble + 2)) / 2
 
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
@@ -173,13 +170,24 @@ export const deletePlayer = (playerId: string, id: string) => {
 	})
 }
 
-/** Throws a message to show the user if any score isn't allowed. */
-const validateScores = (scores: number[], game: MexicanTrainGame) => {
+/**
+ * The most one hand can be worth in round `round` (1-based): every tile in the
+ * set except the engine in the middle, plus 50 for the double-blank when the
+ * table scores it that way.
+ */
+export const maxHandPips = (game: MexicanTrainGame, round: number) =>
+	setPips(game.highestDouble) - 2 * engineDouble(game, round) + (game.doubleBlank === 50 ? 50 : 0)
+
+/** Throws a message to show the user if round `round` (1-based) couldn't have scored this way. */
+const validateScores = (scores: number[], round: number, game: MexicanTrainGame) => {
 	if (scores.length !== game.players.length || scores.some((s) => !Number.isInteger(s))) {
 		throw new Error('Enter the pips left for every player (0 if they went out).')
 	}
-	if (scores.some((s) => s < 0 || s > MAX_ROUND_SCORE)) {
-		throw new Error(`Each hand must be between 0 and ${MAX_ROUND_SCORE} pips.`)
+	const max = maxHandPips(game, round)
+	if (scores.some((s) => s < 0 || s > max)) {
+		throw new Error(
+			`Each hand must be between 0 and ${max} pips, everything in a double-${game.highestDouble} set but the engine.`,
+		)
 	}
 }
 
@@ -187,7 +195,7 @@ export const addRound = (scores: number[], id: string) => {
 	const game = getGame(id)
 	if (!game) return
 
-	validateScores(scores, game)
+	validateScores(scores, game.roundsPlayed + 1, game)
 	if (isGameOver(game)) throw new Error('This game is already over')
 
 	updateGame(id, (g) => ({
@@ -203,7 +211,7 @@ export const editRound = (round: number, scores: number[], id: string) => {
 	if (!game) return
 	if (round < 1 || round > game.roundsPlayed) throw new Error("That round doesn't exist")
 
-	validateScores(scores, game)
+	validateScores(scores, round, game)
 
 	updateGame(id, (g) => ({
 		...g,

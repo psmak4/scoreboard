@@ -71,12 +71,12 @@ describe('Skip-Bo games', () => {
 		const { id, a, b, c } = table()
 		addRound(SKIPBO, { winnerId: a, points: { [a]: 9, [b]: 10, [c]: 4 } }, id)
 		expect(game(id).rounds[0].points).toEqual({ [b]: 10, [c]: 4 })
-		addRound(SKIPBO, { winnerId: b, points: { [a]: 3, [c]: 0 } }, id)
+		addRound(SKIPBO, { winnerId: b, points: { [a]: 3, [c]: 1 } }, id)
 
 		const totals = Object.fromEntries(
 			scorePlayers(SKIPBO, game(id)).map((p) => [p.id, p.total]),
 		)
-		expect(totals).toEqual({ [a]: 95, [b]: 40, [c]: 0 })
+		expect(totals).toEqual({ [a]: 95, [b]: 45, [c]: 0 })
 	})
 
 	it('ends once someone reaches the target with the outright lead', () => {
@@ -85,20 +85,20 @@ describe('Skip-Bo games', () => {
 		addRound(SKIPBO, { winnerId: a, points: { [b]: 10, [c]: 5 } }, id) // 100
 		expect(getWinners(SKIPBO, game(id)).map((p) => p.id)).toEqual([a])
 		expect(canAddPlayer(SKIPBO, game(id))).toBe(false)
-		expect(() => addRound(SKIPBO, { winnerId: b, points: { [a]: 0, [c]: 0 } }, id)).toThrow(
+		expect(() => addRound(SKIPBO, { winnerId: b, points: { [a]: 1, [c]: 1 } }, id)).toThrow(
 			/already over/,
 		)
 	})
 
 	it('keeps playing on a tied lead at the target', () => {
 		const { id, a, b, c } = table()
-		setGoal(SKIPBO, 25, id)
-		// Edit an old hand so both end up on 25 at once.
-		addRound(SKIPBO, { winnerId: a, points: { [b]: 0, [c]: 0 } }, id)
+		setGoal(SKIPBO, 40, id)
+		// Lower the target after the fact so both end up on 40 at once.
+		addRound(SKIPBO, { winnerId: a, points: { [b]: 2, [c]: 1 } }, id)
 		expect(getWinners(SKIPBO, game(id)).map((p) => p.id)).toEqual([a])
-		setGoal(SKIPBO, 50, id)
-		addRound(SKIPBO, { winnerId: b, points: { [a]: 0, [c]: 0 } }, id)
-		setGoal(SKIPBO, 25, id)
+		setGoal(SKIPBO, 100, id)
+		addRound(SKIPBO, { winnerId: b, points: { [a]: 2, [c]: 1 } }, id)
+		setGoal(SKIPBO, 40, id)
 
 		expect(isTiedAtTarget(SKIPBO, game(id))).toBe(true)
 		expect(getWinners(SKIPBO, game(id))).toEqual([])
@@ -110,8 +110,12 @@ describe('Skip-Bo games', () => {
 		expect(() => addRound(SKIPBO, { winnerId: '', points: {} }, id)).toThrow(
 			/emptied their stockpile/,
 		)
-		expect(() => addRound(SKIPBO, { winnerId: b, points: { [a]: 101 } }, id)).toThrow(
-			/between 0 and 100/,
+		expect(() => addRound(SKIPBO, { winnerId: b, points: { [a]: 61 } }, id)).toThrow(
+			/between 0 and 60/,
+		)
+		// Nobody but the winner has emptied their stockpile.
+		expect(() => addRound(SKIPBO, { winnerId: b, points: { [a]: 0 } }, id)).toThrow(
+			/still has cards in their stockpile/,
 		)
 	})
 })
@@ -145,7 +149,7 @@ describe('Skip-Bo hands-won games', () => {
 	})
 
 	it('switches modes only before the first hand, resetting the goal', () => {
-		const { id, a } = table()
+		const { id, a, b, c } = table()
 		setMode(SKIPBO, 'hands', id)
 		expect(game(id)).toMatchObject({ mode: 'hands', goal: 3 })
 		expect(() => setGoal(SKIPBO, 60, id)).toThrow(/1 to 50/)
@@ -154,13 +158,13 @@ describe('Skip-Bo hands-won games', () => {
 		expect(game(id).mode).toBeUndefined()
 		expect(game(id).goal).toBe(500)
 
-		addRound(SKIPBO, { winnerId: a, points: {} }, id)
+		addRound(SKIPBO, { winnerId: a, points: { [b]: 1, [c]: 1 } }, id)
 		expect(() => setMode(SKIPBO, 'hands', id)).toThrow(/before the first hand/)
 	})
 
 	it('leaves hands-won games out of the biggest-hand record', () => {
 		const pts = table()
-		addRound(SKIPBO, { winnerId: pts.a, points: { [pts.b]: 2 } }, pts.id) // 35
+		addRound(SKIPBO, { winnerId: pts.a, points: { [pts.b]: 2, [pts.c]: 1 } }, pts.id) // 40
 		const hands = table('hands')
 		addRound(SKIPBO, { winnerId: hands.b, points: {} }, hands.id)
 

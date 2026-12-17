@@ -19,6 +19,7 @@ import {
 	deleteHand,
 	editHand,
 	getStandings,
+	MAX_CANASTAS,
 	scoreGame,
 	type CanastaGame,
 	type GoingOut,
@@ -308,7 +309,7 @@ const HandDialog = ({ game, hand, className }: Params) => {
 												id={`${prefix}-natural`}
 												label="Natural canastas (500)"
 												step={1}
-												max={20}
+												max={MAX_CANASTAS}
 												value={form.count.natural}
 												onChange={(v) => updateCount(i, { natural: v })}
 											/>
@@ -316,7 +317,7 @@ const HandDialog = ({ game, hand, className }: Params) => {
 												id={`${prefix}-mixed`}
 												label="Mixed canastas (300)"
 												step={1}
-												max={20}
+												max={MAX_CANASTAS}
 												value={form.count.mixed}
 												onChange={(v) => updateCount(i, { mixed: v })}
 											/>

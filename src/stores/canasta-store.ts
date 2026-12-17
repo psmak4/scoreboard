@@ -75,8 +75,14 @@ export type CanastaGame = {
 export const DEFAULT_TARGET_SCORE = 5000
 export const MIN_TARGET_SCORE = 500
 export const MAX_TARGET_SCORE = 20000
-/** A sanity bound on one hand's total, either way. */
-export const MAX_HAND_POINTS = 20000
+/**
+ * Every card's point value in the two-deck pack: jokers 4 × 50, deuces and aces
+ * 16 × 20, kings to eights 48 × 10, sevens to fours 32 × 5, black threes 4 × 5.
+ */
+export const DECK_POINTS = 1180
+/** 100 cards can go into canastas (not the threes), so 14 canastas at most. */
+export const MAX_CANASTAS = 14
+export const RED_THREES_IN_DECK = 4
 
 export const NATURAL_CANASTA = 500
 export const MIXED_CANASTA = 300
@@ -84,6 +90,10 @@ export const RED_THREE = 100
 export const ALL_RED_THREES = 800
 export const GOING_OUT = 100
 export const GOING_OUT_CONCEALED = 200
+
+/** The most one hand can be worth either way: every canasta natural, all the bonuses, every card. */
+export const MAX_HAND_POINTS =
+	MAX_CANASTAS * NATURAL_CANASTA + ALL_RED_THREES + GOING_OUT_CONCEALED + DECK_POINTS
 
 /** The table every side's opening meld follows, by its score before the hand. */
 export const MELD_MINIMUMS = [
@@ -446,10 +456,19 @@ export const updateSetup = ({ format, sides }: SetupForm, id: string) => {
 const isWhole = (n: number, max: number) => Number.isInteger(n) && n >= 0 && n <= max
 
 const validateBreakdown = (b: HandBreakdown, name: string) => {
-	if (!isWhole(b.natural, 20) || !isWhole(b.mixed, 20)) {
-		throw new Error(`${name}'s canastas must be whole numbers.`)
+	if (
+		!isWhole(b.natural, MAX_CANASTAS) ||
+		!isWhole(b.mixed, MAX_CANASTAS) ||
+		b.natural + b.mixed > MAX_CANASTAS
+	) {
+		throw new Error(`${name} can have 0 to ${MAX_CANASTAS} canastas in all.`)
 	}
-	if (!isWhole(b.redThrees, 4)) throw new Error(`${name} can have 0 to 4 red threes.`)
+	if (!isWhole(b.redThrees, RED_THREES_IN_DECK)) {
+		throw new Error(`${name} can have 0 to ${RED_THREES_IN_DECK} red threes.`)
+	}
+	if (b.out !== 'none' && b.natural + b.mixed === 0) {
+		throw new Error(`${name} needs at least one canasta to go out.`)
+	}
 	if (!['none', 'out', 'concealed'].includes(b.out)) {
 		throw new Error(`Pick how ${name} went out.`)
 	}
@@ -457,8 +476,10 @@ const validateBreakdown = (b: HandBreakdown, name: string) => {
 		[b.melded, 'melded cards'],
 		[b.inHand, 'cards left in hand'],
 	] as const) {
-		if (!isWhole(value, MAX_HAND_POINTS) || value % 5 !== 0) {
-			throw new Error(`${name}'s ${what} must be 0 or more, in steps of 5.`)
+		if (!isWhole(value, DECK_POINTS) || value % 5 !== 0) {
+			throw new Error(
+				`${name}'s ${what} must be 0 to ${DECK_POINTS.toLocaleString()}, in steps of 5.`,
+			)
 		}
 	}
 }
@@ -470,8 +491,13 @@ const validateHand = (hand: CanastaHand, game: CanastaGame) => {
 	hand.forEach((sideHand, s) => {
 		const name = game.sides[s].name
 		const { points, breakdown } = sideHand
-		if (!Number.isInteger(points) || Math.abs(points) > MAX_HAND_POINTS) {
+		if (!Number.isInteger(points)) {
 			throw new Error(`Enter ${name}'s hand total as a whole number.`)
+		}
+		if (Math.abs(points) > MAX_HAND_POINTS) {
+			throw new Error(
+				`${name}'s hand can't be worth more than ${MAX_HAND_POINTS.toLocaleString()} either way.`,
+			)
 		}
 		if (points % 5 !== 0) {
 			throw new Error(`${name}'s hand total must be a multiple of 5. Every card is.`)
@@ -486,6 +512,17 @@ const validateHand = (hand: CanastaHand, game: CanastaGame) => {
 
 	const wentOut = hand.filter((h) => h.breakdown && h.breakdown.out !== 'none')
 	if (wentOut.length > 1) throw new Error('Only one side can go out in a hand.')
+
+	// The two packs hold only so many, whoever ends up with them.
+	const counted = hand.flatMap((h) => (h.breakdown ? [h.breakdown] : []))
+	const redThrees = counted.reduce((sum, b) => sum + b.redThrees, 0)
+	if (redThrees > RED_THREES_IN_DECK) {
+		throw new Error(`There are only ${RED_THREES_IN_DECK} red threes between all the sides.`)
+	}
+	const canastas = counted.reduce((sum, b) => sum + b.natural + b.mixed, 0)
+	if (canastas > MAX_CANASTAS) {
+		throw new Error(`There's only room for ${MAX_CANASTAS} canastas between all the sides.`)
+	}
 }
 
 export const addHand = (hand: CanastaHand, id: string) => {

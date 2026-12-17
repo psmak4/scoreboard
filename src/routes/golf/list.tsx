@@ -1,16 +1,28 @@
-import GameLanding from '@/components/game/landing/game-landing'
+import GameLanding, { type NewGameSeat } from '@/components/game/landing/game-landing'
 import type { ExtraStat } from '@/components/game/landing/stats-card'
 import type { GameListProps } from '@/lib/games'
 import { playerColor } from '@/lib/player-colors'
-import { addGame, deleteGame, getRecords, summarizeGame, useGolfStore } from '@/stores/golf-store'
+import {
+	addGame,
+	deleteGame,
+	getRecords,
+	rulesOf,
+	summarizeGame,
+	useGolfStore,
+} from '@/stores/golf-store'
 import { lastGameWith } from '@/lib/game-summary'
 
 const GolfList = ({ game, view }: GameListProps) => {
 	const games = useGolfStore((state) => state.games)
 
-	// A rematch plays the same course: as many holes as the table's last game.
-	const lastHoleCount = (playerIds: string[]) =>
-		lastGameWith(games.values(), playerIds)?.holeCount
+	// A rematch plays the same course: the holes and rules of the table's last game.
+	const rematch = (table: NewGameSeat[]) => {
+		const last = lastGameWith(
+			games.values(),
+			table.map((p) => p.id),
+		)
+		return last ? addGame(table, last.holeCount, rulesOf(last)) : addGame(table)
+	}
 
 	const { bestHole, holesPlayed } = getRecords(games.values())
 	const extraStats: ExtraStat[] = []
@@ -38,9 +50,7 @@ const GolfList = ({ game, view }: GameListProps) => {
 			games={games}
 			summarize={summarizeGame}
 			lowWins
-			onNewGame={(table) =>
-				table ? addGame(table, lastHoleCount(table.map((p) => p.id))) : addGame()
-			}
+			onNewGame={(table) => (table ? rematch(table) : addGame())}
 			onDeleteGame={deleteGame}
 			extraStats={extraStats}
 		/>

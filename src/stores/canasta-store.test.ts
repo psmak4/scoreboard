@@ -9,6 +9,7 @@ import {
 	editHand,
 	getStandings,
 	getWinner,
+	MAX_HAND_POINTS,
 	minimumMeld,
 	redThreeValue,
 	scoreGame,
@@ -22,6 +23,7 @@ import {
 const game = (id: string) => useCanastaStore.getState().games.get(id)!
 
 const hand = (...points: number[]) => points.map((p) => ({ points: p }))
+const withCount = (b: HandBreakdown) => ({ points: breakdownTotal(b), breakdown: b })
 
 const counted = (b: Partial<HandBreakdown>): HandBreakdown => ({
 	natural: 0,
@@ -91,16 +93,39 @@ describe('Canasta count-up helper', () => {
 
 	it('lets only one side go out', () => {
 		const id = addGame()
-		const out = counted({ out: 'out', melded: 100 })
+		const out = counted({ out: 'out', mixed: 1, melded: 100 })
 		expect(() =>
 			addHand(
 				[
-					{ points: 200, breakdown: out },
-					{ points: 200, breakdown: out },
+					{ points: 500, breakdown: out },
+					{ points: 500, breakdown: out },
 				],
 				id,
 			),
 		).toThrow('Only one side')
+	})
+
+	it('needs a canasta to go out, and only has so many red threes and canastas', () => {
+		const id = addGame()
+		expect(() =>
+			addHand(
+				[{ points: 200, breakdown: counted({ out: 'out', melded: 100 }) }, hand(0)[1]],
+				id,
+			),
+		).toThrow('at least one canasta')
+		expect(() =>
+			addHand(
+				[
+					withCount(counted({ redThrees: 3, melded: 50 })),
+					withCount(counted({ redThrees: 2, melded: 50 })),
+				],
+				id,
+			),
+		).toThrow('only 4 red threes')
+		expect(() =>
+			addHand([withCount(counted({ natural: 8 })), withCount(counted({ natural: 7 }))], id),
+		).toThrow('14 canastas')
+		expect(() => addHand(hand(MAX_HAND_POINTS + 5, 0), id)).toThrow("can't be worth more")
 	})
 })
 

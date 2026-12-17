@@ -50,6 +50,19 @@ describe('Cribbage store', () => {
 		expect(() => addPeg(game(id2).players[0].id, 30, id2)).toThrow('1 to 29')
 	})
 
+	it('refuses counts no hand can make', () => {
+		const id = addGame()
+		addPlayer('Ann', id)
+		const ann = game(id).players[0].id
+		expect(() => addPeg(ann, 19, id)).toThrow('slang for a zero')
+		for (const points of [25, 26, 27]) {
+			expect(() => addPeg(ann, points, id)).toThrow(`No hand counts ${points}`)
+		}
+		addPeg(ann, 24, id)
+		addPeg(ann, 28, id)
+		addPeg(ann, 29, id)
+	})
+
 	it('refuses an edit that would end the game before later pegs', () => {
 		const id = addGame()
 		addPlayer('Ann', id)

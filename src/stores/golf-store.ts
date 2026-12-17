@@ -34,15 +34,36 @@ export type GolfGame = {
 	/** How many holes the game lasts; the game ends once this many are scored. */
 	holeCount: number
 	players: GolfPlayer[]
+	/** Cards dealt to each player; missing in games saved before it was a choice (6). */
+	cards?: GolfCards
+	/** House rule: jokers are in the deck, worth −2. Missing means no jokers. */
+	jokers?: boolean
 }
 
+/** Four-card golf deals two columns of two; six-card golf, three columns of two. */
+export type GolfCards = 4 | 6
+export const CARD_CHOICES: readonly GolfCards[] = [4, 6]
+
+export type GolfRules = { cards: GolfCards; jokers: boolean }
+
+export const DEFAULT_RULES: GolfRules = { cards: 6, jokers: false }
+
+/** A game's rules, filling in the defaults for games saved before they were choices. */
+export const rulesOf = (game: Pick<GolfGame, 'cards' | 'jokers'>): GolfRules => ({
+	cards: game.cards ?? DEFAULT_RULES.cards,
+	jokers: game.jokers ?? DEFAULT_RULES.jokers,
+})
+
 /**
- * The lowest and highest score one player can get on one hole. Hands are scored
- * at the table and house rules vary (jokers, bonuses for matching columns,
- * doubling the player who knocked), so this only catches typos.
+ * The lowest and highest hand possible under these rules. Cards sit in
+ * columns of two and a matching pair cancels to 0, so the best a column can
+ * do is a 2 (−2) beside a king (0), or a 2 beside a joker (−4) when jokers are
+ * in. The worst is two different 10-point cards, like a jack and a queen (20).
  */
-export const MIN_HOLE_SCORE = -50
-export const MAX_HOLE_SCORE = 150
+export const holeScoreRange = ({ cards, jokers }: GolfRules) => {
+	const columns = cards / 2
+	return { min: columns * (jokers ? -4 : -2), max: columns * 20 }
+}
 
 export const DEFAULT_HOLE_COUNT = 9
 export const MIN_HOLE_COUNT = 1
@@ -65,10 +86,16 @@ export const useGolfStore = store.useStore
 export const deleteGame = store.deleteGame
 
 /** Starts a game; given a table (for a rematch), seats those players in their colors. */
-export const addGame = (table: readonly Seat[] = [], holeCount = DEFAULT_HOLE_COUNT) =>
+export const addGame = (
+	table: readonly Seat[] = [],
+	holeCount = DEFAULT_HOLE_COUNT,
+	rules: GolfRules = DEFAULT_RULES,
+) =>
 	store.addGame({
 		holesPlayed: 0,
 		holeCount,
+		cards: rules.cards,
+		jokers: rules.jokers,
 		players: seatTable(table).map((p) => ({ ...p, scores: [], total: 0 })),
 	})
 
@@ -78,7 +105,7 @@ export const addGame = (table: readonly Seat[] = [], holeCount = DEFAULT_HOLE_CO
  */
 export const playAgain = (id: string) => {
 	const game = getGame(id)
-	return game && addGame(playAgainTable(game.players), game.holeCount)
+	return game && addGame(playAgainTable(game.players), game.holeCount, rulesOf(game))
 }
 
 export const isGameOver = (game: GolfGame) =>
@@ -118,13 +145,25 @@ export const deletePlayer = (playerId: string, id: string) => {
 	})
 }
 
+/** Why a hand can't happen under these rules, or null if it can. */
+const outOfRange = (score: number, rules: GolfRules) => {
+	const { min, max } = holeScoreRange(rules)
+	if (score >= min && score <= max) return null
+	const deal = `${rules.cards}-card golf${rules.jokers ? ' with jokers' : ''}`
+	return score < min
+		? `${score} can't happen: the lowest hand in ${deal} is ${min}.`
+		: `${score} can't happen: the highest hand in ${deal} is ${max}.`
+}
+
 /** Throws a message to show the user if any score isn't allowed. */
 const validateScores = (scores: number[], game: GolfGame) => {
 	if (scores.length !== game.players.length || scores.some((s) => !Number.isInteger(s))) {
 		throw new Error('Enter a whole-number score for every player.')
 	}
-	if (scores.some((s) => s < MIN_HOLE_SCORE || s > MAX_HOLE_SCORE)) {
-		throw new Error(`Each score must be between ${MIN_HOLE_SCORE} and ${MAX_HOLE_SCORE}.`)
+	const rules = rulesOf(game)
+	for (const score of scores) {
+		const problem = outOfRange(score, rules)
+		if (problem) throw new Error(problem)
 	}
 }
 
@@ -192,6 +231,32 @@ export const setHoleCount = (holeCount: number, id: string) => {
 
 	updateGame(id, (g) => ({ ...g, holeCount }))
 }
+
+/**
+ * Changes how many cards are dealt and whether jokers are in. Every hand
+ * already scored has to be possible under the new rules.
+ */
+export const setRules = (rules: GolfRules, id: string) => {
+	const game = getGame(id)
+	if (!game) return
+
+	if (!CARD_CHOICES.includes(rules.cards)) throw new Error('Pick 4 or 6 cards.')
+	const { min, max } = holeScoreRange(rules)
+	for (const player of game.players) {
+		const hole = player.scores.findIndex((s) => s < min || s > max)
+		if (hole >= 0) {
+			throw new Error(
+				`${player.name} scored ${player.scores[hole]} on hole ${hole + 1}, which can't happen with those rules. Fix that hole first.`,
+			)
+		}
+	}
+
+	updateGame(id, (g) => ({ ...g, cards: rules.cards, jokers: rules.jokers }))
+}
+
+/** A short label for the rules, like "6 cards" or "4 cards + jokers". */
+export const rulesLabel = (rules: GolfRules) =>
+	`${rules.cards} cards${rules.jokers ? ' + jokers' : ''}`
 
 /** The landing page's view of a game: totals, who won and how far along it is. */
 export const summarizeGame = (game: GolfGame): GameSummary => ({

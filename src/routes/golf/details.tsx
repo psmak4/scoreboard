@@ -3,7 +3,7 @@ import GameNotFound from '@/components/game/game-not-found'
 import AddPlayerDialog from '@/components/game/add-player-dialog'
 import AddHoleDialog from '@/components/golf/add-hole-dialog'
 import EditHoleDialog from '@/components/golf/edit-hole-dialog'
-import HoleCountDialog from '@/components/golf/hole-count-dialog'
+import RulesDialog from '@/components/golf/rules-dialog'
 import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
 import PlayAgain from '@/components/game/play-again'
@@ -81,7 +81,7 @@ const GolfDetails = () => {
 								? 'Final'
 								: `${game.holesPlayed} of ${game.holeCount} played`}
 					</span>
-					<HoleCountDialog game={game} />
+					<RulesDialog game={game} />
 				</div>
 			</div>
 

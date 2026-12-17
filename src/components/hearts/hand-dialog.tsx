@@ -75,7 +75,7 @@ const HandDialog = ({ game, hand, className }: Params) => {
 	const allEntered = parsed.length > 0 && parsed.every((s) => Number.isInteger(s))
 	const sum = parsed.reduce((total, s) => total + (Number.isFinite(s) ? s : 0), 0)
 	const expected = expectedHandTotal(game)
-	// Only a nudge: a moon hand, or a house rule we don't know, can add up differently.
+	// A running count, so a miscount shows before Save.
 	const looksOff = allEntered && moonBy === null && sum !== expected
 
 	const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
@@ -178,8 +178,9 @@ const HandDialog = ({ game, hand, className }: Params) => {
 							<p className="text-sm font-bold text-muted-foreground">
 								{game.moonRule === 'others-add'
 									? 'Everyone else takes 26.'
-									: 'The shooter takes 26 off their score.'}{' '}
-								Adjust any score if your table plays it differently.
+									: 'The shooter takes 26 off their score.'}
+								{game.jackOfDiamonds &&
+									' Then take 10 off whoever took the jack of diamonds.'}
 							</p>
 						)}
 					</div>
@@ -215,8 +216,8 @@ const HandDialog = ({ game, hand, className }: Params) => {
 
 					{looksOff && !error && (
 						<p className="rounded-xl border-2 border-ink bg-sun/40 px-3 py-2 text-sm font-bold">
-							That adds up to {sum}. A hand usually comes to {expected}. Save anyway
-							if that's right.
+							That adds up to {sum}. Every hand comes to {expected}, so recount before
+							you save.
 						</p>
 					)}
 					{error && (
