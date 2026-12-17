@@ -145,8 +145,9 @@ hides the HTML when it belongs to another route (a saved game served `nertz.html
 page body back on devices with saved games, so the empty state never flashes first. Keep
 prerendered pages free of `window`/`localStorage` reads during render, or the build fails.
 
-The site's address comes from `SITE_URL` if set, else Netlify's URL for the deploy (so a custom
-domain is picked up on its own). Deploy previews are marked noindex.
+The site's address comes from the `SITE_URL` environment variable if set, else Netlify's URL for the
+deploy (so a custom domain is picked up on its own), else the `SITE_URL` constant in `src/lib/seo.ts` (`https://thescoreboard.games`),
+which shared results always use. Deploy previews are marked noindex.
 
 Never rename a store's storage key. When a saved game's shape changes, bump the store's version
 and add a `migrate` step (see `nertz-store.ts`).

@@ -7,7 +7,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
 import { createServer, type Plugin } from 'vite'
 import { buildDefines } from './build-info.ts'
-import { HOME_TITLE } from './src/lib/seo.ts'
+import { HOME_TITLE, SITE_URL } from './src/lib/seo.ts'
 
 /**
  * Search engines and link previews (Slack, iMessage, Discord...) don't run the
@@ -23,20 +23,20 @@ import { HOME_TITLE } from './src/lib/seo.ts'
  *   game's HTML for its pages (so a shared /nertz/<id> link previews as Nertz)
  *   before the usual fall back to index.html.
  *
- * The site's address comes from SITE_URL if set, else Netlify's URL for the
- * deploy (its primary domain in production, so a custom domain is picked up
- * on its own), else the netlify.app address. Anything but a production deploy
- * is marked noindex.
+ * The site's address comes from the SITE_URL environment variable if set,
+ * else Netlify's URL for the deploy (its primary domain in production, so a
+ * custom domain is picked up on its own), else the SITE_URL constant in
+ * src/lib/seo.ts (thescoreboard.games). Anything but a production deploy is
+ * marked noindex.
  */
 
-const FALLBACK_SITE_URL = 'https://the-scoreboard-app.netlify.app'
 const MARKER = /<!-- seo:[^>]*-->/
 const ROOT = '<div id="root"></div>'
 
 const siteUrl = () => {
 	const env = process.env
 	const fromNetlify = env.CONTEXT === 'production' ? env.URL : env.DEPLOY_PRIME_URL
-	return (env.SITE_URL || fromNetlify || FALLBACK_SITE_URL).replace(/\/+$/, '')
+	return (env.SITE_URL || fromNetlify || SITE_URL).replace(/\/+$/, '')
 }
 
 /** Indexable only for the real site: production on Netlify, or a local build. */
