@@ -5,6 +5,8 @@
  * what makes each game different.
  */
 
+import type { CardDeck } from '@/lib/card-count'
+
 export type RoundGameKey = 'uno' | 'rummy' | 'gin' | 'rummikub' | 'skipbo'
 
 /**
@@ -65,6 +67,8 @@ export type RoundGameConfig = {
 	 * tile is worth at least 1. Defaults to 0.
 	 */
 	minLeft?: number
+	/** Lets players tap the cards left in a hand instead of typing its total (`collect` games). */
+	cards?: CardDeck
 	/** Rummy only: going out in one turn ("going rummy") doubles the hand. */
 	canDouble?: boolean
 	/** `stockpile` games: the winner's flat bonus and what each card left is worth. */
@@ -104,6 +108,8 @@ export const UNO: RoundGameConfig = {
 	goal: { kind: 'target', default: 500, min: 50, max: 5000, presets: [250, 500, 1000] },
 }
 
+const FACE_NAMES = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' }
+
 export const RUMMY: RoundGameConfig = {
 	key: 'rummy',
 	path: '/rummy',
@@ -118,10 +124,20 @@ export const RUMMY: RoundGameConfig = {
 	entry: 'collect',
 	pointsLabel: 'Card points left',
 	entryHint:
-		'Pick who went out, then count each other hand: face cards 10, aces 1, the rest at face value. The winner scores it all.',
+		'Pick who went out, then count each other hand, or tap its cards: face cards 10, aces 1, the rest at face value. The winner scores it all.',
 	// At most ten cards are left in a hand, and none is worth more than 10.
 	maxPoints: 100,
 	minLeft: 1,
+	cards: {
+		kinds: ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].map((rank) => ({
+			id: rank,
+			label: rank,
+			name: (FACE_NAMES as Record<string, string>)[rank] ?? rank,
+			points: rank === 'A' ? 1 : ['J', 'Q', 'K'].includes(rank) ? 10 : Number(rank),
+			copies: 4,
+		})),
+		maxCards: 10,
+	},
 	canDouble: true,
 	goal: { kind: 'target', default: 100, min: 25, max: 2000, presets: [100, 150, 250, 500] },
 }

@@ -11,11 +11,14 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { CardPicker, TapCardsToggle } from '@/components/game/card-picker'
+import { cardTotal, poolCounts, type CardCounts } from '@/lib/card-count'
 import { cn, parseNumberInput } from '@/lib/utils'
 import { playerColor } from '@/lib/player-colors'
 import {
 	addHand,
 	breakdownParts,
+	CANASTA_DECK,
 	deleteHand,
 	editHand,
 	getStandings,
@@ -36,7 +39,17 @@ type CountForm = {
 	out: GoingOut
 	melded: string
 	inHand: string
+	/** Cards tapped for `melded` / `inHand`, or null while typed. */
+	meldedCards: CardCounts | null
+	inHandCards: CardCounts | null
 }
+
+type CardField = 'melded' | 'inHand'
+const CARDS_KEY = { melded: 'meldedCards', inHand: 'inHandCards' } as const
+const CARD_FIELDS: { field: CardField; title: string; hint: string }[] = [
+	{ field: 'melded', title: 'Cards melded', hint: 'Tap every card the side melded.' },
+	{ field: 'inHand', title: 'Cards left in hand', hint: 'Tap the cards left in their hands.' },
+]
 
 type SideForm = { points: string; counting: boolean; count: CountForm }
 
@@ -60,6 +73,8 @@ const emptyCount = (): CountForm => ({
 	out: 'none',
 	melded: '',
 	inHand: '',
+	meldedCards: null,
+	inHandCards: null,
 })
 
 const emptySide = (): SideForm => ({ points: '', counting: false, count: emptyCount() })
@@ -77,6 +92,8 @@ const toForm = (hand: SideHand): SideForm => {
 					out: b.out,
 					melded: String(b.melded),
 					inHand: String(b.inHand),
+					meldedCards: null,
+					inHandCards: null,
 				}
 			: emptyCount(),
 	}
@@ -117,6 +134,7 @@ const NumberBox = ({
 	step = 5,
 	max,
 	placeholder,
+	cards,
 }: {
 	id: string
 	label: ReactNode
@@ -125,23 +143,49 @@ const NumberBox = ({
 	step?: number
 	max?: number
 	placeholder?: string
+	/** Offer tapping the cards instead; `counts` set means they're being tapped. */
+	cards?: {
+		counts: CardCounts | null
+		onToggle: (on: boolean) => void
+		label: string
+	}
 }) => (
-	<div className="grid gap-1">
+	<div className="grid content-start gap-1">
 		<Label htmlFor={id} className="text-xs">
 			{label}
 		</Label>
-		<Input
-			id={id}
-			type="number"
-			inputMode="numeric"
-			min={0}
-			max={max}
-			step={step}
-			autoComplete="off"
-			placeholder={placeholder}
-			value={value}
-			onChange={(e) => onChange(e.target.value)}
-		/>
+		<div className="flex gap-1.5">
+			{cards?.counts ? (
+				<output
+					id={id}
+					className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-white px-3 text-lg font-bold tabular-nums"
+				>
+					{value || '0'}
+				</output>
+			) : (
+				<Input
+					id={id}
+					type="number"
+					inputMode="numeric"
+					min={0}
+					max={max}
+					step={step}
+					autoComplete="off"
+					placeholder={placeholder}
+					className="min-w-0 flex-1"
+					value={value}
+					onChange={(e) => onChange(e.target.value)}
+				/>
+			)}
+			{cards && (
+				<TapCardsToggle
+					compact="always"
+					pressed={Boolean(cards.counts)}
+					label={cards.label}
+					onPressedChange={cards.onToggle}
+				/>
+			)}
+		</div>
 	</div>
 )
 
@@ -168,6 +212,17 @@ const HandDialog = ({ game, hand, className }: Params) => {
 
 	const updateCount = (i: number, change: Partial<CountForm>) =>
 		updateSide(i, (f) => ({ ...f, count: { ...f.count, ...change } }))
+
+	const setCards = (i: number, field: CardField, counts: CardCounts | null) =>
+		updateCount(i, {
+			[CARDS_KEY[field]]: counts,
+			...(counts ? { [field]: String(cardTotal(CANASTA_DECK, counts)) } : {}),
+		})
+
+	// Every pile being tapped comes out of the same two packs.
+	const pool = poolCounts(
+		sides.flatMap((f) => (f.counting ? [f.count.meldedCards, f.count.inHandCards] : [])),
+	)
 
 	const handleFormSubmit = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault()
@@ -390,6 +445,12 @@ const HandDialog = ({ game, hand, className }: Params) => {
 												placeholder="0"
 												value={form.count.melded}
 												onChange={(v) => updateCount(i, { melded: v })}
+												cards={{
+													counts: form.count.meldedCards,
+													label: `${side.name}’s melded cards`,
+													onToggle: (on) =>
+														setCards(i, 'melded', on ? {} : null),
+												}}
 											/>
 											<NumberBox
 												id={`${prefix}-in-hand`}
@@ -397,8 +458,34 @@ const HandDialog = ({ game, hand, className }: Params) => {
 												placeholder="0"
 												value={form.count.inHand}
 												onChange={(v) => updateCount(i, { inHand: v })}
+												cards={{
+													counts: form.count.inHandCards,
+													label: `${side.name}’s cards left in hand`,
+													onToggle: (on) =>
+														setCards(i, 'inHand', on ? {} : null),
+												}}
 											/>
 										</div>
+
+										{CARD_FIELDS.map(({ field, title, hint }) => {
+											const counts = form.count[CARDS_KEY[field]]
+											if (!counts) return null
+											return (
+												<div key={field} className="grid gap-1">
+													<span className="text-xs font-extrabold">
+														{title}
+													</span>
+													<CardPicker
+														deck={CANASTA_DECK}
+														counts={counts}
+														pool={pool}
+														hint={hint}
+														label={`${side.name}’s ${title.toLowerCase()}`}
+														onChange={(c) => setCards(i, field, c)}
+													/>
+												</div>
+											)
+										})}
 
 										<p className="text-xs font-bold text-muted-foreground">
 											Canastas {signed(parts.canastas)} · red threes{' '}
