@@ -24,9 +24,9 @@ const scoreRound = async (page: Page, scores: (number | null)[]) => {
 test('name a game, play low-wins to a set number of rounds, and share the win', async ({
 	page,
 }) => {
-	await open(page, '/score-pad')
+	await open(page, '/wild-card')
 	await page.getByRole('button', { name: 'Start a game' }).click()
-	await expect(page).toHaveURL(/\/score-pad\/[0-9a-f-]{36}$/)
+	await expect(page).toHaveURL(/\/wild-card\/[0-9a-f-]{36}$/)
 
 	await page.getByRole('button', { name: 'Name it & set rules' }).click()
 	const setup = dialog(page)
@@ -48,12 +48,12 @@ test('name a game, play low-wins to a set number of rounds, and share the win', 
 	await expect(standings(page).getByRole('listitem')).toHaveText([/Cy/, /Ann/, /Ben/])
 
 	// The landing page lists it under its own name.
-	await open(page, '/score-pad')
+	await open(page, '/wild-card')
 	await expect(page.getByRole('region', { name: 'Saved games' })).toContainText('Hand and Foot')
 })
 
 test('an open-ended game ends when the players call it, and can pick back up', async ({ page }) => {
-	await open(page, '/score-pad')
+	await open(page, '/wild-card')
 	await page.getByRole('button', { name: 'Start a game' }).click()
 	await addPlayers(page, PLAYERS)
 	await scoreRound(page, [3, 8])

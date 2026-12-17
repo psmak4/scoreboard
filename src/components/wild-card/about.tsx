@@ -1,12 +1,12 @@
-import { ScorePadHeroArt } from '@/components/score-pad/hero-art'
+import { WildCardHeroArt } from '@/components/wild-card/hero-art'
 import type { GameAbout } from '@/lib/games'
 
-/** The score pad's landing page: hero, quick rules and search description. */
-export const SCORE_PAD_ABOUT: GameAbout = {
-	title: 'Score Pad for Any Game',
+/** Wild Card's landing page: hero, quick rules and search description. */
+export const WILD_CARD_ABOUT: GameAbout = {
+	title: 'Wild Card: a Score Pad for Any Game',
 	tagline: 'A blank score pad for whatever’s on the table tonight.',
 	facts: ['1+ players', 'Any game', 'High or low wins'],
-	HeroArt: ScorePadHeroArt,
+	HeroArt: WildCardHeroArt,
 	scoring: [
 		'Enter everyone’s points after each round. The pad keeps the running totals.',
 		'Negative scores are fine. Leave someone blank if they sat a round out.',

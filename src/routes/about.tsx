@@ -274,8 +274,8 @@ const AboutPage = () => (
 				<p className="font-bold">
 					Tell us what you play and how it’s scored, and we’ll look at adding it. Until
 					then, the{' '}
-					<Link to="/score-pad" className="underline underline-offset-4">
-						blank score pad
+					<Link to="/wild-card" className="underline underline-offset-4">
+						Wild Card score pad
 					</Link>{' '}
 					scores anything.
 				</p>

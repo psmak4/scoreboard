@@ -18,15 +18,15 @@ import {
 	scorePlayers,
 	setSetup,
 	summarizeGame,
-	useScorePadStore,
-	type ScorePadSetup,
-} from '@/stores/score-pad-store'
+	useWildCardStore,
+	type WildCardSetup,
+} from '@/stores/wild-card-store'
 
-const game = (id: string) => useScorePadStore.getState().games.get(id)!
+const game = (id: string) => useWildCardStore.getState().games.get(id)!
 const totals = (id: string) => scorePlayers(game(id)).map((p) => p.total)
 const winners = (id: string) => getWinners(game(id)).map((p) => p.name)
 
-const withSetup = (setup: Partial<ScorePadSetup>) => {
+const withSetup = (setup: Partial<WildCardSetup>) => {
 	const id = addGame([], { ...DEFAULT_SETUP, ...setup })
 	addPlayer('Ann', id)
 	addPlayer('Bob', id)
@@ -34,10 +34,10 @@ const withSetup = (setup: Partial<ScorePadSetup>) => {
 }
 
 beforeEach(() => {
-	useScorePadStore.setState({ games: new Map() })
+	useWildCardStore.setState({ games: new Map() })
 })
 
-describe('Score pad store', () => {
+describe('Wild Card store', () => {
 	it('starts open-ended with high wins, and only ends when the players call it', () => {
 		const id = withSetup({})
 		expect(game(id)).toMatchObject({ title: '', lowWins: false, goal: 'open' })
@@ -114,7 +114,7 @@ describe('Score pad store', () => {
 		// The landing page treats the pad as high-wins; the summary overrides it.
 		expect(summaryStandings(summary).map((p) => p.name)).toEqual(['Ann', 'Bob'])
 		expect(computeStats([summary]).biggestWin?.margin).toBe(5)
-		const result = shareResult({ name: 'Any other game', path: '/score-pad' }, summary)
+		const result = shareResult({ name: 'Wild Card', path: '/wild-card' }, summary)
 		expect(result?.game).toMatchObject({ name: 'Golf-ish', lowWins: true })
 		expect(result?.winners.map((p) => p.name)).toEqual(['Ann'])
 	})
@@ -138,7 +138,7 @@ describe('Score pad store', () => {
 		withSetup({ title: 'wingspan' })
 		withSetup({ title: 'Catan' })
 		withSetup({})
-		expect(getRecords(useScorePadStore.getState().games.values())).toEqual({
+		expect(getRecords(useWildCardStore.getState().games.values())).toEqual({
 			favorite: { title: 'Wingspan', count: 2 },
 			titles: 2,
 			rounds: 1,

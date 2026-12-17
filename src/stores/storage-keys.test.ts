@@ -12,7 +12,7 @@ import { useHeartsStore } from '@/stores/hearts-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore } from '@/stores/round-game-store'
-import { useScorePadStore } from '@/stores/score-pad-store'
+import { useWildCardStore } from '@/stores/wild-card-store'
 import { useRosterStore } from '@/stores/roster-store'
 import { useSettingsStore } from '@/stores/settings-store'
 import { useSpadesStore } from '@/stores/spades-store'
@@ -38,7 +38,7 @@ describe('saved-game storage', () => {
 			useFiveCrownsStore,
 			useCanastaStore,
 			useFarkleStore,
-			useScorePadStore,
+			useWildCardStore,
 			useRosterStore,
 			useSettingsStore,
 		]
@@ -65,7 +65,7 @@ describe('saved-game storage', () => {
 			'scoreboard-five-crowns-games v1',
 			'scoreboard-canasta-games v1',
 			'scoreboard-farkle-games v1',
-			'scoreboard-score-pad-games v1',
+			'scoreboard-wild-card-games v1',
 			'scoreboard-roster v1',
 			'scoreboard-settings v1',
 		])

@@ -14,7 +14,7 @@ import { type GameSummary, oldestFirst } from '@/lib/game-summary'
  * score each round, and the players pick what wins and when it ends.
  */
 
-export type ScorePadPlayer = {
+export type WildCardPlayer = {
 	id: string
 	name: string
 	/**
@@ -29,21 +29,21 @@ export type ScorePadPlayer = {
 }
 
 /** How a game ends: when someone reaches a score, after a set number of rounds, or when you say so. */
-export type ScorePadGoal = 'open' | 'target' | 'rounds'
+export type WildCardGoal = 'open' | 'target' | 'rounds'
 
-export type ScorePadSetup = {
-	/** What's being played, like "Wingspan". Blank shows as "Any other game". */
+export type WildCardSetup = {
+	/** What's being played, like "Wingspan". Blank shows as "Wild Card". */
 	title: string
 	/** True when the lowest total wins. */
 	lowWins: boolean
-	goal: ScorePadGoal
+	goal: WildCardGoal
 	/** The score that ends the game, when `goal` is "target". Kept when it isn't, for switching back. */
 	targetScore: number
 	/** How many rounds the game lasts, when `goal` is "rounds". Kept the same way. */
 	roundCount: number
 }
 
-export type ScorePadGame = ScorePadSetup & {
+export type WildCardGame = WildCardSetup & {
 	id: string
 	createdAt: Date
 	/** Last change; see `BaseGame`. */
@@ -52,15 +52,15 @@ export type ScorePadGame = ScorePadSetup & {
 	completedAt?: Date
 	/** Rounds scored so far. */
 	rounds: number
-	players: ScorePadPlayer[]
+	players: WildCardPlayer[]
 	/** True once the players called it with "End game"; "Keep playing" clears it. */
 	ended?: boolean
 }
 
 /** A player with their running total, worked out from their scores (it isn't saved). */
-export type ScoredScorePadPlayer = ScorePadPlayer & { total: number }
+export type ScoredWildCardPlayer = WildCardPlayer & { total: number }
 
-export const DEFAULT_SETUP: ScorePadSetup = {
+export const DEFAULT_SETUP: WildCardSetup = {
 	title: '',
 	lowWins: false,
 	goal: 'open',
@@ -77,7 +77,7 @@ export const MAX_ROUND_COUNT = 100
 export const MAX_ROUND_SCORE = 1_000_000
 
 /** The name shown for the game when the players didn't give it one. */
-export const UNTITLED = 'Any other game'
+export const UNTITLED = 'Wild Card'
 
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
@@ -86,24 +86,24 @@ const sumScores = (scores: (number | null)[]) =>
 	scores.reduce<number>((sum, score) => sum + (score ?? 0), 0)
 
 /** Each player with their total, in seat order. */
-export const scorePlayers = (game: ScorePadGame): ScoredScorePadPlayer[] =>
+export const scorePlayers = (game: WildCardGame): ScoredWildCardPlayer[] =>
 	game.players.map((p) => ({ ...p, total: sumScores(p.scores) }))
 
-/** The game's own name, or "Any other game". */
-export const titleOf = (game: Pick<ScorePadGame, 'title'>) => game.title.trim() || UNTITLED
+/** The game's own name, or "Wild Card". */
+export const titleOf = (game: Pick<WildCardGame, 'title'>) => game.title.trim() || UNTITLED
 
-const store = createGameStore<ScorePadGame>({
-	name: 'scoreboard-score-pad-games',
+const store = createGameStore<WildCardGame>({
+	name: 'scoreboard-wild-card-games',
 	version: STORE_VERSION,
 	isFinished: (game) => isGameOver(game),
 })
 const { getGame, updateGame } = store
 
-export const useScorePadStore = store.useStore
+export const useWildCardStore = store.useStore
 export const deleteGame = store.deleteGame
 
 /** Throws a message to show the user if the setup isn't allowed. */
-const checkSetup = (setup: ScorePadSetup) => {
+const checkSetup = (setup: WildCardSetup) => {
 	if (setup.title.trim().length > MAX_TITLE_LENGTH) {
 		throw new Error(`Keep the name to ${MAX_TITLE_LENGTH} characters.`)
 	}
@@ -125,7 +125,7 @@ const checkSetup = (setup: ScorePadSetup) => {
 	}
 }
 
-const setupOf = ({ title, lowWins, goal, targetScore, roundCount }: ScorePadSetup) => ({
+const setupOf = ({ title, lowWins, goal, targetScore, roundCount }: WildCardSetup) => ({
 	title: title.trim(),
 	lowWins,
 	goal,
@@ -134,7 +134,7 @@ const setupOf = ({ title, lowWins, goal, targetScore, roundCount }: ScorePadSetu
 })
 
 /** Starts a game and returns its id; given a table (a rematch or a group), seats those players. */
-export const addGame = (table: readonly Seat[] = [], setup: ScorePadSetup = DEFAULT_SETUP) => {
+export const addGame = (table: readonly Seat[] = [], setup: WildCardSetup = DEFAULT_SETUP) => {
 	checkSetup(setup)
 	return store.addGame({
 		...setupOf(setup),
@@ -150,7 +150,7 @@ export const playAgain = (id: string) => {
 }
 
 /** Why the game is over: the players ended it, the target was reached, or the last round was played. */
-export const endReason = (game: ScorePadGame): 'ended' | 'target' | 'rounds' | null => {
+export const endReason = (game: WildCardGame): 'ended' | 'target' | 'rounds' | null => {
 	if (game.players.length === 0 || game.rounds === 0) return null
 	if (game.ended) return 'ended'
 	if (game.goal === 'rounds' && game.rounds >= game.roundCount) return 'rounds'
@@ -160,10 +160,10 @@ export const endReason = (game: ScorePadGame): 'ended' | 'target' | 'rounds' | n
 	return null
 }
 
-export const isGameOver = (game: ScorePadGame) => endReason(game) !== null
+export const isGameOver = (game: WildCardGame) => endReason(game) !== null
 
 /** Once the game is over, everyone with the best total wins; ties share the win. */
-export const getWinners = (game: ScorePadGame): ScoredScorePadPlayer[] => {
+export const getWinners = (game: WildCardGame): ScoredWildCardPlayer[] => {
 	if (!isGameOver(game)) return []
 	const players = scorePlayers(game)
 	const totals = players.map((p) => p.total)
@@ -172,7 +172,7 @@ export const getWinners = (game: ScorePadGame): ScoredScorePadPlayer[] => {
 }
 
 /** Players with their place (1 for the lead; ties share a place), best first. */
-export const rankPlayers = (game: ScorePadGame) => {
+export const rankPlayers = (game: WildCardGame) => {
 	const players = scorePlayers(game).sort((a, b) =>
 		game.lowWins ? a.total - b.total : b.total - a.total,
 	)
@@ -191,7 +191,7 @@ export const addPlayer = (seat: string | Seat, id: string) => {
 	if (!game) return
 	if (isGameOver(game)) throw new Error('This game is over, so nobody can join')
 
-	const player: ScorePadPlayer = {
+	const player: WildCardPlayer = {
 		...newPlayer(seat, game.players),
 		scores: Array<null>(game.rounds).fill(null),
 	}
@@ -214,7 +214,7 @@ export const deletePlayer = (playerId: string, id: string) => {
  * Throws a message to show the user if a round's scores aren't allowed.
  * `null` is someone sitting the round out, but somebody has to have played it.
  */
-const checkScores = (scores: (number | null)[], game: ScorePadGame) => {
+const checkScores = (scores: (number | null)[], game: WildCardGame) => {
 	if (scores.length !== game.players.length) throw new Error('Enter a score for every player.')
 	if (scores.every((s) => s === null)) throw new Error('Enter at least one score.')
 	for (const score of scores) {
@@ -292,7 +292,7 @@ export const keepPlaying = (id: string) => updateGame(id, (g) => ({ ...g, ended:
  * right away (a target someone already passed), which is the players' call.
  * Fewer rounds than are already played isn't allowed.
  */
-export const setSetup = (setup: ScorePadSetup, id: string) => {
+export const setSetup = (setup: WildCardSetup, id: string) => {
 	const game = getGame(id)
 	if (!game) return
 	checkSetup(setup)
@@ -305,7 +305,7 @@ export const setSetup = (setup: ScorePadSetup, id: string) => {
 }
 
 /** A short label for how the game ends, like "First to 100" or "10 rounds". */
-export const goalLabel = (setup: Pick<ScorePadSetup, 'goal' | 'targetScore' | 'roundCount'>) =>
+export const goalLabel = (setup: Pick<WildCardSetup, 'goal' | 'targetScore' | 'roundCount'>) =>
 	setup.goal === 'target'
 		? `To ${setup.targetScore.toLocaleString('en-US')}`
 		: setup.goal === 'rounds'
@@ -313,13 +313,13 @@ export const goalLabel = (setup: Pick<ScorePadSetup, 'goal' | 'targetScore' | 'r
 			: 'No limit'
 
 /** "High wins" or "Low wins". */
-export const winsLabel = (setup: Pick<ScorePadSetup, 'lowWins'>) =>
+export const winsLabel = (setup: Pick<WildCardSetup, 'lowWins'>) =>
 	setup.lowWins ? 'Low wins' : 'High wins'
 
 const roundsLabel = (n: number) => `${n} ${n === 1 ? 'round' : 'rounds'}`
 
 /** The landing page's view of a game: totals, who won and how far along it is. */
-export const summarizeGame = (game: ScorePadGame): GameSummary => {
+export const summarizeGame = (game: WildCardGame): GameSummary => {
 	const progress =
 		game.rounds === 0
 			? 'Not started'
@@ -345,12 +345,12 @@ export const summarizeGame = (game: ScorePadGame): GameSummary => {
 }
 
 /** The setup a new game copies: the newest game's, so "New game" picks up what you play most. */
-export const lastSetup = (games: Iterable<ScorePadGame>): ScorePadSetup => {
+export const lastSetup = (games: Iterable<WildCardGame>): WildCardSetup => {
 	const newest = [...games].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]
 	return newest ? setupOf(newest) : DEFAULT_SETUP
 }
 
-export type ScorePadRecords = {
+export type WildCardRecords = {
 	/** The game played most often, by name, and how many times; only named games count. */
 	favorite: { title: string; count: number } | null
 	/** How many differently named games have been scored. */
@@ -360,7 +360,7 @@ export type ScorePadRecords = {
 }
 
 /** The score pad's own Hall of fame records, over every saved game. */
-export const getRecords = (games: Iterable<ScorePadGame>): ScorePadRecords => {
+export const getRecords = (games: Iterable<WildCardGame>): WildCardRecords => {
 	const counts = new Map<string, { title: string; count: number }>()
 	let rounds = 0
 	// Oldest first, so the spelling a name was first used with is the one shown.
@@ -373,7 +373,7 @@ export const getRecords = (games: Iterable<ScorePadGame>): ScorePadRecords => {
 		entry.count += 1
 		counts.set(key, entry)
 	}
-	let favorite: ScorePadRecords['favorite'] = null
+	let favorite: WildCardRecords['favorite'] = null
 	for (const entry of counts.values()) {
 		if (!favorite || entry.count > favorite.count) favorite = entry
 	}

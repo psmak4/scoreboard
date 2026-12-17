@@ -8,11 +8,11 @@ import {
 	getRecords,
 	lastSetup,
 	summarizeGame,
-	useScorePadStore,
-} from '@/stores/score-pad-store'
+	useWildCardStore,
+} from '@/stores/wild-card-store'
 
-const ScorePadList = ({ game, view }: GameListProps) => {
-	const games = useScorePadStore((state) => state.games)
+const WildCardList = ({ game, view }: GameListProps) => {
+	const games = useWildCardStore((state) => state.games)
 
 	// A rematch plays the same thing again: the name and rules of the table's last game.
 	// A new game starts blank, since it's probably something else.
@@ -45,4 +45,4 @@ const ScorePadList = ({ game, view }: GameListProps) => {
 	)
 }
 
-export default ScorePadList
+export default WildCardList

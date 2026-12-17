@@ -22,20 +22,20 @@ import {
 	goalLabel,
 	setSetup,
 	winsLabel,
-	type ScorePadGame,
-	type ScorePadGoal,
-} from '@/stores/score-pad-store'
+	type WildCardGame,
+	type WildCardGoal,
+} from '@/stores/wild-card-store'
 import { parseNumberInput } from '@/lib/utils'
 import { SlidersHorizontalIcon } from 'lucide-react'
 import { useState, type ReactElement, type SubmitEvent } from 'react'
 
 type Params = {
-	game: ScorePadGame
+	game: WildCardGame
 	/** A different button to open it with; defaults to a small "High wins · No limit" one. */
 	trigger?: ReactElement
 }
 
-const GOALS: readonly { id: ScorePadGoal; label: string; hint: string }[] = [
+const GOALS: readonly { id: WildCardGoal; label: string; hint: string }[] = [
 	{ id: 'open', label: 'No limit', hint: 'Play until you tap End game.' },
 	{
 		id: 'target',
@@ -53,7 +53,7 @@ const SetupDialog = ({ game, trigger }: Params) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [title, setTitle] = useState<string>('')
 	const [lowWins, setLowWins] = useState<boolean>(false)
-	const [goal, setGoal] = useState<ScorePadGoal>('open')
+	const [goal, setGoal] = useState<WildCardGoal>('open')
 	const [target, setTarget] = useState<string>('')
 	const [rounds, setRounds] = useState<string>('')
 	const [error, setError] = useState<string>('')
@@ -114,7 +114,7 @@ const SetupDialog = ({ game, trigger }: Params) => {
 								name="pad-title"
 								autoComplete="off"
 								maxLength={MAX_TITLE_LENGTH}
-								placeholder="Any other game"
+								placeholder="Wild Card"
 								value={title}
 								onChange={(e) => {
 									setTitle(e.target.value)

@@ -12,14 +12,14 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { addRound, deleteRound, editRound, type ScorePadGame } from '@/stores/score-pad-store'
+import { addRound, deleteRound, editRound, type WildCardGame } from '@/stores/wild-card-store'
 import { playerColor } from '@/lib/player-colors'
 import { parseNumberInput } from '@/lib/utils'
 import { PlusIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 
 type Params = {
-	game: ScorePadGame
+	game: WildCardGame
 	/** The round to fix (1-based); leave it out to score the next one. */
 	round?: number
 	className?: string

@@ -34,7 +34,7 @@ describe('game categories', () => {
 			GAMES.filter((g) => g.category === category).map((g) => g.name)
 		expect(names('dice')).toEqual(['Yahtzee', 'Farkle'])
 		expect(names('tiles')).toEqual(['Rummikub', 'Mexican Train'])
-		expect(names('other')).toEqual(['Any other game'])
+		expect(names('other')).toEqual(['Wild Card'])
 		expect(names('cards')).toHaveLength(GAMES.length - 5)
 	})
 })

@@ -5,8 +5,8 @@ import RemovePlayerDialog from '@/components/game/remove-player-dialog'
 import Confetti from '@/components/game/confetti'
 import PlayAgain from '@/components/game/play-again'
 import { TrophyIcon } from '@/components/game/icons'
-import RoundDialog from '@/components/score-pad/round-dialog'
-import SetupDialog from '@/components/score-pad/setup-dialog'
+import RoundDialog from '@/components/wild-card/round-dialog'
+import SetupDialog from '@/components/wild-card/setup-dialog'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { joinNames, ordinal, playerColor } from '@/lib/player-colors'
@@ -24,10 +24,10 @@ import {
 	scorePlayers,
 	summarizeGame,
 	titleOf,
-	useScorePadStore,
+	useWildCardStore,
 	winsLabel,
-	type ScorePadGame,
-} from '@/stores/score-pad-store'
+	type WildCardGame,
+} from '@/stores/wild-card-store'
 import { FlagIcon, RotateCcwIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { useParams } from 'react-router'
 
@@ -40,7 +40,7 @@ const signed = (n: number) => (n > 0 ? `+${n}` : formatScore(n))
 const roundsText = (n: number) => `${n} ${n === 1 ? 'round' : 'rounds'}`
 
 /** How the game ends, and how close it is: a strip of rounds, or the leader against the target. */
-const GoalStrip = ({ game }: { game: ScorePadGame }) => {
+const GoalStrip = ({ game }: { game: WildCardGame }) => {
 	if (game.goal === 'rounds') {
 		return (
 			<div className="pop flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white px-4 py-3">
@@ -97,12 +97,12 @@ const GoalStrip = ({ game }: { game: ScorePadGame }) => {
 	return null
 }
 
-const ScorePadDetails = () => {
+const WildCardDetails = () => {
 	const { id = '' } = useParams<Params>()
-	const games = useScorePadStore((state) => state.games)
+	const games = useWildCardStore((state) => state.games)
 	const game = games.get(id)
 
-	if (!game) return <GameNotFound backTo="/score-pad" />
+	if (!game) return <GameNotFound backTo="/wild-card" />
 
 	const winners = getWinners(game)
 	const reason = endReason(game)
@@ -115,7 +115,7 @@ const ScorePadDetails = () => {
 
 	return (
 		<section className="space-y-6">
-			<BackLink to="/score-pad" />
+			<BackLink to="/wild-card" />
 
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="min-w-0 text-5xl break-words">{title}</h1>
@@ -158,7 +158,7 @@ const ScorePadDetails = () => {
 					</div>
 					<PlayAgain
 						summary={summarizeGame(game)}
-						path="/score-pad"
+						path="/wild-card"
 						onPlayAgain={() => playAgain(game.id)}
 						keeps="Same players and setup, fresh scores."
 					/>
@@ -375,4 +375,4 @@ const ScorePadDetails = () => {
 	)
 }
 
-export default ScorePadDetails
+export default WildCardDetails

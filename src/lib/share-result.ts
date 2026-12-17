@@ -26,7 +26,7 @@ export const shareResult = (game: ShareGame, summary: GameSummary): ShareResult 
 	const standings = summaryStandings(summary, { lowWins: game.lowWins })
 	const winners = standings.filter((p) => summary.winnerIds.includes(p.id))
 	if (winners.length === 0) return null
-	// A named score pad game shares as itself: "Ann won Wingspan 92 to 85".
+	// A named Wild Card game shares as itself: "Ann won Wingspan 92 to 85".
 	return {
 		game: {
 			...game,

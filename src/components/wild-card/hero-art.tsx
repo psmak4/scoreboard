@@ -22,11 +22,11 @@ const Pencil = ({ transform }: { transform: string }) => (
 )
 
 /**
- * The "Any other game" hero: a score pad with player columns and tally marks,
+ * The "Wild Card" hero: a score pad with player columns and tally marks,
  * a pencil, and a die, a card and a game piece around it, since it scores
  * anything. No text, so it renders the same in the app and in the sharing image.
  */
-export const ScorePadHeroArt = (props: SVGProps<SVGSVGElement>) => (
+export const WildCardHeroArt = (props: SVGProps<SVGSVGElement>) => (
 	<svg viewBox="0 0 260 180" aria-hidden="true" {...props}>
 		{/* A playing card, tucked behind the pad */}
 		<g transform="rotate(-16 44 70)" stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round">
@@ -107,7 +107,7 @@ export const ScorePadHeroArt = (props: SVGProps<SVGSVGElement>) => (
 )
 
 /** The small art on the home page tile and the Games menu: a pad, a pencil and a die. */
-export const ScorePadArt = (props: SVGProps<SVGSVGElement>) => (
+export const WildCardArt = (props: SVGProps<SVGSVGElement>) => (
 	<svg viewBox="0 0 120 96" aria-hidden="true" {...props}>
 		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round">
 			<rect

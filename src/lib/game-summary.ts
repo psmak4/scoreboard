@@ -33,12 +33,12 @@ export type GameSummary = {
 	/** How far along it is, like "Round 3 played". */
 	progress: string
 	/**
-	 * What was played, for games where the players name it (the score pad).
+	 * What was played, for games where the players name it (Wild Card).
 	 * Shared results use it in place of the game's name.
 	 */
 	title?: string
 	/**
-	 * For games where each game picks what wins (the score pad): true when the
+	 * For games where each game picks what wins (Wild Card): true when the
 	 * lowest total won this one. Overrides the game-wide `lowWins`.
 	 */
 	lowWins?: boolean

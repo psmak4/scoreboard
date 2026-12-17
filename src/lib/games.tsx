@@ -27,8 +27,8 @@ import { SKIPBO_ABOUT } from '@/components/skipbo/about'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { FiveCrownsCardArt, FiveCrownsHeroArt } from '@/components/five-crowns/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
-import { SCORE_PAD_ABOUT } from '@/components/score-pad/about'
-import { ScorePadArt } from '@/components/score-pad/hero-art'
+import { WILD_CARD_ABOUT } from '@/components/wild-card/about'
+import { WildCardArt } from '@/components/wild-card/hero-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import { savedGames, type SavedGames } from '@/lib/saved-games'
 import type { GameSeats } from '@/lib/seats'
@@ -50,7 +50,7 @@ import { summarizeGame as summarizeHearts, useHeartsStore } from '@/stores/heart
 import { summarizeGame as summarizeNertz, useNertzStore } from '@/stores/nertz-store'
 import { summarizeGame as summarizePhase10, usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore, summarizeGame as summarizeRoundGame } from '@/stores/round-game-store'
-import { summarizeGame as summarizeScorePad, useScorePadStore } from '@/stores/score-pad-store'
+import { summarizeGame as summarizeWildCard, useWildCardStore } from '@/stores/wild-card-store'
 import { summarizeGame as summarizeSpades, useSpadesStore } from '@/stores/spades-store'
 import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -62,7 +62,7 @@ import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yah
 export type GameAbout = {
 	/**
 	 * The page title's lead, when "<name> Score Keeper" doesn't read right
-	 * (the score pad). The site name is added after it.
+	 * (Wild Card). The site name is added after it.
 	 */
 	title?: string
 	/** A fun one-liner under the name in the hero banner. */
@@ -625,9 +625,11 @@ export const GAMES: readonly GameEntry[] = [
 		Details: lazy(() => import('@/routes/farkle/details')),
 	},
 	{
-		path: '/score-pad',
+		path: '/wild-card',
 		category: 'other',
 		aliases: [
+			'Any other game',
+			'Wildcard',
 			'Score pad',
 			'Score sheet',
 			'Scorecard',
@@ -637,14 +639,14 @@ export const GAMES: readonly GameEntry[] = [
 			'Board game',
 			'Tally',
 		],
-		name: 'Any other game',
+		name: 'Wild Card',
 		color: 'var(--sky)',
 		blurb: 'A blank score pad for any game. Score each round, pick high or low wins.',
-		Art: ScorePadArt,
-		about: SCORE_PAD_ABOUT,
-		storageKey: useScorePadStore.persist.getOptions().name!,
-		saved: savedGames(useScorePadStore, summarizeScorePad),
-		List: lazy(() => import('@/routes/score-pad/list')),
-		Details: lazy(() => import('@/routes/score-pad/details')),
+		Art: WildCardArt,
+		about: WILD_CARD_ABOUT,
+		storageKey: useWildCardStore.persist.getOptions().name!,
+		saved: savedGames(useWildCardStore, summarizeWildCard),
+		List: lazy(() => import('@/routes/wild-card/list')),
+		Details: lazy(() => import('@/routes/wild-card/details')),
 	},
 ]
