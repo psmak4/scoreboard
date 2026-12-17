@@ -6,9 +6,11 @@ import { SITE_URL } from '@/lib/seo'
  * get started and finished, and how often people play again, share, install
  * the app or use it offline. Never player names, scores or anything typed in.
  *
- * Cookieless: PostHog keeps its ids in memory only, so nothing ties one visit
- * to the next and no consent banner is needed. Only the live site counts;
- * local builds, deploy previews and tests send nothing.
+ * No cookies: PostHog keeps a random anonymous id in localStorage so a
+ * returning device counts as the same visitor, but it's never tied to a
+ * name, an account or anything else. Crashes are reported too (with saved
+ * game ids scrubbed), so bugs turn up before anyone writes in. Only the live
+ * site counts; local builds, deploy previews and tests send nothing.
  *
  * PostHog's library loads on its own once the page is idle, so it never slows
  * the first paint. Events from before then wait in memory. Events from while
@@ -44,7 +46,17 @@ export type EventProps = {
 export type EventName = keyof EventProps
 
 type Properties = Record<string, unknown>
-export type QueuedEvent = { event: EventName; properties: Properties; timestamp: number }
+/** A crash, as plain data so it can wait in storage while offline. */
+export type ErrorInfo = { name: string; message: string; stack?: string }
+export type QueuedEvent = {
+	event: EventName | '$exception'
+	properties: Properties
+	timestamp: number
+	error?: ErrorInfo
+}
+
+/** At most this many crashes per visit, so one stuck loop can't flood the reports. */
+export const MAX_ERRORS = 10
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
 
@@ -96,6 +108,26 @@ export const scrubProperties = (properties: Properties): Properties => {
 	return out
 }
 
+/** A crash as plain data, saved game ids scrubbed from what it says. */
+export const errorInfo = (error: unknown): ErrorInfo => {
+	const scrub = (text: string) => text.replace(UUID, ':id')
+	if (error instanceof Error)
+		return {
+			name: error.name,
+			message: scrub(error.message),
+			...(error.stack ? { stack: scrub(error.stack) } : {}),
+		}
+	return { name: 'Error', message: scrub(typeof error === 'string' ? error : String(error)) }
+}
+
+/** Rebuilds an Error from `errorInfo`, for PostHog's exception parser. */
+export const errorFromInfo = ({ name, message, stack }: ErrorInfo) => {
+	const error = new Error(message)
+	error.name = name
+	if (stack) error.stack = stack
+	return error
+}
+
 /** Adds an event to a stored queue, keeping the newest `MAX_QUEUED`. */
 export const appendToQueue = (queue: QueuedEvent[], item: QueuedEvent) =>
 	[...queue, item].slice(-MAX_QUEUED)
@@ -129,6 +161,7 @@ let enabled = false
 let client: PostHog | null = null
 let loading = false
 let notedOffline = false
+let errorsReported = 0
 /** Events from before PostHog has loaded, while online. */
 const pending: QueuedEvent[] = []
 
@@ -161,8 +194,41 @@ const context = (): Properties => ({
 	offline: !navigator.onLine,
 })
 
-const send = (item: QueuedEvent) =>
-	client?.capture(item.event, item.properties, { timestamp: new Date(item.timestamp) })
+let exceptionsLoading: Promise<void> | null = null
+
+/**
+ * PostHog's crash reporter (it turns a stack trace into a readable report) is
+ * a big file, so it only loads once there's a crash to report.
+ */
+const loadExceptions = (posthog: PostHog) =>
+	(exceptionsLoading ??= import('posthog-js/dist/extension-bundles').then(
+		({ ErrorTrackingExtensions }) => {
+			// What PostHog's init does when given the extension up front.
+			posthog.exceptions ??= new ErrorTrackingExtensions.exceptions(posthog)
+		},
+	))
+
+const send = (item: QueuedEvent) => {
+	const posthog = client
+	if (!posthog) return
+	if (!item.error) {
+		posthog.capture(item.event, item.properties, { timestamp: new Date(item.timestamp) })
+		return
+	}
+	const error = errorFromInfo(item.error)
+	loadExceptions(posthog)
+		.then(() => posthog.captureException(error, item.properties))
+		.catch(() => {
+			// Couldn't load the reporter; this crash goes unreported.
+			exceptionsLoading = null
+		})
+}
+
+const enqueue = (item: QueuedEvent) => {
+	if (!navigator.onLine) writeQueue(appendToQueue(readQueue(), item))
+	else if (client) send(item)
+	else pending.push(item)
+}
 
 const flush = () => {
 	if (!enabled) return
@@ -184,14 +250,22 @@ export const track = <E extends EventName>(
 	...[props]: EventProps[E] extends Record<string, never> ? [] : [EventProps[E]]
 ) => {
 	if (!enabled) return
-	const item: QueuedEvent = {
-		event,
-		properties: { ...context(), ...props },
+	enqueue({ event, properties: { ...context(), ...props }, timestamp: Date.now() })
+}
+
+/**
+ * Reports a crash. Error screens call it, and so does the page for errors
+ * nothing caught. Does nothing off the live site.
+ */
+export const trackError = (error: unknown, source: 'error_screen' | 'uncaught') => {
+	if (!enabled || errorsReported >= MAX_ERRORS) return
+	errorsReported++
+	enqueue({
+		event: '$exception',
+		properties: { ...context(), source },
 		timestamp: Date.now(),
-	}
-	if (!navigator.onLine) writeQueue(appendToQueue(readQueue(), item))
-	else if (client) send(item)
-	else pending.push(item)
+		error: errorInfo(error),
+	})
 }
 
 const noteOffline = () => {
@@ -209,8 +283,9 @@ const load = async () => {
 		posthog.init(POSTHOG_KEY, {
 			api_host: POSTHOG_HOST,
 			defaults: '2026-08-30',
-			// Nothing in cookies or storage: a fresh anonymous id every visit.
-			persistence: 'memory',
+			// No cookies. The random anonymous id stays in localStorage, so a
+			// returning device counts once; no person profiles are made.
+			persistence: 'localStorage',
 			person_profiles: 'identified_only',
 			// Only the events this file sends.
 			capture_pageview: false,
@@ -219,6 +294,7 @@ const load = async () => {
 			rageclick: false,
 			capture_dead_clicks: false,
 			capture_heatmaps: false,
+			// Crashes go through trackError instead, so they queue offline like the rest.
 			capture_exceptions: false,
 			capture_performance: false,
 			disable_session_recording: true,
@@ -250,6 +326,11 @@ export const startAnalytics = () => {
 	window.addEventListener('offline', noteOffline)
 	window.addEventListener('online', flush)
 	window.addEventListener('appinstalled', () => track('app_installed'))
+	window.addEventListener('error', (event) => {
+		// Errors loading a file (an image, say) have no `error`; only code crashes count.
+		if (event.error) trackError(event.error, 'uncaught')
+	})
+	window.addEventListener('unhandledrejection', (event) => trackError(event.reason, 'uncaught'))
 	const whenIdle = () =>
 		'requestIdleCallback' in window
 			? requestIdleCallback(() => void load(), { timeout: 4000 })

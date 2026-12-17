@@ -38,7 +38,9 @@ const PRIVACY: Point[] = [
 				someone taps Play again, shares a result, installs the app, sends the contact form
 				or uses the app offline. Along with that goes what any website sees: browser, device
 				type, screen size, the site you came from and a rough location worked out from your
-				IP address. Player names, scores and anything you type never go along.
+				IP address. If the app crashes, it also sends the error and where in the code it
+				happened, so we can fix it. Player names, scores and anything you type never go
+				along.
 			</>
 		),
 	},
@@ -46,11 +48,13 @@ const PRIVACY: Point[] = [
 		title: 'No cookies, no profile',
 		body: (
 			<>
-				The counting uses no cookies and saves no id on your device, so each visit starts
-				fresh and nothing ties it to the last one or to you. We don’t use it for ads, don’t
-				sell it and don’t combine it with anything else. If you use the app offline, the
-				counts wait on your device and go out when you’re back online. See{' '}
-				<External href={POSTHOG_PRIVACY_URL}>PostHog’s privacy policy</External>.
+				The counting uses no cookies. To tell new visitors from returning ones, it keeps a
+				random id in your browser’s storage for this site. That id isn’t tied to your name,
+				an account or anything else, and clearing this site’s data resets it. We don’t use
+				any of this for ads, don’t sell it and don’t combine it with anything else. If you
+				use the app offline, the counts wait on your device and go out when you’re back
+				online. See <External href={POSTHOG_PRIVACY_URL}>PostHog’s privacy policy</External>
+				.
 			</>
 		),
 	},

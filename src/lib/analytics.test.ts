@@ -5,6 +5,8 @@ import {
 	cleanPath,
 	cleanReferrer,
 	cleanUrl,
+	errorFromInfo,
+	errorInfo,
 	gameFromPath,
 	gameFromStorageKey,
 	parseQueue,
@@ -78,6 +80,20 @@ describe('analytics', () => {
 		expect(parseQueue(JSON.stringify(queue))).toEqual(queue)
 		expect(parseQueue('{oops')).toEqual([])
 		expect(parseQueue(JSON.stringify([item(1), { event: 'x' }, null]))).toEqual([item(1)])
+	})
+
+	it('reports crashes as plain data, without saved game ids', () => {
+		const info = errorInfo(new TypeError(`No game ${ID}`))
+		expect(info).toMatchObject({ name: 'TypeError', message: 'No game :id' })
+		expect(info.stack).not.toContain(ID)
+		const rebuilt = errorFromInfo(info)
+		expect(rebuilt).toBeInstanceOf(Error)
+		expect([rebuilt.name, rebuilt.message, rebuilt.stack]).toEqual([
+			'TypeError',
+			'No game :id',
+			info.stack,
+		])
+		expect(errorInfo('oops')).toEqual({ name: 'Error', message: 'oops' })
 	})
 
 	it('names each game the same way from its store and its page', () => {

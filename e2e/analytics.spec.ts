@@ -63,7 +63,7 @@ test.use({
 		'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36',
 })
 
-test('the live site counts pages and games, anonymously and without storage', async ({
+test('the live site counts pages and games, anonymously and without cookies', async ({
 	page,
 	context,
 	baseURL,
@@ -112,13 +112,36 @@ test('the live site counts pages and games, anonymously and without storage', as
 		/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/,
 	)
 
-	// Cookieless: nothing of PostHog's in cookies or storage.
+	// No cookies. One anonymous id, kept in localStorage, so a return visit counts once.
 	expect(await context.cookies(LIVE)).toEqual([])
-	const stored = await page.evaluate(() => [
-		...Object.keys(localStorage),
-		...Object.keys(sessionStorage),
-	])
-	expect(stored.filter((key) => /ph_|posthog/i.test(key))).toEqual([])
+	const ids = new Set(sent.map((e) => e.properties.distinct_id))
+	expect(ids.size).toBe(1)
+	const stored = await page.evaluate(() => Object.keys(localStorage))
+	expect(stored.some((key) => key.startsWith('ph_'))).toBe(true)
+
+	const before = sent.length
+	await open(page, `${LIVE}/about`)
+	await expect.poll(() => sent.length, { timeout: 15_000 }).toBeGreaterThan(before)
+	expect(sent.at(-1)!.properties.distinct_id).toBe([...ids][0])
+})
+
+test('crashes are reported, with saved game ids scrubbed', async ({ page, context, baseURL }) => {
+	const { sent } = await asLiveSite(page, context, baseURL!)
+	await open(page, `${LIVE}/`)
+	await expect.poll(() => named(sent, '$pageview').length, { timeout: 15_000 }).toBe(1)
+
+	await page.evaluate(() => {
+		setTimeout(() => {
+			throw new TypeError('No game 3f2b8c1e-9a4d-4e6f-8b21-0c5d7e9f1a2b')
+		})
+	})
+	await expect.poll(() => named(sent, '$exception').length, { timeout: 15_000 }).toBe(1)
+	const crash = named(sent, '$exception')[0]
+	expect(crash.properties).toMatchObject({ source: 'uncaught', $pathname: '/' })
+	const report = JSON.stringify(crash.properties.$exception_list)
+	expect(report).toContain('No game :id')
+	expect(report).toContain('TypeError')
+	expect(report).not.toContain('3f2b8c1e')
 })
 
 test('events from while offline wait on the device and go out on reconnect', async ({

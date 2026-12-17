@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { trackError } from '@/lib/analytics'
 
 type Props = {
 	/** What to show instead of the children once one of them throws. */
@@ -21,6 +22,7 @@ class ErrorBoundary extends Component<Props, State> {
 
 	componentDidCatch(error: unknown) {
 		console.error('Scoreboard hit an error', error)
+		trackError(error, 'error_screen')
 	}
 
 	render() {
