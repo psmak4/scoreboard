@@ -55,7 +55,13 @@ const asLiveSite = async (page: Page, context: BrowserContext, baseURL: string) 
 
 const named = (sent: SentEvent[], event: string) => sent.filter((e) => e.event === event)
 
-test.use({ serviceWorkers: 'block' })
+test.use({
+	serviceWorkers: 'block',
+	// PostHog drops events from user agents that look like bots, which includes
+	// headless Chrome's ("HeadlessChrome"); stand in for an ordinary browser.
+	userAgent:
+		'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36',
+})
 
 test('the live site counts pages and games, anonymously and without storage', async ({
 	page,
