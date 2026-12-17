@@ -30,6 +30,8 @@ import { HOME_TITLE, SITE_URL } from './src/lib/seo.ts'
  * marked noindex.
  */
 
+/** Where the site lived before thescoreboard.games; redirected there in production. */
+const OLD_SITE_URL = 'https://the-scoreboard-app.netlify.app'
 const MARKER = /<!-- seo:[^>]*-->/
 const ROOT = '<div id="root"></div>'
 
@@ -307,10 +309,20 @@ export const seoPlugin = (): Plugin => {
 						`${p.path} /${p.file} 200`,
 						...(p.hasSubpages ? [`${p.path}/* /${p.file} 200`] : []),
 					])
+				// The production site's old netlify.app address sends everyone to the
+				// real domain. Only that exact host: deploy previews and branch deploys
+				// (deploy-preview-1--the-scoreboard-app.netlify.app) are left alone.
+				const oldHost =
+					process.env.CONTEXT === 'production' && base !== OLD_SITE_URL
+						? ['http', 'https'].map(
+								(scheme) =>
+									`${OLD_SITE_URL.replace('https', scheme)}/* ${base}/:splat 301!`,
+							)
+						: []
 				this.emitFile({
 					type: 'asset',
 					fileName: '_redirects',
-					source: [...rewrites, '/* /index.html 200', ''].join('\n'),
+					source: [...oldHost, ...rewrites, '/* /index.html 200', ''].join('\n'),
 				})
 			} finally {
 				await server.close()

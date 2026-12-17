@@ -56,3 +56,18 @@ test('a whole game can be played offline once the app has loaded', async ({ page
 	await expect(winnerBanner(page)).toContainText('Ann wins!')
 	expect(await totals(page, PLAYERS)).toEqual({ Ann: 104, Ben: 41 })
 })
+
+test('files opened in the browser skip the app once it is installed', async ({ page }) => {
+	await open(page, '/')
+	await waitForServiceWorker(page)
+
+	// Under the service worker, a page with no file behind it still gets the app...
+	await open(page, '/nertz/not-a-game')
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+	// ...but robots.txt and sitemap.xml come from the server, not the app's 404 page.
+	await page.goto('/robots.txt')
+	await expect(page.locator('body')).toContainText('User-agent: *')
+	await page.goto('/sitemap.xml')
+	expect(await page.content()).toContain('<loc>')
+})

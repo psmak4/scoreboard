@@ -58,6 +58,10 @@ export default defineConfig({
 				globPatterns: ['*.html', '**/*.{js,css,svg,png,webmanifest}', '**/*-latin-*.woff2'],
 				globIgnores: ['og/**'],
 				navigateFallback: 'index.html',
+				// Files opened in the browser (sitemap.xml, robots.txt, an og/ image)
+				// go to the network instead of getting the app's 404 page. App routes
+				// never have a dot in their last segment.
+				navigateFallbackDenylist: [/\.[^/]+$/],
 				cleanupOutdatedCaches: true,
 			},
 		}),
