@@ -303,7 +303,7 @@ const pageCard =
 const aboutCard = pageCard({
 	color: 'var(--sun)',
 	headline: 'About Scoreboard',
-	line: `A free score keeper for ${GAMES.length} card, dice and tile games.`,
+	line: `A free score keeper for ${GAMES.filter((game) => game.category !== 'other').length} card, dice and tile games.`,
 	chips: ['Free', 'No sign-up', 'Works offline'],
 	Art: AboutHeroArt,
 })

@@ -59,7 +59,7 @@ const ShareResult = ({ path, summary }: Props) => {
 		})
 			.then((blob) => {
 				if (!cancelled)
-					setFile(new File([blob], shareFileName(entry), { type: 'image/png' }))
+					setFile(new File([blob], shareFileName(result.game), { type: 'image/png' }))
 			})
 			.catch(() => {
 				// The text share still works.

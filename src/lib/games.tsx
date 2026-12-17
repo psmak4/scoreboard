@@ -27,6 +27,8 @@ import { SKIPBO_ABOUT } from '@/components/skipbo/about'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { FiveCrownsCardArt, FiveCrownsHeroArt } from '@/components/five-crowns/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
+import { SCORE_PAD_ABOUT } from '@/components/score-pad/about'
+import { ScorePadArt } from '@/components/score-pad/hero-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import { savedGames, type SavedGames } from '@/lib/saved-games'
 import type { GameSeats } from '@/lib/seats'
@@ -48,6 +50,7 @@ import { summarizeGame as summarizeHearts, useHeartsStore } from '@/stores/heart
 import { summarizeGame as summarizeNertz, useNertzStore } from '@/stores/nertz-store'
 import { summarizeGame as summarizePhase10, usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore, summarizeGame as summarizeRoundGame } from '@/stores/round-game-store'
+import { summarizeGame as summarizeScorePad, useScorePadStore } from '@/stores/score-pad-store'
 import { summarizeGame as summarizeSpades, useSpadesStore } from '@/stores/spades-store'
 import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -57,6 +60,11 @@ import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yah
  * landing page (see `GameLanding`); Nertz is the first.
  */
 export type GameAbout = {
+	/**
+	 * The page title's lead, when "<name> Score Keeper" doesn't read right
+	 * (the score pad). The site name is added after it.
+	 */
+	title?: string
 	/** A fun one-liner under the name in the hero banner. */
 	tagline: string
 	/** Short chips in the hero banner, like "2+ players". */
@@ -77,13 +85,14 @@ export type GameAbout = {
 export type GameView = 'landing' | 'history'
 
 /** What a game is played with. */
-export type GameCategory = 'cards' | 'dice' | 'tiles'
+export type GameCategory = 'cards' | 'dice' | 'tiles' | 'other'
 
 /** The categories in menu order, with their names on the filter chips and menu groups. */
 export const GAME_CATEGORIES: readonly { id: GameCategory; label: string }[] = [
 	{ id: 'cards', label: 'Cards' },
 	{ id: 'dice', label: 'Dice' },
 	{ id: 'tiles', label: 'Tiles & dominoes' },
+	{ id: 'other', label: 'Anything else' },
 ]
 
 /** What each game's List page is given. */
@@ -614,5 +623,28 @@ export const GAMES: readonly GameEntry[] = [
 		saved: savedGames(useFarkleStore, summarizeFarkle),
 		List: lazy(() => import('@/routes/farkle/list')),
 		Details: lazy(() => import('@/routes/farkle/details')),
+	},
+	{
+		path: '/score-pad',
+		category: 'other',
+		aliases: [
+			'Score pad',
+			'Score sheet',
+			'Scorecard',
+			'Blank',
+			'Custom',
+			'Other',
+			'Board game',
+			'Tally',
+		],
+		name: 'Any other game',
+		color: 'var(--sky)',
+		blurb: 'A blank score pad for any game. Score each round, pick high or low wins.',
+		Art: ScorePadArt,
+		about: SCORE_PAD_ABOUT,
+		storageKey: useScorePadStore.persist.getOptions().name!,
+		saved: savedGames(useScorePadStore, summarizeScorePad),
+		List: lazy(() => import('@/routes/score-pad/list')),
+		Details: lazy(() => import('@/routes/score-pad/details')),
 	},
 ]

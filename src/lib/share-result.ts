@@ -1,4 +1,4 @@
-import { sortStandings, type GameSummary, type SummaryPlayer } from '@/lib/game-summary'
+import { summaryStandings, type GameSummary, type SummaryPlayer } from '@/lib/game-summary'
 import { SITE_URL } from '@/lib/seo'
 
 /** Where shared results point people: the app's public address. */
@@ -23,10 +23,19 @@ export type ShareResult = {
 /** A finished game's standings and winners, or null while nobody has won. */
 export const shareResult = (game: ShareGame, summary: GameSummary): ShareResult | null => {
 	if (summary.winnerIds.length === 0) return null
-	const standings = sortStandings(summary.players, { lowWins: game.lowWins })
+	const standings = summaryStandings(summary, { lowWins: game.lowWins })
 	const winners = standings.filter((p) => summary.winnerIds.includes(p.id))
 	if (winners.length === 0) return null
-	return { game, standings, winners }
+	// A named score pad game shares as itself: "Ann won Wingspan 92 to 85".
+	return {
+		game: {
+			...game,
+			name: summary.title ?? game.name,
+			lowWins: summary.lowWins ?? game.lowWins,
+		},
+		standings,
+		winners,
+	}
 }
 
 /** Scores as printed: a real minus sign for negatives. */
@@ -64,7 +73,9 @@ export const shareTextWithLink = (result: ShareResult) => {
 
 /** The image's file name, like "nertz-results.png". */
 export const shareFileName = (game: ShareGame) =>
-	`${game.name
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-|-$/g, '')}-results.png`
+	`${
+		game.name
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-|-$/g, '') || 'game'
+	}-results.png`

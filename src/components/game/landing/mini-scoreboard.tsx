@@ -1,5 +1,5 @@
 import { TrophyIcon } from '@/components/game/icons'
-import { sortStandings, type GameSummary } from '@/lib/game-summary'
+import { summaryStandings, type GameSummary } from '@/lib/game-summary'
 import { playerColor } from '@/lib/player-colors'
 
 type Props = {
@@ -15,7 +15,7 @@ const MiniScoreboard = ({ summary, lowWins = false, limit = 4 }: Props) => {
 		return <p className="text-sm font-bold text-muted-foreground">No players yet</p>
 	}
 
-	const standings = sortStandings(summary.players, { lowWins })
+	const standings = summaryStandings(summary, { lowWins })
 	const shown = standings.slice(0, limit)
 	const hidden = standings.length - shown.length
 	const hasScores =

@@ -237,7 +237,7 @@ const AboutPage = () => (
 		<section aria-labelledby="games-heading" className="space-y-4">
 			<div>
 				<h2 id="games-heading" className="text-3xl">
-					{GAMES.length} games and counting
+					{GAMES.filter((game) => game.category !== 'other').length} games and counting
 				</h2>
 				<p className="mt-1 font-bold text-muted-foreground">
 					Each one scored its own way, with the house rules people actually play by.
@@ -272,7 +272,12 @@ const AboutPage = () => (
 					Missing your game?
 				</h2>
 				<p className="font-bold">
-					Tell us what you play and how it’s scored, and we’ll look at adding it.
+					Tell us what you play and how it’s scored, and we’ll look at adding it. Until
+					then, the{' '}
+					<Link to="/score-pad" className="underline underline-offset-4">
+						blank score pad
+					</Link>{' '}
+					scores anything.
 				</p>
 				<Link
 					to={SUGGEST_GAME_PATH}

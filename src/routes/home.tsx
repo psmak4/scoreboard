@@ -36,7 +36,7 @@ const ContinueCard = ({ game, summary }: { game: GameEntry; summary: GameSummary
 	return (
 		<Link
 			to={`${game.path}/${summary.id}`}
-			aria-label={`Continue ${game.name}, ${summary.progress}, last played ${gameDateFormat.format(summary.updatedAt)}`}
+			aria-label={`Continue ${summary.title ?? game.name}, ${summary.progress}, last played ${gameDateFormat.format(summary.updatedAt)}`}
 			className={cn(
 				'pop flex overflow-hidden rounded-3xl bg-white active:shadow-[1px_1px_0_var(--ink)]',
 				pressIn,
@@ -51,7 +51,7 @@ const ContinueCard = ({ game, summary }: { game: GameEntry; summary: GameSummary
 			</span>
 			<span className="flex min-w-0 flex-1 flex-col gap-2 p-4">
 				<span className="flex flex-wrap items-baseline justify-between gap-x-2">
-					<span className="font-heading text-2xl">{game.name}</span>
+					<span className="font-heading text-2xl">{summary.title ?? game.name}</span>
 					<span className="text-xs font-extrabold text-muted-foreground">
 						{gameDateFormat.format(summary.updatedAt)}
 					</span>
