@@ -296,6 +296,22 @@ const validateRound = (base: RoundGameConfig, round: RoundEntry, game: RoundGame
 		throw new Error(`Each number must be between 0 and ${config.maxPoints}.`)
 	}
 
+	const minLeft = config.minLeft ?? 0
+	if (minLeft > 0 && config.entry !== 'single' && config.entry !== 'tally') {
+		const empty = game.players.find(
+			(p) => p.id !== round.winnerId && p.id in round.points && round.points[p.id] < minLeft,
+		)
+		if (empty) {
+			throw new Error(
+				config.entry === 'stockpile'
+					? `${empty.name} still has cards in their stockpile, or they'd have won. Enter at least 1.`
+					: config.entry === 'zero-sum'
+						? `Only one player goes out, so ${empty.name} still has tiles. Enter at least 1.`
+						: `Only one player goes out, so ${empty.name} still has cards. Enter at least 1.`,
+			)
+		}
+	}
+
 	if (config.entry === 'single') {
 		if ((round.points[round.winnerId] ?? 0) < 1) {
 			throw new Error('Enter the points they scored.')

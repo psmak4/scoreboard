@@ -229,7 +229,7 @@ export const GAMES: readonly GameEntry[] = [
 			HeroArt: Phase10HeroArt,
 			scoring: [
 				'Make your phase in a hand to move on to the next one.',
-				'When someone goes out, everyone scores the cards left in their hand.',
+				'When someone goes out, everyone else scores the cards left in their hand. Only one player goes out.',
 				'5 for a 1–9, 10 for a 10–12, 15 for a Skip and 25 for a Wild.',
 			],
 			houseRules: [
@@ -254,7 +254,7 @@ export const GAMES: readonly GameEntry[] = [
 	{
 		path: '/golf',
 		category: 'cards',
-		aliases: ['Six Card Golf', '6 Card Golf', 'Polish Polka'],
+		aliases: ['Six Card Golf', '6 Card Golf', 'Four Card Golf', 'Polish Polka'],
 		lowWins: true,
 		name: 'Golf',
 		color: 'var(--sky)',
@@ -269,12 +269,13 @@ export const GAMES: readonly GameEntry[] = [
 				'Number cards count their face value and aces are 1.',
 				'Kings are 0, 2s are −2, and jacks and queens are 10.',
 				'A matching pair in the same column cancels out to 0.',
+				'So a six-card hand scores −6 to 60. The app won’t take a score no hand can make.',
 			],
 			houseRules: [
 				'Nine holes, then the lowest total wins. Play anywhere from 1 to 36 in any game.',
+				'Playing four-card golf, or with jokers at −2? Set it per game and the limits follow.',
 				'Tied for the lowest after the last hole? You share the win.',
 				'Everyone joins before the first hole, so nobody skips a bad one.',
-				'You enter each hand’s total, so jokers and bonuses work however your table plays them.',
 				'Tap any hole to fix a score or delete it.',
 			],
 			description:
@@ -463,7 +464,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Once anyone reaches 100, the lowest total wins. Change the target in any game.',
 				'Tied for the lowest? Deal another hand to break it.',
 				'Moon shots can add 26 to everyone else or take 26 off the shooter. The jack of diamonds is off unless you turn it on.',
-				'You enter what each player took, so any house rule works. Everyone joins before the first hand.',
+				'Every hand has to add up to 26 (16 with the jack), so a miscount gets caught. Everyone joins before the first hand.',
 				'Tap any hand to fix a score or delete it.',
 			],
 			description:
@@ -542,7 +543,7 @@ export const GAMES: readonly GameEntry[] = [
 			houseRules: [
 				'After the last round, the lowest total wins. Tied? You share the win.',
 				'Want a shorter game? Pick any first and last round, or count down from kings.',
-				'You enter each hand’s points, so any house scoring works. Tap Out for whoever went out.',
+				'Tap Out for whoever went out. A hand can’t score more than its cards are worth, and somebody has to go out.',
 				'Everyone joins before the first deal. Tap a round to fix it.',
 			],
 			description:
@@ -582,7 +583,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Jokers 50, 2s and aces 20, kings to 8s 10, 7s to 4s and black 3s 5.',
 			],
 			houseRules: [
-				'You enter each side’s hand total, so your table’s rules all work. Count it up adds the bonuses for you.',
+				'Enter each side’s hand total, or let Count it up add the bonuses. Only four red threes and 14 canastas fit in the pack.',
 				'Your opening meld needs 50 points, 90 from 1,500, 120 from 3,000, and just 15 below zero. We show it for each side.',
 				'First side to 5,000 wins. Change the target in any game. Tied for the lead? Play another hand.',
 				'Play four as two teams, or two or three players on their own. Tap any hand to fix it or delete it.',

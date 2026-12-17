@@ -103,6 +103,44 @@ describe('Round game store', () => {
 		expect(() => setGoal(RUMMIKUB, 51, id)).toThrow('1 to 50')
 	})
 
+	it('only takes hands the cards allow', () => {
+		const rummy = addGame(RUMMY)
+		for (const name of ['Ann', 'Bob', 'Cy']) addPlayer(RUMMY, name, rummy)
+		const [ann, bob, cy] = game(RUMMY, rummy).players.map((p) => p.id)
+		// Only the winner goes out: everyone else holds at least one card.
+		expect(() =>
+			addRound(RUMMY, { winnerId: ann, points: { [bob]: 0, [cy]: 12 } }, rummy),
+		).toThrow('Bob still has cards')
+		// Ten cards of 10 points each is the most a hand can hold.
+		expect(() =>
+			addRound(RUMMY, { winnerId: ann, points: { [bob]: 101, [cy]: 12 } }, rummy),
+		).toThrow('between 0 and 100')
+		addRound(RUMMY, { winnerId: ann, points: { [bob]: 100, [cy]: 1 } }, rummy)
+
+		const rk = addGame(RUMMIKUB)
+		for (const name of ['Ann', 'Bob']) addPlayer(RUMMIKUB, name, rk)
+		const [a, b] = game(RUMMIKUB, rk).players.map((p) => p.id)
+		expect(() => addRound(RUMMIKUB, { winnerId: a, points: { [a]: 0, [b]: 0 } }, rk)).toThrow(
+			'Bob still has tiles',
+		)
+
+		const gin = addGame(GIN)
+		addPlayer(GIN, 'Ann', gin)
+		addPlayer(GIN, 'Bob', gin)
+		const ginner = game(GIN, gin).players[0].id
+		// Gin against a full hand of deadwood is 25 + 100.
+		expect(() => addRound(GIN, { winnerId: ginner, points: { [ginner]: 126 } }, gin)).toThrow(
+			'between 0 and 125',
+		)
+
+		// Uno has 0 cards, so an Uno hand can be worth nothing.
+		const uno = addGame(UNO)
+		addPlayer(UNO, 'Ann', uno)
+		addPlayer(UNO, 'Bob', uno)
+		const [u1, u2] = game(UNO, uno).players.map((p) => p.id)
+		addRound(UNO, { winnerId: u1, points: { [u2]: 0 } }, uno)
+	})
+
 	it('keeps Gin Rummy to two players and edits only who was in a hand', () => {
 		const id = addGame(GIN)
 		addPlayer(GIN, 'Ann', id)

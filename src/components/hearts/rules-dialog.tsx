@@ -12,7 +12,8 @@ import {
 import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn, parseNumberInput } from '@/lib/utils'
+import { Choice, RuleSwitch } from '@/components/game/rule-controls'
+import { parseNumberInput } from '@/lib/utils'
 import {
 	MAX_TARGET_SCORE,
 	MIN_TARGET_SCORE,
@@ -21,7 +22,7 @@ import {
 	type MoonRule,
 } from '@/stores/hearts-store'
 import { SlidersHorizontalIcon } from 'lucide-react'
-import { useState, type ChangeEvent, type ReactNode, type SubmitEvent } from 'react'
+import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 
 type Params = {
 	game: HeartsGame
@@ -34,32 +35,6 @@ const MOON_RULES: { value: MoonRule; label: string }[] = [
 	{ value: 'shooter-subtracts', label: 'Shooter −26' },
 ]
 
-/** A pill for picking one of a few options. */
-const Choice = ({
-	on,
-	onClick,
-	children,
-	role,
-}: {
-	on: boolean
-	onClick: () => void
-	children: ReactNode
-	role?: 'radio'
-}) => (
-	<button
-		type="button"
-		role={role}
-		aria-checked={on}
-		onClick={onClick}
-		className={cn(
-			'rounded-full border-2 border-ink px-3 py-1.5 text-sm font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
-			on ? 'bg-ink text-white' : 'bg-white',
-		)}
-	>
-		{children}
-	</button>
-)
-
 /** The game's target and house rules: how a moon shot scores and the jack of diamonds. */
 const RulesDialog = ({ game }: Params) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false)
@@ -67,6 +42,8 @@ const RulesDialog = ({ game }: Params) => {
 	const [moonRule, setMoonRule] = useState<MoonRule>(game.moonRule)
 	const [jack, setJack] = useState<boolean>(game.jackOfDiamonds)
 	const [error, setError] = useState<string>('')
+	// Scored hands have to add up under the rules they were played by.
+	const locked = game.hands > 0
 
 	const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
 		setTarget(e.target.value)
@@ -116,8 +93,9 @@ const RulesDialog = ({ game }: Params) => {
 					<DialogHeader>
 						<DialogTitle>House rules</DialogTitle>
 						<DialogDescription>
-							Set this game up the way your table plays. Hands already scored stay as
-							entered.
+							Set this game up the way your table plays.
+							{locked &&
+								' The moon and jack rules are set once the first hand is scored.'}
 						</DialogDescription>
 					</DialogHeader>
 					<FieldGroup>
@@ -170,42 +148,20 @@ const RulesDialog = ({ game }: Params) => {
 										role="radio"
 										on={moonRule === rule.value}
 										onClick={() => setMoonRule(rule.value)}
+										disabled={locked}
 									>
 										{rule.label}
 									</Choice>
 								))}
 							</div>
 						</div>
-						<button
-							type="button"
-							role="switch"
-							aria-checked={jack}
-							onClick={() => setJack(!jack)}
-							className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-white px-3 py-2.5 text-left outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
-						>
-							<span>
-								<span className="block text-sm font-extrabold">
-									Jack of diamonds is −10
-								</span>
-								<span className="block text-sm font-bold text-muted-foreground">
-									Whoever takes it knocks 10 off.
-								</span>
-							</span>
-							<span
-								aria-hidden="true"
-								className={cn(
-									'relative h-6 w-11 shrink-0 rounded-full border-2 border-ink',
-									jack ? 'bg-ink' : 'bg-butter',
-								)}
-							>
-								<span
-									className={cn(
-										'absolute top-1/2 size-4 -translate-y-1/2 rounded-full',
-										jack ? 'right-0.5 bg-sun' : 'left-0.5 bg-ink',
-									)}
-								/>
-							</span>
-						</button>
+						<RuleSwitch
+							on={jack}
+							onChange={setJack}
+							title="Jack of diamonds is −10"
+							hint="Whoever takes it knocks 10 off."
+							disabled={locked}
+						/>
 					</FieldGroup>
 					<DialogFooter>
 						<DialogClose render={<Button variant="outline">Cancel</Button>} />

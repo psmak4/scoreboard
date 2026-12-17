@@ -57,8 +57,14 @@ export type RoundGameConfig = {
 	pointsLabel: string
 	/** Help text in the score dialog. */
 	entryHint: string
-	/** Highest number one field accepts; only catches typos. */
+	/** Highest number one field accepts: the most one hand could ever be worth. */
 	maxPoints: number
+	/**
+	 * Lowest number for a player who didn't go out (`collect`, `zero-sum` and
+	 * `stockpile`), when they always have something left: 1 where every card or
+	 * tile is worth at least 1. Defaults to 0.
+	 */
+	minLeft?: number
 	/** Rummy only: going out in one turn ("going rummy") doubles the hand. */
 	canDouble?: boolean
 	/** `stockpile` games: the winner's flat bonus and what each card left is worth. */
@@ -113,7 +119,9 @@ export const RUMMY: RoundGameConfig = {
 	pointsLabel: 'Card points left',
 	entryHint:
 		'Pick who went out, then count each other hand: face cards 10, aces 1, the rest at face value. The winner scores it all.',
-	maxPoints: 500,
+	// At most ten cards are left in a hand, and none is worth more than 10.
+	maxPoints: 100,
+	minLeft: 1,
 	canDouble: true,
 	goal: { kind: 'target', default: 100, min: 25, max: 2000, presets: [100, 150, 250, 500] },
 }
@@ -138,7 +146,8 @@ export const GIN: RoundGameConfig = {
 	pointsLabel: 'Points for the hand',
 	entryHint:
 		'Pick who scored and enter their points for the hand: the deadwood difference on a knock, plus 25 for gin or an undercut. Skip hands that end in a draw.',
-	maxPoints: 250,
+	// Gin against ten cards of pure deadwood: 25 + 100.
+	maxPoints: 125,
 	goal: { kind: 'target', default: 100, min: 25, max: 1000, presets: [100, 150, 250] },
 }
 
@@ -158,6 +167,7 @@ export const RUMMIKUB: RoundGameConfig = {
 	entryHint:
 		'Pick who went out and add up each rack (jokers 30). Everyone else loses their total and the winner gains it all. If the pool ran out, pick the lowest rack and enter it too.',
 	maxPoints: 500,
+	minLeft: 1,
 	goal: { kind: 'rounds', default: 4, min: 1, max: 50, presets: [3, 4, 5, 8] },
 }
 
@@ -176,7 +186,9 @@ export const SKIPBO: RoundGameConfig = {
 	pointsLabel: 'Cards left in stockpile',
 	entryHint:
 		'Pick who emptied their stockpile, then count the cards left in everyone else’s. The winner scores 25 plus 5 for each one.',
-	maxPoints: 100,
+	// A stockpile starts with 30 cards at most; a team counts two of them.
+	maxPoints: 60,
+	minLeft: 1,
 	stockpile: { base: 25, perCard: 5 },
 	goal: { kind: 'target', default: 500, min: 25, max: 5000, presets: [250, 500, 1000] },
 	handsMode: {

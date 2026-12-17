@@ -3,6 +3,7 @@ import {
 	addGame,
 	addPlayer,
 	addRound,
+	maxRoundScore,
 	cardsForRound,
 	currentRound,
 	dealOrder,
@@ -94,17 +95,24 @@ describe('Five Crowns store', () => {
 		expect(getWinners(game(id)).map((p) => p.name)).toEqual(['Ann', 'Bob'])
 	})
 
-	it('logs whatever scores the table gives, within a sane range', () => {
+	it('only takes scores a hand can make', () => {
 		const id = addGame()
 		addPlayer('Ann', id)
 		addPlayer('Bob', id)
 		expect(() => addRound([0], id)).toThrow('every player')
 		expect(() => addRound([0, 1.5], id)).toThrow('whole-number')
-		expect(() => addRound([0, 501], id)).toThrow('between -100 and 500')
-		// Nobody has to score 0: a house rule might, say, end a round early.
-		addRound([5, 7], id)
-		addRound([-10, 0], id)
-		expect(game(id).players.map((p) => p.total)).toEqual([-5, 7])
+		// Three cards are worth 150 at most: three jokers.
+		expect(maxRoundScore(3)).toBe(150)
+		expect(() => addRound([0, 151], id)).toThrow('more than 150 with 3 cards')
+		expect(() => addRound([0, 2], id)).toThrow('lowest card is a 3')
+		expect(() => addRound([-10, 0], id)).toThrow('below 0')
+		expect(() => addRound([5, 7], id)).toThrow('Somebody went out')
+		addRound([0, 150], id)
+		// Others can go out on their last turn too.
+		addRound([0, 0], id)
+		expect(game(id).players.map((p) => p.total)).toEqual([0, 150])
+		// Thirteen cards: six jokers and seven wilds.
+		expect(maxRoundScore(13)).toBe(440)
 	})
 
 	it('seats 1 to 7 players, all before the first round', () => {
@@ -124,8 +132,8 @@ describe('Five Crowns store', () => {
 		addPlayer('Bob', id)
 		addRound([0, 9], id)
 		addRound([14, 0], id)
-		editRound(1, [3, 9], id)
-		expect(game(id).players.map((p) => p.total)).toEqual([17, 9])
+		editRound(1, [3, 0], id)
+		expect(game(id).players.map((p) => p.total)).toEqual([17, 0])
 		deleteLastRound(id)
 		expect(game(id).roundsPlayed).toBe(1)
 		expect(game(id).players[0]).toMatchObject({ scores: [3], total: 3 })

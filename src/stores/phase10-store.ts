@@ -63,11 +63,12 @@ export type Phase10Game = {
 
 /**
  * Cards left in hand cost 5 (1–9), 10 (10–12), 15 (Skip) or 25 (Wild), so a
- * hand's points are always a multiple of 5. The cap is generous: a full
- * 11-card hand of Wilds is 275.
+ * hand's points are always a multiple of 5. A hand holds 10 cards when the
+ * round ends, and the deck has 8 Wilds and 4 Skips, so the worst is 8 Wilds
+ * and 2 Skips: 230.
  */
 export const POINTS_STEP = 5
-export const MAX_ROUND_POINTS = 500
+export const MAX_ROUND_POINTS = 230
 
 /** Bump this and add a `migrate` whenever the persisted shape changes. */
 const STORE_VERSION = 1
@@ -237,16 +238,36 @@ export const deletePlayer = (playerId: string, id: string) => {
 	})
 }
 
-/** Throws a message to show the user if any points aren't allowed. */
+/**
+ * Throws a message to show the user if the round couldn't have happened. A
+ * round ends the moment one player goes out, which takes making your phase
+ * first; everyone else still holds at least one card.
+ */
 const validateResults = (results: Phase10Result[]) => {
 	if (results.some((r) => !Number.isInteger(r.points))) {
 		throw new Error('Enter whole-number points for every player.')
 	}
 	if (results.some((r) => r.points < 0 || r.points > MAX_ROUND_POINTS)) {
-		throw new Error(`Points must be between 0 and ${MAX_ROUND_POINTS}.`)
+		throw new Error(
+			`Points must be between 0 and ${MAX_ROUND_POINTS} (8 Wilds and 2 Skips left in hand).`,
+		)
 	}
 	if (results.some((r) => r.points % POINTS_STEP !== 0)) {
 		throw new Error('Points come in fives: 5 per 1–9, 10 per 10–12, 15 per Skip, 25 per Wild.')
+	}
+	// Playing alone, there's nobody else to check against.
+	if (results.length < 2) return
+	const out = results.filter((r) => r.points === 0)
+	if (out.length === 0) {
+		throw new Error('The round ends when someone goes out. Give them 0 points.')
+	}
+	if (out.length > 1) {
+		throw new Error(
+			'Only one player can go out, so only one can score 0. Everyone else has cards left.',
+		)
+	}
+	if (!out[0].completed) {
+		throw new Error('Whoever went out (0 points) must have made their phase first.')
 	}
 }
 

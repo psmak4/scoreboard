@@ -48,13 +48,20 @@ export const MAX_CARDS = 13
 export const MIN_PLAYERS = 1
 export const MAX_PLAYERS = 7
 
+/** Card values: jokers 50 (six in the deck), wilds 20 (ten of each rank). */
+export const JOKER_POINTS = 50
+export const WILD_POINTS = 20
+const JOKERS_IN_DECK = 6
+/** The lowest card is a 3, so a hand that isn't out is worth at least 3. */
+export const LOWEST_CARD = 3
+
 /**
- * The lowest and highest score one player can get in one round. The worst
- * real hand is about 300 (jokers are 50, wilds 20); this only catches typos,
- * and leaves room below zero for house bonuses.
+ * The worst hand in a round dealing `cards` cards: every joker in the deck,
+ * then wilds for the rest.
  */
-export const MIN_ROUND_SCORE = -100
-export const MAX_ROUND_SCORE = 500
+export const maxRoundScore = (cards: number) =>
+	Math.min(cards, JOKERS_IN_DECK) * JOKER_POINTS +
+	Math.max(0, cards - JOKERS_IN_DECK) * WILD_POINTS
 
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
@@ -176,13 +183,31 @@ export const deletePlayer = (playerId: string, id: string) => {
 	})
 }
 
-/** Throws a message to show the user if any score isn't allowed. */
-const validateScores = (scores: number[], game: FiveCrownsGame) => {
+/**
+ * Throws a message to show the user if round `round` (1-based) couldn't have
+ * scored this way: hands are 0 (out) or at least one 3, no more than the round's
+ * cards could be worth, and with two or more playing somebody went out.
+ */
+const validateScores = (scores: number[], round: number, game: FiveCrownsGame) => {
 	if (scores.length !== game.players.length || scores.some((s) => !Number.isInteger(s))) {
 		throw new Error('Enter a whole-number score for every player.')
 	}
-	if (scores.some((s) => s < MIN_ROUND_SCORE || s > MAX_ROUND_SCORE)) {
-		throw new Error(`Each score must be between ${MIN_ROUND_SCORE} and ${MAX_ROUND_SCORE}.`)
+	const cards = cardsForRound(game, round)
+	const max = maxRoundScore(cards)
+	scores.forEach((s, i) => {
+		const name = game.players[i].name
+		if (s < 0) throw new Error(`${name} can't score below 0.`)
+		if (s > 0 && s < LOWEST_CARD) {
+			throw new Error(`${name} can't score ${s}: the lowest card is a 3.`)
+		}
+		if (s > max) {
+			throw new Error(
+				`${name} can't score more than ${max} with ${cards} cards (jokers are 50, wilds 20).`,
+			)
+		}
+	})
+	if (scores.length > 1 && !scores.includes(0)) {
+		throw new Error('Somebody went out to end the round. Give them 0.')
 	}
 }
 
@@ -192,7 +217,7 @@ export const addRound = (scores: number[], id: string) => {
 	if (!game) return
 
 	if (isGameOver(game)) throw new Error('This game is already over')
-	validateScores(scores, game)
+	validateScores(scores, game.roundsPlayed + 1, game)
 
 	updateGame(id, (g) => ({
 		...g,
@@ -207,7 +232,7 @@ export const editRound = (round: number, scores: number[], id: string) => {
 	if (!game) return
 	if (round < 1 || round > game.roundsPlayed) throw new Error("That round doesn't exist")
 
-	validateScores(scores, game)
+	validateScores(scores, round, game)
 
 	updateGame(id, (g) => ({
 		...g,

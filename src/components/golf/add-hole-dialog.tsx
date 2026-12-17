@@ -12,7 +12,7 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { addHole, type GolfGame } from '@/stores/golf-store'
+import { addHole, holeScoreRange, rulesLabel, rulesOf, type GolfGame } from '@/stores/golf-store'
 import { playerColor } from '@/lib/player-colors'
 import { PlusIcon } from 'lucide-react'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
@@ -82,8 +82,10 @@ const AddHoleDialog = ({ game, disabled = false, className }: Params) => {
 					<DialogHeader>
 						<DialogTitle>Hole {holeNumber}</DialogTitle>
 						<DialogDescription>
-							Enter each hand's total. Matched columns cancel out, and scores can go
-							below zero.
+							Enter each hand's total. Matched columns cancel out. With{' '}
+							{rulesLabel(rulesOf(game))}, a hand scores{' '}
+							{holeScoreRange(rulesOf(game)).min} to{' '}
+							{holeScoreRange(rulesOf(game)).max}.
 						</DialogDescription>
 					</DialogHeader>
 					<FieldGroup>

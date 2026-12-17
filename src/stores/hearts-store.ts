@@ -51,13 +51,6 @@ export type HeartsGame = {
 export const POINTS_PER_HAND = 26
 export const JACK_OF_DIAMONDS = -10
 
-/**
- * The lowest and highest score one player can take in one hand. Scores are
- * counted at the table and house rules vary, so this only catches typos.
- */
-export const MIN_HAND_SCORE = -50
-export const MAX_HAND_SCORE = 60
-
 export const MIN_PLAYERS = 3
 export const MAX_PLAYERS = 6
 
@@ -135,8 +128,8 @@ export const isTiedAtTarget = (game: HeartsGame) =>
 export const isGameOver = (game: HeartsGame) => getWinners(game).length > 0
 
 /**
- * What one hand's points normally add up to: 26, less 10 when the jack of
- * diamonds is in play. Used only to warn about a likely miscount.
+ * What one hand's points add up to when nobody shoots the moon: 26, less 10
+ * when the jack of diamonds is in play.
  */
 export const expectedHandTotal = (game: Pick<HeartsGame, 'jackOfDiamonds'>) =>
 	POINTS_PER_HAND + (game.jackOfDiamonds ? JACK_OF_DIAMONDS : 0)
@@ -191,7 +184,11 @@ export const deletePlayer = (playerId: string, id: string) => {
 	})
 }
 
-/** Throws a message to show the user if any score isn't allowed. */
+/**
+ * Throws a message to show the user if the hand couldn't have happened. Every
+ * heart and the queen of spades get taken, so a hand always adds up to 26
+ * (16 with the jack of diamonds), and taking all 26 is shooting the moon.
+ */
 const validateHand = (scores: number[], moonBy: string | null, game: HeartsGame) => {
 	if (game.players.length < MIN_PLAYERS) {
 		throw new Error(`Hearts needs at least ${MIN_PLAYERS} players.`)
@@ -199,11 +196,56 @@ const validateHand = (scores: number[], moonBy: string | null, game: HeartsGame)
 	if (scores.length !== game.players.length || scores.some((s) => !Number.isInteger(s))) {
 		throw new Error('Enter a whole-number score for every player.')
 	}
-	if (scores.some((s) => s < MIN_HAND_SCORE || s > MAX_HAND_SCORE)) {
-		throw new Error(`Each score must be between ${MIN_HAND_SCORE} and ${MAX_HAND_SCORE}.`)
-	}
 	if (moonBy !== null && !game.players.some((p) => p.id === moonBy)) {
 		throw new Error("The moon shooter isn't in this game")
+	}
+
+	const jack = game.jackOfDiamonds ? JACK_OF_DIAMONDS : 0
+
+	if (moonBy !== null) {
+		const shooter = game.players.findIndex((p) => p.id === moonBy)
+		const expected = moonScores(game, shooter)
+		// Only the jack of diamonds can move a score off the moon's.
+		const off = scores.map((s, i) => s - expected[i]).filter((d) => d !== 0)
+		const fits = off.length === 0 ? jack === 0 : off.length === 1 && off[0] === jack
+		if (!fits) {
+			throw new Error(
+				game.moonRule === 'others-add'
+					? `When ${game.players[shooter].name} shoots the moon, they score 0 and everyone else 26${jack ? ', and whoever took the jack of diamonds takes 10 off' : ''}.`
+					: `When ${game.players[shooter].name} shoots the moon, they take 26 off and everyone else scores 0${jack ? ', and whoever took the jack of diamonds takes 10 off' : ''}.`,
+			)
+		}
+		return
+	}
+
+	const lowest = Math.min(0, jack)
+	const tooLow = scores.findIndex((s) => s < lowest)
+	if (tooLow >= 0) {
+		throw new Error(
+			jack
+				? `${game.players[tooLow].name} can't score below −10 without shooting the moon.`
+				: `${game.players[tooLow].name} can't score below 0 without shooting the moon.`,
+		)
+	}
+	// Taking all 26 penalty points is a moon, so a plain hand never has a 26.
+	const allOf = scores.indexOf(POINTS_PER_HAND)
+	if (allOf >= 0) {
+		throw new Error(
+			`${game.players[allOf].name} took every heart and the queen. That's shooting the moon, so tap Shot the moon.`,
+		)
+	}
+	const tooHigh = scores.findIndex((s) => s > POINTS_PER_HAND)
+	if (tooHigh >= 0) {
+		throw new Error(
+			`${game.players[tooHigh].name} can't take more than ${POINTS_PER_HAND} points in one hand.`,
+		)
+	}
+	const sum = scores.reduce((total, s) => total + s, 0)
+	const expected = expectedHandTotal(game)
+	if (sum !== expected) {
+		throw new Error(
+			`That adds up to ${sum}, but every hand comes to ${expected}${jack ? ' (26 in penalty cards, less 10 for the jack)' : ' (13 hearts and the queen of spades)'}.`,
+		)
 	}
 }
 
@@ -215,8 +257,8 @@ export const addHand = (scores: number[], id: string, moonBy: string | null = nu
 	const game = getGame(id)
 	if (!game) return
 
-	validateHand(scores, moonBy, game)
 	if (isGameOver(game)) throw new Error('This game is already over')
+	validateHand(scores, moonBy, game)
 
 	updateGame(id, (g) => ({
 		...g,
@@ -277,6 +319,16 @@ export const setRules = (setup: HeartsSetup, id: string) => {
 	) {
 		throw new Error(
 			`Enter a whole number from ${MIN_TARGET_SCORE} to ${MAX_TARGET_SCORE.toLocaleString()}.`,
+		)
+	}
+	const game = getGame(id)
+	if (
+		game &&
+		game.hands > 0 &&
+		(setup.moonRule !== game.moonRule || setup.jackOfDiamonds !== game.jackOfDiamonds)
+	) {
+		throw new Error(
+			'The moon and jack rules are set once the first hand is scored, since those hands add up by them.',
 		)
 	}
 

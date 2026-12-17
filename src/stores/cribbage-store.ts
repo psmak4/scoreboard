@@ -53,6 +53,12 @@ export const MAX_SIDES = 3
 export const MIN_PEG_POINTS = 1
 export const MAX_PEG_POINTS = 29
 
+/**
+ * Counts no hand or crib can make, and no single pegging play gets near them.
+ * (A "19 hand" is the table joke for zero.)
+ */
+export const IMPOSSIBLE_COUNTS: readonly number[] = [19, 25, 26, 27]
+
 /** Bump this and add a `migrate` step whenever the persisted shape changes. */
 const STORE_VERSION = 1
 
@@ -164,6 +170,13 @@ export const deletePlayer = (playerId: string, id: string) => {
 const validatePoints = (points: number) => {
 	if (!Number.isInteger(points) || points < MIN_PEG_POINTS || points > MAX_PEG_POINTS) {
 		throw new Error(`Enter a whole number from ${MIN_PEG_POINTS} to ${MAX_PEG_POINTS}.`)
+	}
+	if (IMPOSSIBLE_COUNTS.includes(points)) {
+		throw new Error(
+			points === 19
+				? 'No hand counts 19. That’s cribbage slang for a zero.'
+				: `No hand counts ${points}. After 24, only 28 and 29 are possible.`,
+		)
 	}
 }
 
