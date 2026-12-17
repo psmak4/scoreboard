@@ -27,7 +27,7 @@ export const ABOUT_DESCRIPTION =
 export const PRIVACY_TITLE = `Privacy & terms | ${SITE_NAME}`
 
 export const PRIVACY_DESCRIPTION =
-	'Scoreboard doesn’t track you: no account, no analytics, no ads. Your scores stay on your device. The plain-English privacy policy and terms of use.'
+	'No account, no cookies, no ads, and your scores stay on your device. What Scoreboard counts anonymously, plus the plain-English privacy policy and terms of use.'
 
 export const CONTACT_TITLE = `Contact | ${SITE_NAME}`
 

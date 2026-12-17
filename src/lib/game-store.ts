@@ -7,6 +7,7 @@ import {
 	syncAcrossTabs,
 	unreadableBackupKey,
 } from '@/lib/persist-storage'
+import { gameFromStorageKey, track } from '@/lib/analytics'
 import { requestPersistentStorage } from '@/lib/persistent-storage'
 import { withCurrentName } from '@/lib/current-names'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
@@ -58,6 +59,14 @@ export const gameTimes = (game: BaseGame) => ({
 	...(game.completedAt ? { completedAt: game.completedAt } : {}),
 })
 
+/** How many seats a game has, for usage counts (players or teams, whichever it keeps). */
+const playerCount = (game: object): { players?: number } => {
+	const seats = game as { players?: unknown; sides?: unknown; teams?: unknown }
+	for (const list of [seats.players, seats.sides, seats.teams])
+		if (Array.isArray(list) && list.length) return { players: list.length }
+	return {}
+}
+
 /**
  * A saved-games store for one game, persisted to localStorage, plus the
  * helpers every game needs to read and change its games. Each game's own
@@ -96,6 +105,9 @@ export const createGameStore = <G extends BaseGame>({
 
 	const getGame = (id: string) => useStore.getState().games.get(id)
 
+	/** How this game shows up in usage counts, like "nertz". */
+	const analyticsGame = gameFromStorageKey(name)
+
 	/**
 	 * Saves `game`, replacing any saved game with the same id, stamped with the
 	 * time: `updatedAt` always, and `completedAt` when this save is the win.
@@ -112,6 +124,14 @@ export const createGameStore = <G extends BaseGame>({
 			}
 			if (finished) stamped.completedAt = game.completedAt ?? now
 			else delete stamped.completedAt
+			const before = getGame(game.id)
+			if (finished && !before?.completedAt) {
+				track('game_finished', {
+					game: analyticsGame,
+					...playerCount(stamped),
+					minutes: Math.round((now.getTime() - game.createdAt.getTime()) / 60_000),
+				})
+			}
 		}
 		const games = new Map(useStore.getState().games)
 		games.set(game.id, stamped)
@@ -131,6 +151,7 @@ export const createGameStore = <G extends BaseGame>({
 		const now = new Date()
 		const game = { id: uuidv4(), createdAt: now, updatedAt: now, ...fields } as G
 		saveGame(game)
+		track('game_started', { game: analyticsGame, ...playerCount(game) })
 		return game.id
 	}
 

@@ -311,8 +311,8 @@ const aboutCard = pageCard({
 const privacyCard = pageCard({
 	color: 'var(--mint)',
 	headline: 'Privacy & terms',
-	line: 'We don’t track you. Your scores stay on your device.',
-	chips: ['No account', 'No analytics', 'No ads'],
+	line: 'No account, no ads. Your scores stay on your device.',
+	chips: ['No account', 'No cookies', 'No ads'],
 	Art: PrivacyHeroArt,
 })
 

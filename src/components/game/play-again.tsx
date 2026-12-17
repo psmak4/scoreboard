@@ -2,6 +2,7 @@ import { RotateCcwIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import ShareResult from '@/components/game/share-result'
+import { gameFromPath, track } from '@/lib/analytics'
 import type { GameSummary } from '@/lib/game-summary'
 
 type Props = {
@@ -31,6 +32,7 @@ const PlayAgain = ({
 					size="lg"
 					onClick={() => {
 						const id = onPlayAgain()
+						if (id) track('play_again', { game: gameFromPath(path) })
 						if (id) navigate(`${path}/${id}`)
 					}}
 				>
