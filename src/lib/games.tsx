@@ -27,6 +27,8 @@ import { SKIPBO_ABOUT } from '@/components/skipbo/about'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { FiveCrownsCardArt, FiveCrownsHeroArt } from '@/components/five-crowns/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
+import { WILD_CARD_ABOUT } from '@/components/wild-card/about'
+import { WildCardArt } from '@/components/wild-card/hero-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import { savedGames, type SavedGames } from '@/lib/saved-games'
 import type { GameSeats } from '@/lib/seats'
@@ -48,6 +50,7 @@ import { summarizeGame as summarizeHearts, useHeartsStore } from '@/stores/heart
 import { summarizeGame as summarizeNertz, useNertzStore } from '@/stores/nertz-store'
 import { summarizeGame as summarizePhase10, usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore, summarizeGame as summarizeRoundGame } from '@/stores/round-game-store'
+import { summarizeGame as summarizeWildCard, useWildCardStore } from '@/stores/wild-card-store'
 import { summarizeGame as summarizeSpades, useSpadesStore } from '@/stores/spades-store'
 import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -57,6 +60,11 @@ import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yah
  * landing page (see `GameLanding`); Nertz is the first.
  */
 export type GameAbout = {
+	/**
+	 * The page title's lead, when "<name> Score Keeper" doesn't read right
+	 * (Wild Card). The site name is added after it.
+	 */
+	title?: string
 	/** A fun one-liner under the name in the hero banner. */
 	tagline: string
 	/** Short chips in the hero banner, like "2+ players". */
@@ -77,13 +85,14 @@ export type GameAbout = {
 export type GameView = 'landing' | 'history'
 
 /** What a game is played with. */
-export type GameCategory = 'cards' | 'dice' | 'tiles'
+export type GameCategory = 'cards' | 'dice' | 'tiles' | 'other'
 
 /** The categories in menu order, with their names on the filter chips and menu groups. */
 export const GAME_CATEGORIES: readonly { id: GameCategory; label: string }[] = [
 	{ id: 'cards', label: 'Cards' },
 	{ id: 'dice', label: 'Dice' },
 	{ id: 'tiles', label: 'Tiles & dominoes' },
+	{ id: 'other', label: 'Anything else' },
 ]
 
 /** What each game's List page is given. */
@@ -614,5 +623,30 @@ export const GAMES: readonly GameEntry[] = [
 		saved: savedGames(useFarkleStore, summarizeFarkle),
 		List: lazy(() => import('@/routes/farkle/list')),
 		Details: lazy(() => import('@/routes/farkle/details')),
+	},
+	{
+		path: '/wild-card',
+		category: 'other',
+		aliases: [
+			'Any other game',
+			'Wildcard',
+			'Score pad',
+			'Score sheet',
+			'Scorecard',
+			'Blank',
+			'Custom',
+			'Other',
+			'Board game',
+			'Tally',
+		],
+		name: 'Wild Card',
+		color: 'var(--sky)',
+		blurb: 'A blank score pad for any game. Score each round, pick high or low wins.',
+		Art: WildCardArt,
+		about: WILD_CARD_ABOUT,
+		storageKey: useWildCardStore.persist.getOptions().name!,
+		saved: savedGames(useWildCardStore, summarizeWildCard),
+		List: lazy(() => import('@/routes/wild-card/list')),
+		Details: lazy(() => import('@/routes/wild-card/details')),
 	},
 ]

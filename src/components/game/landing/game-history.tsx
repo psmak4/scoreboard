@@ -12,7 +12,7 @@ import {
 	parseStatusFilter,
 	STATUS_FILTERS,
 } from '@/lib/game-history'
-import { gameDateFormat, sortStandings, type GameSummary } from '@/lib/game-summary'
+import { gameDateFormat, summaryStandings, type GameSummary } from '@/lib/game-summary'
 import type { GameEntry } from '@/lib/games'
 import { joinNames } from '@/lib/player-colors'
 import type { Profile } from '@/stores/roster-store'
@@ -38,7 +38,7 @@ const HistoryRow = ({
 	lowWins: boolean
 	onDelete: () => void
 }) => {
-	const standings = sortStandings(summary.players, { lowWins })
+	const standings = summaryStandings(summary, { lowWins })
 	return (
 		<li className="pop-sm relative flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
 			<div className="min-w-0 flex-1 space-y-1">

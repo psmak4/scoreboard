@@ -2,13 +2,25 @@ import { ProgressBadge, WonBadge } from '@/components/game/saved-games-list'
 import { isFinished, type GameSummary } from '@/lib/game-summary'
 import { joinNames, playerColor } from '@/lib/player-colors'
 
-/** Who won a saved game, or how far along it is. */
+/** Who won a saved game, or how far along it is, after what was played when the players named it. */
 export const StatusBadge = ({ summary }: { summary: GameSummary }) => {
-	if (!isFinished(summary)) return <ProgressBadge>{summary.progress}</ProgressBadge>
-	const names = joinNames(
-		summary.players.filter((p) => summary.winnerIds.includes(p.id)).map((p) => p.name),
+	const badge = isFinished(summary) ? (
+		<WonBadge>
+			{joinNames(
+				summary.players.filter((p) => summary.winnerIds.includes(p.id)).map((p) => p.name),
+			)}{' '}
+			won
+		</WonBadge>
+	) : (
+		<ProgressBadge>{summary.progress}</ProgressBadge>
 	)
-	return <WonBadge>{names} won</WonBadge>
+	if (!summary.title) return badge
+	return (
+		<span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+			<span className="font-black">{summary.title}</span>
+			{badge}
+		</span>
+	)
 }
 
 /** A little stack of player color dots. */

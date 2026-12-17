@@ -32,6 +32,16 @@ export type GameSummary = {
 	winnerIds: string[]
 	/** How far along it is, like "Round 3 played". */
 	progress: string
+	/**
+	 * What was played, for games where the players name it (Wild Card).
+	 * Shared results use it in place of the game's name.
+	 */
+	title?: string
+	/**
+	 * For games where each game picks what wins (Wild Card): true when the
+	 * lowest total won this one. Overrides the game-wide `lowWins`.
+	 */
+	lowWins?: boolean
 }
 
 export type SummaryOptions = {
@@ -56,6 +66,10 @@ export const sortStandings = (players: SummaryPlayer[], { lowWins = false }: Sum
 		(a, b) =>
 			(a.rank ?? 0) - (b.rank ?? 0) || (lowWins ? a.score - b.score : b.score - a.score),
 	)
+
+/** A saved game's players best-first, honoring its own `lowWins` when it has one. */
+export const summaryStandings = (summary: GameSummary, { lowWins = false }: SummaryOptions = {}) =>
+	sortStandings(summary.players, { lowWins: summary.lowWins ?? lowWins })
 
 /** When a game was last played. */
 export const lastPlayed = (summary: Pick<GameSummary, 'updatedAt'>) => summary.updatedAt
@@ -145,10 +159,11 @@ export const computeStats = (
 	let biggestWin: GameStats['biggestWin'] = null
 	for (const game of finished) {
 		if (game.winnerIds.length !== 1 || game.players.length < 2) continue
-		const [winner, runnerUp] = sortStandings(game.players, { lowWins })
+		const gameLowWins = game.lowWins ?? lowWins
+		const [winner, runnerUp] = sortStandings(game.players, { lowWins: gameLowWins })
 		if (winner.id !== game.winnerIds[0]) continue
 		// The winner's lead on points; ranked games can be won on fewer (or more) points.
-		const margin = lowWins ? runnerUp.score - winner.score : winner.score - runnerUp.score
+		const margin = gameLowWins ? runnerUp.score - winner.score : winner.score - runnerUp.score
 		if (margin <= 0) continue
 		if (!biggestWin || margin > biggestWin.margin) {
 			biggestWin = { winner, margin, createdAt: game.createdAt }

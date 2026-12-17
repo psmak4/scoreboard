@@ -40,10 +40,10 @@ export const CONTACT_TITLE = `Contact | ${SITE_NAME}`
 export const CONTACT_DESCRIPTION =
 	'Suggest a game for Scoreboard to keep score for, report a bug or ask a question. No account needed.'
 
-type GameLike = { name: string; blurb: string; about?: { description: string } }
+type GameLike = { name: string; blurb: string; about?: { description: string; title?: string } }
 
-export const gameTitle = (game: Pick<GameLike, 'name'>) =>
-	`${game.name} Score Keeper | ${SITE_NAME}`
+export const gameTitle = (game: Pick<GameLike, 'name' | 'about'>) =>
+	`${game.about?.title ?? `${game.name} Score Keeper`} | ${SITE_NAME}`
 
 export const gameDescription = (game: GameLike) =>
 	game.about?.description ??
