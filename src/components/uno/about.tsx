@@ -19,7 +19,7 @@ export const UNO_ABOUT: GameAbout = {
 		'Tap any hand to fix a score or delete it.',
 	],
 	description:
-		'Free Uno score keeper. Count up each hand, race to 500, see who’s leading and crown a champ. Works offline, nothing to sign up for.',
+		'Free Uno score keeper. Count up each hand, race to 500, see who’s leading and crown a champ. Works offline, no sign-up.',
 	empty: {
 		title: 'No cards on the table',
 		hint: 'Shuffle up, deal seven each, flip the top card and start the first game.',

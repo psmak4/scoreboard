@@ -19,7 +19,7 @@ export const SKIPBO_ABOUT: GameAbout = {
 		'Tap any hand to fix it or delete it.',
 	],
 	description:
-		'Free Skip-Bo score keeper. Score 25 plus 5 a card, race to 500 or just count hands won, with teams. Works offline, nothing to sign up for.',
+		'Free Skip-Bo score keeper. Score 25 plus 5 a card to 500, or just count hands won, with teams. Works offline, no sign-up.',
 	empty: {
 		title: 'Nothing on the build piles',
 		hint: 'Deal everyone a stockpile, five cards in hand, and start the first game.',
