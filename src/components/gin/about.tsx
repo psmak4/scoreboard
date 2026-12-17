@@ -19,7 +19,7 @@ export const GIN_ABOUT: GameAbout = {
 		'A hand that ends in a draw isn’t scored. Tap any hand to fix or delete it.',
 	],
 	description:
-		'Free Gin Rummy score keeper. Log every knock, gin and undercut, race to 100 and get the box and game bonuses tallied for you. Works offline.',
+		'Free Gin Rummy score keeper. Log every knock, gin and undercut, race to 100, bonuses tallied for you. Works offline.',
 	empty: {
 		title: 'Nobody’s knocked yet',
 		hint: 'Find an opponent, deal ten cards each, and turn up the first discard.',

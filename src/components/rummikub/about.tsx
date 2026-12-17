@@ -19,7 +19,7 @@ export const RUMMIKUB_ABOUT: GameAbout = {
 		'Tap any round to fix a rack or delete it.',
 	],
 	description:
-		'Free Rummikub score keeper. Add up the racks, the winner collects, and the totals tally themselves. Works offline, nothing to sign up for.',
+		'Free Rummikub score keeper. Add up the racks, the winner collects and the totals tally themselves. Works offline.',
 	empty: {
 		title: 'No tiles on the table',
 		hint: 'Shuffle the tiles face down, draw fourteen each, and start the first game.',

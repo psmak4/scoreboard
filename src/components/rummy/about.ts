@@ -19,7 +19,7 @@ export const RUMMY_ABOUT: GameAbout = {
 		'Tap any hand to fix the count or delete it.',
 	],
 	description:
-		'Free Rummy score keeper. Tally every hand, double it when someone goes rummy, race to 100 and crown a champ. Works offline, no sign-up.',
+		'Free Rummy score keeper. Tally every hand, double it when someone goes rummy, race to 100, crown a champ. Works offline.',
 	empty: {
 		title: 'No melds yet',
 		hint: 'Shuffle up, deal the hands, flip one to start the discard pile, and start the first game.',

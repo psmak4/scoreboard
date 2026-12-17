@@ -203,7 +203,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any round to fix a score or delete it.',
 			],
 			description:
-				'Free Nertz score keeper. Score every round, race to 100, see who’s leading and crown a champ. Works offline, nothing to sign up for.',
+				'Free Nertz score keeper. Score every round, race to 100 and crown a champ. Works offline, nothing to sign up for.',
 			empty: {
 				title: 'The table’s empty',
 				hint: 'Grab a deck for everyone, deal out your Nertz piles, and start the first game.',
@@ -240,7 +240,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any round to fix a score or delete it.',
 			],
 			description:
-				'Free Phase 10 score keeper. Track every player’s phase and points, see who’s ahead and crown a winner. Works offline, nothing to sign up for.',
+				'Free Phase 10 score keeper. Track every player’s phase and points and crown a winner. Works offline, no sign-up.',
 			empty: {
 				title: 'Nobody’s on phase 1 yet',
 				hint: 'Shuffle the deck, deal ten cards each and go for two sets of three.',
@@ -278,7 +278,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any hole to fix a score or delete it.',
 			],
 			description:
-				'Free Golf card game score keeper. Score every hole, play 9 or 18, see who’s lowest and crown a champ. Works offline, nothing to sign up for.',
+				'Free Golf card game score keeper. Score every hole, play 9 or 18 and crown the lowest score. Works offline, no sign-up.',
 			empty: {
 				title: 'The course is open',
 				hint: 'Deal six cards each, flip two, and tee off on the first game.',
@@ -316,7 +316,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Players can join until every card is full. Tap any box to fix it.',
 			],
 			description:
-				'Free Yahtzee score keeper. A digital score card with bonuses added up for you, see who’s leading and crown a champ. Works offline, nothing to sign up for.',
+				'Free Yahtzee score keeper. A digital score card that adds up the bonuses for you and crowns a champ. Works offline.',
 			empty: {
 				title: 'The cup’s empty',
 				hint: 'Grab five dice and a cup, then start the first game. Thirteen turns, thirteen boxes.',
@@ -353,7 +353,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Everyone joins before the first peg. Undo the last move, or tap any move to fix it.',
 			],
 			description:
-				'Free cribbage score keeper and peg board. Peg every fifteen, pair and run, race to 121 and call out the skunks. Works offline, no sign-up.',
+				'Free cribbage score keeper and peg board. Peg fifteens, pairs and runs, race to 121, call the skunks. Works offline.',
 			empty: {
 				title: 'No pegs on the board',
 				hint: 'Shuffle up, cut for the first crib, and start the first game. First peg to 121 wins.',
@@ -390,7 +390,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any hand to fix it or delete it.',
 			],
 			description:
-				'Free Spades score keeper for two teams. Track bids, tricks, nil, blind nil and bags, race to 500 and crown the champs. Works offline, no sign up.',
+				'Free Spades score keeper for two teams. Track bids, tricks, nil and bags, race to 500, crown the champs. Works offline.',
 			empty: {
 				title: 'No one’s at the table',
 				hint: 'Grab a partner, sit across from each other, deal thirteen each and call your bids.',
@@ -428,7 +428,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any hand to fix it or delete it.',
 			],
 			description:
-				'Free Euchre score keeper for two teams. One tap per hand for makes, marches, loners and euchres, race to 10 and crown the champs. Works offline.',
+				'Free Euchre score keeper for two teams. One tap for makes, marches, loners and euchres, race to 10. Works offline.',
 			empty: {
 				title: 'Nobody’s called trump yet',
 				hint: 'Grab a partner, sit across from each other, deal five each and turn up the kitty.',
@@ -467,7 +467,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any hand to fix a score or delete it.',
 			],
 			description:
-				'Free Hearts score keeper. Score every hand, shoot the moon in one tap, play to 100 and crown the lowest score. Works offline, no sign-up.',
+				'Free Hearts score keeper. Score every hand, shoot the moon in one tap, play to 100, lowest wins. Works offline.',
 			empty: {
 				title: 'No hearts broken yet',
 				hint: 'Deal the whole deck, pass three cards left, and lead the two of clubs.',
@@ -508,7 +508,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any round to fix the pips or delete it.',
 			],
 			description:
-				'Free Mexican Train dominoes score keeper. Count the pips each round from double-12 to double-blank and crown the low score. Works offline, no sign-up.',
+				'Free Mexican Train dominoes score keeper. Count the pips from double-12 to double-blank, low score wins. Works offline.',
 			empty: {
 				title: 'The station’s empty',
 				hint: 'Shuffle the dominoes face down, draw your hands, and set the double-12 in the hub.',
@@ -546,7 +546,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Everyone joins before the first deal. Tap a round to fix it.',
 			],
 			description:
-				'Free Five Crowns score keeper. See each round’s wild card, score all 11 deals, play a shorter game and crown a winner. Works offline, no sign-up.',
+				'Free Five Crowns score keeper. See each round’s wild card, score all 11 deals and crown a winner. Works offline.',
 			empty: {
 				title: 'The crown’s up for grabs',
 				hint: 'Shuffle the deck, deal three cards each, and remember: 3s are wild.',
@@ -588,7 +588,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Play four as two teams, or two or three players on their own. Tap any hand to fix it or delete it.',
 			],
 			description:
-				'Free Canasta score keeper for partners, 2 or 3 players. Add up canastas, red threes and going out, see each opening meld, race to 5,000. Works offline.',
+				'Free Canasta score keeper for 2, 3 or 4 players. Canastas, red threes and going out added up, race to 5,000. Works offline.',
 			empty: {
 				title: 'The basket’s empty',
 				hint: 'Shuffle two decks with the jokers, deal eleven each, and start the first game.',

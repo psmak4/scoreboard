@@ -21,7 +21,7 @@ export const FARKLE_ABOUT: GameAbout = {
 		'Late arrivals can join until the final round. Tap any turn to fix it.',
 	],
 	description:
-		'Free Farkle score keeper. Bank points or Farkle each turn, race to 10,000 with a final round, and set your own house rules. Works offline, no sign-up.',
+		'Free Farkle score keeper. Bank points or Farkle each turn, race to 10,000, set your own house rules. Works offline.',
 	empty: {
 		title: 'Nobody’s rolled yet',
 		hint: 'Grab six dice and a cup, then start the first game. Ones and fives, don’t get greedy.',

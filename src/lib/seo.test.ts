@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { GAMES } from '@/lib/games'
-import { HOME_TITLE, gameDescription, titleForPath } from '@/lib/seo'
+import {
+	ABOUT_DESCRIPTION,
+	CONTACT_DESCRIPTION,
+	HOME_DESCRIPTION,
+	HOME_TITLE,
+	MAX_DESCRIPTION_LENGTH,
+	PRIVACY_DESCRIPTION,
+	gameDescription,
+	titleForPath,
+} from '@/lib/seo'
 
 describe('page titles', () => {
 	it('names the game on its landing page and its saved games', () => {
@@ -18,7 +27,20 @@ describe('page titles', () => {
 		for (const game of GAMES) {
 			const description = gameDescription(game)
 			expect(description.length, game.name).toBeGreaterThan(50)
-			expect(description.length, game.name).toBeLessThanOrEqual(200)
+			expect(description.length, game.name).toBeLessThanOrEqual(MAX_DESCRIPTION_LENGTH)
+		}
+	})
+
+	it('keeps every other page description short enough for link previews', () => {
+		const pages = {
+			home: HOME_DESCRIPTION,
+			about: ABOUT_DESCRIPTION,
+			privacy: PRIVACY_DESCRIPTION,
+			contact: CONTACT_DESCRIPTION,
+		}
+		for (const [page, description] of Object.entries(pages)) {
+			expect(description.length, page).toBeGreaterThan(50)
+			expect(description.length, page).toBeLessThanOrEqual(MAX_DESCRIPTION_LENGTH)
 		}
 	})
 })

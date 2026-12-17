@@ -12,22 +12,28 @@ export const SITE_NAME = 'Scoreboard'
  */
 export const SITE_URL = 'https://thescoreboard.games'
 
+/**
+ * Link previews (iMessage, Slack, Facebook and friends) cut descriptions off
+ * around 125 characters, so every page's description stays within this.
+ */
+export const MAX_DESCRIPTION_LENGTH = 125
+
 export const HOME_TITLE = 'Scoreboard: a free score keeper for card and dice games'
 
 export const HOME_DESCRIPTION =
-	'Keep score for Nertz, Phase 10, Golf, Yahtzee, Cribbage, Spades, Uno and more. Crown a winner, skip the pencil. Free, works offline, saved on your device.'
+	'Keep score for Nertz, Phase 10, Yahtzee, Cribbage, Spades, Uno and more. Crown a winner, skip the pencil. Free and offline.'
 
 export const ABOUT_TITLE = `About | ${SITE_NAME}`
 
 export const PLAYERS_TITLE = `Players and groups | ${SITE_NAME}`
 
 export const ABOUT_DESCRIPTION =
-	'Why Scoreboard exists, what makes it different (free, no account, works offline, saved on your device), every game it keeps score for, and how to install it.'
+	'Why Scoreboard exists: free, no account, works offline, saved on your device. Every game it scores and how to install it.'
 
 export const PRIVACY_TITLE = `Privacy & terms | ${SITE_NAME}`
 
 export const PRIVACY_DESCRIPTION =
-	'No account, no cookies, no ads, and your scores stay on your device. What Scoreboard counts anonymously, plus the plain-English privacy policy and terms of use.'
+	'No account, no cookies, no ads, and your scores stay on your device. What we count anonymously, in plain English.'
 
 export const CONTACT_TITLE = `Contact | ${SITE_NAME}`
 
