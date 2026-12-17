@@ -39,6 +39,9 @@ const asLiveSite = async (page: Page, context: BrowserContext, baseURL: string) 
 	await page.addInitScript(() => {
 		// Automated browsers are skipped on purpose; this one stands in for a person.
 		Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
+		// Headless Chrome also names itself in the client hints brands, which PostHog
+		// checks for bots too; leave them out, as Safari and Firefox do.
+		Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => undefined })
 	})
 	await context.route(`${LIVE}/**`, async (route) => {
 		const url = route.request().url().replace(LIVE, baseURL)
