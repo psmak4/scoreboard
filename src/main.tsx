@@ -2,6 +2,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from '@/App'
 import AppShell from '@/app-shell'
+import { startAnalytics } from '@/lib/analytics'
 import { listenForInstallPrompt } from '@/lib/install-prompt'
 import { prerenderState } from '@/lib/prerender'
 import { reloadOnStaleChunk } from '@/lib/reload-on-stale-chunk'
@@ -9,6 +10,7 @@ import './index.css'
 
 listenForInstallPrompt()
 reloadOnStaleChunk()
+startAnalytics()
 
 const container = document.getElementById('root')!
 const app = (

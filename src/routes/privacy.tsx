@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { PrivacyHeroArt } from '@/components/about/art'
 import PageHero from '@/components/about/page-hero'
-import { NETLIFY_PRIVACY_URL, POLICY_UPDATED } from '@/lib/links'
+import { NETLIFY_PRIVACY_URL, POLICY_UPDATED, POSTHOG_PRIVACY_URL } from '@/lib/links'
 
 type Point = { title: string; body: ReactNode }
 
@@ -13,10 +13,6 @@ const External = ({ href, children }: { href: string; children: ReactNode }) => 
 )
 
 const PRIVACY: Point[] = [
-	{
-		title: 'We don’t track you',
-		body: 'There’s no account, no analytics, no ads and no tracking cookies. Scoreboard doesn’t know who you are or how you use it.',
-	},
 	{
 		title: 'Your scores stay on your device',
 		body: 'Games, players, groups and settings are saved in your browser’s storage on this device. They never get sent to a server, so we can’t see them, and we can’t recover them either. They don’t sync between devices, and clearing your browser’s data for this site deletes them.',
@@ -29,6 +25,32 @@ const PRIVACY: Point[] = [
 				routine logs of requests (such as IP address, browser type and the page asked for)
 				to run and protect the service. We don’t use them to track anyone. See{' '}
 				<External href={NETLIFY_PRIVACY_URL}>Netlify’s privacy policy</External>.
+			</>
+		),
+	},
+	{
+		title: 'We count visits, not people',
+		body: (
+			<>
+				To learn which games people play and what to improve, Scoreboard sends anonymous
+				usage counts to PostHog: which pages get opened, when a game (by type, like Nertz)
+				is started or finished, how many players it had and how long it took, and when
+				someone taps Play again, shares a result, installs the app, sends the contact form
+				or uses the app offline. Along with that goes what any website sees: browser, device
+				type, screen size, the site you came from and a rough location worked out from your
+				IP address. Player names, scores and anything you type never go along.
+			</>
+		),
+	},
+	{
+		title: 'No cookies, no profile',
+		body: (
+			<>
+				The counting uses no cookies and saves no id on your device, so each visit starts
+				fresh and nothing ties it to the last one or to you. We don’t use it for ads, don’t
+				sell it and don’t combine it with anything else. If you use the app offline, the
+				counts wait on your device and go out when you’re back online. See{' '}
+				<External href={POSTHOG_PRIVACY_URL}>PostHog’s privacy policy</External>.
 			</>
 		),
 	},
@@ -54,7 +76,7 @@ const PRIVACY: Point[] = [
 	},
 	{
 		title: 'If this ever changes, this page changes first',
-		body: 'If Scoreboard ever adds something like analytics, this page will say so before it happens, with a new date at the top.',
+		body: 'If Scoreboard ever collects anything new, this page will say so before it happens, with a new date at the top.',
 	},
 ]
 
@@ -103,8 +125,8 @@ const PrivacyPage = () => (
 	<div className="space-y-8">
 		<PageHero
 			title="Privacy & terms"
-			tagline="The short version: we don’t track you, and your scores never leave your device."
-			facts={['No account', 'No analytics', 'No ads']}
+			tagline="The short version: no account, no ads, and your scores never leave your device."
+			facts={['No account', 'No cookies', 'No ads']}
 			color="var(--mint)"
 			Art={PrivacyHeroArt}
 		/>

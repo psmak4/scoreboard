@@ -11,6 +11,7 @@ import SaveWarning from '@/components/save-warning'
 import ScrollManager from '@/components/scroll-manager'
 import SiteFooter from '@/components/site-footer'
 import UpdatePrompt from '@/components/update-prompt'
+import { track } from '@/lib/analytics'
 import { GAMES } from '@/lib/games'
 import { rawGameData, savedDataForPath } from '@/lib/raw-game-data'
 import { titleForPath } from '@/lib/seo'
@@ -35,6 +36,7 @@ const RootLayout = () => {
 	// The build writes each page's title into its HTML; keep the tab in step as you move around.
 	useEffect(() => {
 		document.title = titleForPath(pathname, GAMES)
+		track('$pageview')
 	}, [pathname])
 
 	return (

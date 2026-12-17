@@ -2,6 +2,7 @@ import { CheckIcon, DownloadIcon, Share2Icon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { drawResultImage } from '@/components/game/result-image'
+import { gameFromPath, track } from '@/lib/analytics'
 import { GAMES } from '@/lib/games'
 import type { GameSummary } from '@/lib/game-summary'
 import { shareFileName, shareResult, shareText, shareTextWithLink } from '@/lib/share-result'
@@ -77,11 +78,13 @@ const ShareResult = ({ path, summary }: Props) => {
 	if (!entry || !result) return null
 
 	const hasShareSheet = typeof navigator.share === 'function'
+	const game = gameFromPath(path)
 
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText(shareTextWithLink(result))
 			setStatus('copied')
+			track('result_shared', { game, method: 'copy' })
 		} catch {
 			setStatus('failed')
 		}
@@ -97,7 +100,9 @@ const ShareResult = ({ path, summary }: Props) => {
 				await navigator.share({ title, text, url })
 			} else {
 				await copy()
+				return
 			}
+			track('result_shared', { game, method: 'share_sheet' })
 		} catch (error) {
 			// Closing the share sheet isn't a failure.
 			if (error instanceof DOMException && error.name === 'AbortError') return
@@ -116,7 +121,14 @@ const ShareResult = ({ path, summary }: Props) => {
 				{status === 'copied' ? 'Copied!' : hasShareSheet ? 'Share' : 'Copy result'}
 			</Button>
 			{!hasShareSheet && file && (
-				<Button size="lg" variant="outline" onClick={() => download(file)}>
+				<Button
+					size="lg"
+					variant="outline"
+					onClick={() => {
+						download(file)
+						track('result_shared', { game, method: 'save_image' })
+					}}
+				>
 					<DownloadIcon strokeWidth={3} aria-hidden="true" />
 					Save image
 				</Button>

@@ -13,6 +13,7 @@ import {
 	type ContactTopic,
 	type SendResult,
 } from '@/lib/contact'
+import { track } from '@/lib/analytics'
 import { useOnline } from '@/lib/online'
 import { cn } from '@/lib/utils'
 
@@ -87,6 +88,7 @@ const ContactPage = () => {
 		)
 		setStatus(result)
 		if (result === 'sent') {
+			track('contact_sent', { topic })
 			setGame('')
 			setMessage('')
 		}
