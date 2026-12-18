@@ -22,6 +22,7 @@ import { recentSavedGames } from '@/lib/game-history'
 import { summarizeAll } from '@/lib/saved-games'
 import type { GameEntry, GameView } from '@/lib/games'
 import { howToPlayPath } from '@/lib/how-to-play'
+import { scoreSheetPath } from '@/lib/score-sheet'
 import { joinNames } from '@/lib/player-colors'
 import { useRosterStore } from '@/stores/roster-store'
 
@@ -176,6 +177,7 @@ const GameLanding = <G extends BaseGame>({
 					color={color}
 					name={name}
 					howToPlayTo={game.howToPlay ? howToPlayPath(path) : undefined}
+					scoreSheetTo={game.scoreSheet ? scoreSheetPath(path) : undefined}
 				/>
 			</div>
 

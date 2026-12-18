@@ -1,4 +1,4 @@
-import { BookOpenIcon } from 'lucide-react'
+import { BookOpenIcon, PrinterIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
 import type { GameAbout } from '@/lib/games'
@@ -25,12 +25,15 @@ const RulesCard = ({
 	color,
 	name,
 	howToPlayTo,
+	scoreSheetTo,
 }: {
 	about: GameAbout
 	color: string
 	name: string
 	/** The game's full how-to-play guide, when it has one. */
 	howToPlayTo?: string
+	/** The game's printable score sheet, when it has one. */
+	scoreSheetTo?: string
 }) => (
 	<section className="pop space-y-4 rounded-3xl bg-card p-5" aria-labelledby="rules-heading">
 		<h2 id="rules-heading" className="text-3xl">
@@ -39,11 +42,25 @@ const RulesCard = ({
 		<RuleList rules={about.scoring} dot={color} />
 		<h3 className="pt-1 text-xl">House rules</h3>
 		<RuleList rules={about.houseRules} dot="var(--sun)" />
-		{howToPlayTo && (
-			<Link to={howToPlayTo} className={buttonVariants({ variant: 'outline' })}>
-				<BookOpenIcon strokeWidth={2.5} />
-				How to play {name}
-			</Link>
+		{(howToPlayTo || scoreSheetTo) && (
+			<div className="flex flex-wrap gap-3">
+				{howToPlayTo && (
+					<Link to={howToPlayTo} className={buttonVariants({ variant: 'outline' })}>
+						<BookOpenIcon strokeWidth={2.5} />
+						How to play {name}
+					</Link>
+				)}
+				{scoreSheetTo && (
+					<Link
+						to={scoreSheetTo}
+						aria-label={`Printable ${name} score sheet`}
+						className={buttonVariants({ variant: 'outline' })}
+					>
+						<PrinterIcon strokeWidth={2.5} />
+						Score sheet
+					</Link>
+				)}
+			</div>
 		)}
 	</section>
 )

@@ -1,4 +1,4 @@
-import { ArrowLeftIcon } from 'lucide-react'
+import { ArrowLeftIcon, PrinterIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { RuleList } from '@/components/game/landing/rules-card'
 import { buttonVariants } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import {
 	type HowToPlay,
 	type RulesSection,
 } from '@/lib/how-to-play'
+import { scoreSheetPath } from '@/lib/score-sheet'
 import { GAMES } from '@/lib/games'
 
 const linkClass =
@@ -186,9 +187,20 @@ const HowToPlayPage = ({ game, rules }: { game: GameEntry; rules: HowToPlay }) =
 					and crowns the winner. Free, offline, nothing to sign up for.
 				</p>
 				{about && <RuleList rules={about.houseRules} dot={color} />}
-				<Link to={path} className={buttonVariants({ size: 'lg' })}>
-					Keep score for {name}
-				</Link>
+				<div className="flex flex-wrap gap-3">
+					<Link to={path} className={buttonVariants({ size: 'lg' })}>
+						Keep score for {name}
+					</Link>
+					{game.scoreSheet && (
+						<Link
+							to={scoreSheetPath(path)}
+							className={buttonVariants({ size: 'lg', variant: 'outline' })}
+						>
+							<PrinterIcon strokeWidth={2.5} />
+							Print a score sheet
+						</Link>
+					)}
+				</div>
 			</section>
 
 			{others.length > 0 && (

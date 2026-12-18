@@ -8,6 +8,7 @@ import {
 	HOW_TO_PLAY_DESCRIPTION,
 	MAX_DESCRIPTION_LENGTH,
 	PRIVACY_DESCRIPTION,
+	SCORE_SHEETS_DESCRIPTION,
 	gameDescription,
 	titleForPath,
 } from '@/lib/seo'
@@ -39,6 +40,7 @@ describe('page titles', () => {
 			privacy: PRIVACY_DESCRIPTION,
 			contact: CONTACT_DESCRIPTION,
 			howToPlay: HOW_TO_PLAY_DESCRIPTION,
+			scoreSheets: SCORE_SHEETS_DESCRIPTION,
 		}
 		for (const [page, description] of Object.entries(pages)) {
 			expect(description.length, page).toBeGreaterThan(50)

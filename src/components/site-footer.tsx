@@ -4,6 +4,7 @@ import { APP_VERSION } from '@/lib/build-info'
 import { GAME_CATEGORIES, GAMES } from '@/lib/games'
 import { SUGGEST_GAME_PATH } from '@/lib/contact'
 import { HOW_TO_PLAY_INDEX_PATH } from '@/lib/how-to-play'
+import { SCORE_SHEETS_INDEX_PATH } from '@/lib/score-sheet'
 import { cn } from '@/lib/utils'
 import ThemeToggle from '@/components/theme-toggle'
 
@@ -45,7 +46,7 @@ const GameLinks = ({ category }: { category: (typeof GAME_CATEGORIES)[number]['i
 const SiteFooter = () => {
 	const [cards, ...rest] = GAME_CATEGORIES
 	return (
-		<footer className="mt-6 border-t-3 border-ink bg-card">
+		<footer className="mt-6 border-t-3 border-ink bg-card print:hidden">
 			<div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
 				<div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
 					<div className="col-span-2 sm:col-span-4">
@@ -83,6 +84,11 @@ const SiteFooter = () => {
 							<li>
 								<Link to={HOW_TO_PLAY_INDEX_PATH} className={linkClass}>
 									How to play
+								</Link>
+							</li>
+							<li>
+								<Link to={SCORE_SHEETS_INDEX_PATH} className={linkClass}>
+									Printable score sheets
 								</Link>
 							</li>
 							<li>

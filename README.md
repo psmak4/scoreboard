@@ -120,7 +120,13 @@ tomato "S" tile in `favicon.svg`.
    point the registry entry's `howToPlay` at it (round games: `ROUND_GAME_HOW_TO_PLAY`). That adds
    `/<game>/how-to-play`, its prerendered HTML, sharing image and sitemap entry, the "How to play"
    button on the rules card, the in-game "Rules" link and a tile on `/how-to-play`.
-7. **Saved players:** seat players with `newPlayer(seat, ...)` and rematch/group tables with
+7. **Score sheet (every game gets one):** add `src/components/<game>/score-sheet.ts` exporting a
+   `ScoreSheet` (see `src/lib/score-sheet.ts`: columns, rows, short scoring reminders) and point
+   the registry entry's `scoreSheet` at it (round games: `ROUND_GAME_SCORE_SHEET`). That adds the
+   printable `/<game>/score-sheet` page with its QR code, its prerendered HTML, sharing image and
+   sitemap entry, the "Score sheet" button on the rules card and a tile on `/score-sheets`.
+   `score-sheet.test.ts` checks it fits one page.
+8. **Saved players:** seat players with `newPlayer(seat, ...)` and rematch/group tables with
    `seatTable`, keep the optional `profileId` on the game's player type, and pass it through
    `summarizeGame` (use `profileField`) so the Hall of fame follows saved players across games.
    Give the registry entry `seats` if the game has player-count rules, so "Start with a group"

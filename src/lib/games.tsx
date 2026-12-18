@@ -33,6 +33,7 @@ import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import { savedGames, type SavedGames } from '@/lib/saved-games'
 import type { GameSeats } from '@/lib/seats'
 import type { HowToPlay } from '@/lib/how-to-play'
+import type { ScoreSheet } from '@/lib/score-sheet'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { summarizeGame as summarizeCanasta, useCanastaStore } from '@/stores/canasta-store'
 import { summarizeGame as summarizeCribbage, useCribbageStore } from '@/stores/cribbage-store'
@@ -139,6 +140,8 @@ export type GameEntry = {
 	 * only Wild Card (any game at all) doesn't.
 	 */
 	howToPlay?: () => Promise<HowToPlay>
+	/** Loads its printable score sheet for /<game>/score-sheet. Every game has one. */
+	scoreSheet?: () => Promise<ScoreSheet>
 	/**
 	 * Its landing page at `path`, and with `view="history"` every saved game at
 	 * `${path}/games`. Given its own entry. Loaded only when someone opens it.
@@ -150,6 +153,9 @@ export type GameEntry = {
 
 /** A game's how-to-play guide, from its module's default export. Loaded only when its page opens. */
 const guide = async (module: Promise<{ default: HowToPlay }>) => (await module).default
+
+/** A game's printable score sheet, from its module's default export. Loaded only when its page opens. */
+const sheetOf = async (module: Promise<{ default: ScoreSheet }>) => (await module).default
 
 /** Landing page content for the round games, by key. A game left out gets the plain list. */
 const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
@@ -167,6 +173,15 @@ const ROUND_GAME_HOW_TO_PLAY: Record<RoundGameKey, () => Promise<HowToPlay>> = {
 	gin: () => guide(import('@/components/gin/how-to-play')),
 	rummikub: () => guide(import('@/components/rummikub/how-to-play')),
 	skipbo: () => guide(import('@/components/skipbo/how-to-play')),
+}
+
+/** The printable score sheets for the round games, by key. */
+const ROUND_GAME_SCORE_SHEET: Record<RoundGameKey, () => Promise<ScoreSheet>> = {
+	uno: () => sheetOf(import('@/components/uno/score-sheet')),
+	rummy: () => sheetOf(import('@/components/rummy/score-sheet')),
+	gin: () => sheetOf(import('@/components/gin/score-sheet')),
+	rummikub: () => sheetOf(import('@/components/rummikub/score-sheet')),
+	skipbo: () => sheetOf(import('@/components/skipbo/score-sheet')),
 }
 
 /** Category and search aliases for the round games, by key. */
@@ -193,6 +208,7 @@ const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 		saved: savedGames(useStore, (game) => summarizeRoundGame(config, game)),
 		about,
 		howToPlay: ROUND_GAME_HOW_TO_PLAY[config.key],
+		scoreSheet: ROUND_GAME_SCORE_SHEET[config.key],
 		List: lazy(async () => {
 			const { default: RoundGameList } = await import('@/routes/round-game/list')
 			return {
@@ -238,6 +254,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/nertz/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/nertz/score-sheet')),
 		storageKey: useNertzStore.persist.getOptions().name!,
 		saved: savedGames(useNertzStore, summarizeNertz),
 		List: lazy(() => import('@/routes/nertz/list')),
@@ -276,6 +293,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/phase10/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/phase10/score-sheet')),
 		storageKey: usePhase10Store.persist.getOptions().name!,
 		saved: savedGames(usePhase10Store, summarizePhase10),
 		List: lazy(() => import('@/routes/phase10/list')),
@@ -316,6 +334,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/golf/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/golf/score-sheet')),
 		storageKey: useGolfStore.persist.getOptions().name!,
 		saved: savedGames(useGolfStore, summarizeGolf),
 		List: lazy(() => import('@/routes/golf/list')),
@@ -355,6 +374,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/yahtzee/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/yahtzee/score-sheet')),
 		storageKey: useYahtzeeStore.persist.getOptions().name!,
 		saved: savedGames(useYahtzeeStore, summarizeYahtzee),
 		List: lazy(() => import('@/routes/yahtzee/list')),
@@ -393,6 +413,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/cribbage/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/cribbage/score-sheet')),
 		storageKey: useCribbageStore.persist.getOptions().name!,
 		saved: savedGames(useCribbageStore, summarizeCribbage),
 		List: lazy(() => import('@/routes/cribbage/list')),
@@ -431,6 +452,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/spades/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/spades/score-sheet')),
 		storageKey: useSpadesStore.persist.getOptions().name!,
 		saved: savedGames(useSpadesStore, summarizeSpades),
 		List: lazy(() => import('@/routes/spades/list')),
@@ -470,6 +492,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/euchre/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/euchre/score-sheet')),
 		storageKey: useEuchreStore.persist.getOptions().name!,
 		saved: savedGames(useEuchreStore, summarizeEuchre),
 		List: lazy(() => import('@/routes/euchre/list')),
@@ -510,6 +533,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/hearts/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/hearts/score-sheet')),
 		storageKey: useHeartsStore.persist.getOptions().name!,
 		saved: savedGames(useHeartsStore, summarizeHearts),
 		List: lazy(() => import('@/routes/hearts/list')),
@@ -552,6 +576,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/mexican-train/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/mexican-train/score-sheet')),
 		storageKey: useMexicanTrainStore.persist.getOptions().name!,
 		saved: savedGames(useMexicanTrainStore, summarizeMexicanTrain),
 		List: lazy(() => import('@/routes/mexican-train/list')),
@@ -591,6 +616,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/five-crowns/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/five-crowns/score-sheet')),
 		storageKey: useFiveCrownsStore.persist.getOptions().name!,
 		saved: savedGames(useFiveCrownsStore, summarizeFiveCrowns),
 		List: lazy(() => import('@/routes/five-crowns/list')),
@@ -634,6 +660,7 @@ export const GAMES: readonly GameEntry[] = [
 			},
 		},
 		howToPlay: () => guide(import('@/components/canasta/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/canasta/score-sheet')),
 		storageKey: useCanastaStore.persist.getOptions().name!,
 		saved: savedGames(useCanastaStore, summarizeCanasta),
 		List: lazy(() => import('@/routes/canasta/list')),
@@ -650,6 +677,7 @@ export const GAMES: readonly GameEntry[] = [
 		Art: FarkleArt,
 		about: FARKLE_ABOUT,
 		howToPlay: () => guide(import('@/components/farkle/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/farkle/score-sheet')),
 		storageKey: useFarkleStore.persist.getOptions().name!,
 		saved: savedGames(useFarkleStore, summarizeFarkle),
 		List: lazy(() => import('@/routes/farkle/list')),
@@ -675,6 +703,7 @@ export const GAMES: readonly GameEntry[] = [
 		blurb: 'A blank score pad for any game. Score each round, pick high or low wins.',
 		Art: WildCardArt,
 		about: WILD_CARD_ABOUT,
+		scoreSheet: () => sheetOf(import('@/components/wild-card/score-sheet')),
 		storageKey: useWildCardStore.persist.getOptions().name!,
 		saved: savedGames(useWildCardStore, summarizeWildCard),
 		List: lazy(() => import('@/routes/wild-card/list')),

@@ -35,12 +35,12 @@ const PRIVACY: Point[] = [
 				To learn which games people play and what to improve, Scoreboard sends anonymous
 				usage counts to PostHog: which pages get opened, when a game (by type, like Nertz)
 				is started or finished, how many players it had and how long it took, and when
-				someone taps Play again, shares a result, installs the app, sends the contact form
-				or uses the app offline. Along with that goes what any website sees: browser, device
-				type, screen size, the site you came from and a rough location worked out from your
-				IP address. If the app crashes, it also sends the error and where in the code it
-				happened, so we can fix it. Player names, scores and anything you type never go
-				along.
+				someone taps Play again, shares a result, prints a score sheet or scans one’s QR
+				code, installs the app, sends the contact form or uses the app offline. Along with
+				that goes what any website sees: browser, device type, screen size, the site you
+				came from and a rough location worked out from your IP address. If the app crashes,
+				it also sends the error and where in the code it happened, so we can fix it. Player
+				names, scores and anything you type never go along.
 			</>
 		),
 	},

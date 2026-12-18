@@ -318,3 +318,25 @@ html[data-prerender='hold'] main {
 		visibility: visible;
 	}
 }
+
+/*
+ * Printing (the score sheets, see src/routes/score-sheet.tsx): white paper,
+ * small margins so a sheet fits one Letter or A4 page, and the sheet at full
+ * width whatever the preview was scaled to on screen. Everything else on the
+ * page is marked print:hidden.
+ */
+@page {
+	margin: 0.4in;
+}
+
+@media print {
+	html,
+	body {
+		background: #fff !important;
+	}
+
+	.score-sheet-paper {
+		zoom: 1 !important;
+		width: 100% !important;
+	}
+}

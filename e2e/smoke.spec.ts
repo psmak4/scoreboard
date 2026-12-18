@@ -31,7 +31,15 @@ test('finds every game', () => {
 	expect(GAME_PATHS).toContain('/nertz')
 })
 
-for (const path of ['/', '/about', '/players', '/privacy', '/contact', '/how-to-play']) {
+for (const path of [
+	'/',
+	'/about',
+	'/players',
+	'/privacy',
+	'/contact',
+	'/how-to-play',
+	'/score-sheets',
+]) {
 	test(`${path} loads`, async ({ page }) => {
 		const errors = watchForErrors(page)
 		await open(page, path)
@@ -104,3 +112,59 @@ for (const path of HOW_TO_PLAY_PATHS) {
 		expect(errors).toEqual([])
 	})
 }
+
+/** Every game's printable score sheet, from the built _redirects. */
+const SCORE_SHEET_PATHS = readFileSync(new URL('../dist/_redirects', import.meta.url), 'utf8')
+	.split('\n')
+	.map((line) => line.trim().split(/\s+/)[0] ?? '')
+	.filter((from) => /^\/[a-z0-9-]+\/score-sheet$/.test(from))
+
+test('every game has a printable score sheet', () => {
+	expect(SCORE_SHEET_PATHS.length).toBe(GAME_PATHS.length)
+})
+
+for (const path of SCORE_SHEET_PATHS) {
+	test(`${path} loads, prints only the sheet, and links to the score keeper`, async ({
+		page,
+	}) => {
+		const errors = watchForErrors(page)
+		await open(page, path)
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(/ score sheet$/)
+		const sheet = page.getByRole('article', { name: / score sheet$/ })
+		await expect(sheet).toBeVisible()
+		await expect(sheet.getByRole('img', { name: /^QR code/ })).toBeVisible()
+		await noErrorScreen(page)
+
+		// More players, more columns (games with a fixed table have no picker).
+		const picker = page.getByRole('radiogroup', { name: 'Players' })
+		if (await picker.isVisible()) {
+			const before = await sheet.locator('thead tr').first().locator('th').count()
+			await picker.getByRole('radio').last().click()
+			const after = await sheet.locator('thead tr').first().locator('th').count()
+			expect(after).toBeGreaterThanOrEqual(before)
+		}
+
+		// On paper: the sheet alone, nothing else from the page.
+		await page.emulateMedia({ media: 'print' })
+		await expect(sheet).toBeVisible()
+		await expect(page.getByRole('button', { name: /Print/ })).toBeHidden()
+		await expect(page.getByRole('contentinfo')).toBeHidden()
+		await page.emulateMedia({ media: 'screen' })
+
+		const gamePath = path.replace('/score-sheet', '')
+		await page.getByRole('link', { name: /^Keep score for / }).click()
+		await expect(page).toHaveURL(new RegExp(`${gamePath}$`))
+		await page
+			.getByRole('link', { name: /score sheet$/ })
+			.first()
+			.click()
+		await expect(page).toHaveURL(new RegExp(`${path}$`))
+		expect(errors).toEqual([])
+	})
+}
+
+test('a QR code scan opens the game and tidies the address', async ({ page }) => {
+	await open(page, '/yahtzee?utm_source=score-sheet')
+	await expect(page).toHaveURL(/\/yahtzee$/)
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
