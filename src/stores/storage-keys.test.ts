@@ -15,6 +15,7 @@ import { roundGameStore } from '@/stores/round-game-store'
 import { useWildCardStore } from '@/stores/wild-card-store'
 import { useRosterStore } from '@/stores/roster-store'
 import { useSettingsStore } from '@/stores/settings-store'
+import { useSkullKingStore } from '@/stores/skull-king-store'
 import { useSpadesStore } from '@/stores/spades-store'
 import { useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -38,6 +39,7 @@ describe('saved-game storage', () => {
 			useFiveCrownsStore,
 			useCanastaStore,
 			useFarkleStore,
+			useSkullKingStore,
 			useWildCardStore,
 			useRosterStore,
 			useSettingsStore,
@@ -65,6 +67,7 @@ describe('saved-game storage', () => {
 			'scoreboard-five-crowns-games v1',
 			'scoreboard-canasta-games v1',
 			'scoreboard-farkle-games v1',
+			'scoreboard-skull-king-games v1',
 			'scoreboard-wild-card-games v1',
 			'scoreboard-roster v1',
 			'scoreboard-settings v1',
