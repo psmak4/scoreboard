@@ -139,7 +139,7 @@ const QwixxDetails = () => {
 					<Confetti />
 					<div
 						role="status"
-						className="animate-drop-in pop flex items-center gap-4 rounded-3xl bg-grape p-5 shadow-[6px_6px_0_var(--ink)]"
+						className="animate-drop-in pop flex items-center gap-4 rounded-3xl bg-tangerine p-5 shadow-[6px_6px_0_var(--ink)]"
 					>
 						<span className="grid size-16 shrink-0 place-items-center rounded-2xl border-3 border-ink bg-sun">
 							<TrophyIcon className="size-9" />

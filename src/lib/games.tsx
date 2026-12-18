@@ -691,7 +691,7 @@ export const GAMES: readonly GameEntry[] = [
 		category: 'dice',
 		aliases: ['Quixx', 'Qwix', 'Roll and write'],
 		name: 'Qwixx',
-		color: 'var(--grape)',
+		color: 'var(--tangerine)',
 		blurb: 'Cross off numbers in four colored rows and lock them up. Highest score wins.',
 		seats: { min: 2, max: 5 },
 		Art: QwixxArt,
