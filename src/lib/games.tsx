@@ -10,6 +10,8 @@ import {
 import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
 import { FARKLE_ABOUT } from '@/components/farkle/about'
+import { SKYJO_ABOUT } from '@/components/skyjo/about'
+import { SkyjoCardArt } from '@/components/skyjo/hero-art'
 import { FarkleArt } from '@/components/farkle/hero-art'
 import { CanastaBasketArt, CanastaHeroArt } from '@/components/canasta/hero-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
@@ -53,6 +55,7 @@ import { summarizeGame as summarizeNertz, useNertzStore } from '@/stores/nertz-s
 import { summarizeGame as summarizePhase10, usePhase10Store } from '@/stores/phase10-store'
 import { roundGameStore, summarizeGame as summarizeRoundGame } from '@/stores/round-game-store'
 import { summarizeGame as summarizeWildCard, useWildCardStore } from '@/stores/wild-card-store'
+import { summarizeGame as summarizeSkyjo, useSkyjoStore } from '@/stores/skyjo-store'
 import { summarizeGame as summarizeSpades, useSpadesStore } from '@/stores/spades-store'
 import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -682,6 +685,24 @@ export const GAMES: readonly GameEntry[] = [
 		saved: savedGames(useFarkleStore, summarizeFarkle),
 		List: lazy(() => import('@/routes/farkle/list')),
 		Details: lazy(() => import('@/routes/farkle/details')),
+	},
+	{
+		path: '/skyjo',
+		category: 'cards',
+		aliases: ['Sky-Jo', 'Skyjo Action', 'Skio'],
+		lowWins: true,
+		name: 'Skyjo',
+		color: 'var(--sky)',
+		blurb: 'Flip and swap a grid of 12 cards and clear matching columns. Lowest score wins.',
+		seats: { min: 2, max: 8 },
+		Art: SkyjoCardArt,
+		about: SKYJO_ABOUT,
+		howToPlay: () => guide(import('@/components/skyjo/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/skyjo/score-sheet')),
+		storageKey: useSkyjoStore.persist.getOptions().name!,
+		saved: savedGames(useSkyjoStore, summarizeSkyjo),
+		List: lazy(() => import('@/routes/skyjo/list')),
+		Details: lazy(() => import('@/routes/skyjo/details')),
 	},
 	{
 		path: '/wild-card',
