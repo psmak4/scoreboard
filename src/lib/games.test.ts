@@ -11,6 +11,7 @@ describe('game registry', () => {
 			'Cribbage /cribbage',
 			'Spades /spades',
 			'Euchre /euchre',
+			'Rook /rook',
 			'Hearts /hearts',
 			'Uno /uno',
 			'Rummy /rummy',
