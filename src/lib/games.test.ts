@@ -22,6 +22,7 @@ describe('game registry', () => {
 			'Five Crowns /five-crowns',
 			'Canasta /canasta',
 			'Farkle /farkle',
+			'Skyjo /skyjo',
 			'Wild Card /wild-card',
 		])
 	})
