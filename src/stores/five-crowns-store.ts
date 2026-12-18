@@ -8,6 +8,7 @@ import {
 	type Seat,
 } from '@/lib/game-store'
 import { type GameSummary, oldestFirst } from '@/lib/game-summary'
+import type { CardDeck } from '@/lib/card-count'
 
 export type FiveCrownsPlayer = {
 	id: string
@@ -73,6 +74,39 @@ export const FULL_GAME: RoundSetup = { firstCards: MIN_CARDS, lastCards: MAX_CAR
 /** "3" to "10", then "J", "Q", "K". */
 export const rankLabel = (cards: number) =>
 	cards === 11 ? 'J' : cards === 12 ? 'Q' : cards === 13 ? 'K' : String(cards)
+
+const RANK_NAMES: Record<number, string> = { 11: 'Jack', 12: 'Queen', 13: 'King' }
+
+/**
+ * The cards for tapping out a hand in a round dealing `cards` cards: 3 to K at
+ * face value (J 11, Q 12, K 13), ten of each across the five suits, except this
+ * round's wild rank is 20; and six jokers at 50. Nobody holds more than they
+ * were dealt.
+ */
+export const fiveCrownsDeck = (cards: number): CardDeck => ({
+	kinds: [
+		...Array.from({ length: MAX_CARDS - LOWEST_CARD + 1 }, (_, i) => {
+			const rank = LOWEST_CARD + i
+			const wild = rank === cards
+			return {
+				id: String(rank),
+				label: rankLabel(rank),
+				name: RANK_NAMES[rank] ?? String(rank),
+				points: wild ? WILD_POINTS : rank,
+				copies: 10,
+				...(wild ? { highlight: true, tag: 'wild' } : {}),
+			}
+		}),
+		{
+			id: 'joker',
+			label: 'Joker',
+			points: JOKER_POINTS,
+			copies: JOKERS_IN_DECK,
+			highlight: true,
+		},
+	],
+	maxCards: cards,
+})
 
 /** "3s" to "10s", then "Jacks", "Queens", "Kings". */
 export const wildName = (cards: number) =>

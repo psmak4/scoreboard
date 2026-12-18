@@ -12,6 +12,8 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { CardPicker, TapCardsToggle } from '@/components/game/card-picker'
+import { cardTotal, poolCounts, type CardCounts } from '@/lib/card-count'
 import { playerColor } from '@/lib/player-colors'
 import { scoreRound, type RoundEntry, type RoundGameConfig } from '@/lib/round-games'
 import { cn, parseNumberInput } from '@/lib/utils'
@@ -56,6 +58,8 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 	const [winnerId, setWinnerId] = useState<string>('')
 	const [values, setValues] = useState<Record<string, string>>({})
 	const [doubled, setDoubled] = useState<boolean>(false)
+	/** Cards tapped into each hand, by player id; missing or null while typed. */
+	const [tapped, setTapped] = useState<Record<string, CardCounts | null>>({})
 	const [error, setError] = useState<string>('')
 	const [confirmDelete, setConfirmDelete] = useState<boolean>(false)
 
@@ -72,6 +76,7 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 			),
 		)
 		setDoubled(existing?.doubled ?? false)
+		setTapped({})
 		setError('')
 		setConfirmDelete(false)
 	}
@@ -84,6 +89,20 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 		if (config.entry === 'tally') return false
 		return true
 	})
+
+	const deck = config.cards
+	// Only the hands still being scored share the deck; the winner's went out.
+	const pool = poolCounts(inputPlayers.map((p) => tapped[p.id]))
+
+	const setValue = (playerId: string, value: string) => {
+		setValues((prev) => ({ ...prev, [playerId]: value }))
+		setError('')
+	}
+
+	const setCards = (playerId: string, counts: CardCounts | null) => {
+		setTapped((prev) => ({ ...prev, [playerId]: counts }))
+		if (counts && deck) setValue(playerId, String(cardTotal(deck, counts)))
+	}
 
 	const parseEntry = (): RoundEntry | string => {
 		if (!winnerId) return `${winnerQuestion.replace('?', '.').replace('Who', 'Pick who')}`
@@ -186,7 +205,7 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 					)
 				}
 			/>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
 				<form onSubmit={handleFormSubmit} className="grid gap-5">
 					<DialogHeader>
 						<DialogTitle>
@@ -243,27 +262,56 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 											· {fieldLabel(player.id)}
 										</span>
 									</Label>
-									<Input
-										id={`points-${player.id}`}
-										name={`points-${player.id}`}
-										type="number"
-										inputMode="numeric"
-										min={0}
-										max={config.maxPoints}
-										step={1}
-										autoComplete="off"
-										placeholder={
-											config.entry === 'zero-sum' && player.id === winnerId
-												? '0'
-												: undefined
-										}
-										value={values[player.id] ?? ''}
-										onChange={(e) => {
-											const value = e.target.value
-											setValues((prev) => ({ ...prev, [player.id]: value }))
-											setError('')
-										}}
-									/>
+									<div className="flex gap-2">
+										{tapped[player.id] ? (
+											<output
+												id={`points-${player.id}`}
+												className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-white px-3 font-heading text-2xl tabular-nums"
+											>
+												{values[player.id]}
+											</output>
+										) : (
+											<Input
+												id={`points-${player.id}`}
+												name={`points-${player.id}`}
+												type="number"
+												inputMode="numeric"
+												min={0}
+												max={config.maxPoints}
+												step={1}
+												autoComplete="off"
+												className="min-w-0 flex-1"
+												placeholder={
+													config.entry === 'zero-sum' &&
+													player.id === winnerId
+														? '0'
+														: undefined
+												}
+												value={values[player.id] ?? ''}
+												onChange={(e) =>
+													setValue(player.id, e.target.value)
+												}
+											/>
+										)}
+										{deck && (
+											<TapCardsToggle
+												pressed={Boolean(tapped[player.id])}
+												label={`${player.name}’s hand`}
+												onPressedChange={(on) =>
+													setCards(player.id, on ? {} : null)
+												}
+											/>
+										)}
+									</div>
+									{deck && tapped[player.id] && (
+										<CardPicker
+											deck={deck}
+											counts={tapped[player.id] ?? {}}
+											pool={pool}
+											label={`${player.name}’s hand`}
+											onChange={(counts) => setCards(player.id, counts)}
+										/>
+									)}
 								</Field>
 							))}
 						</FieldGroup>

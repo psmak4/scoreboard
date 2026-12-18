@@ -12,6 +12,8 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { CardPicker, TapCardsToggle } from '@/components/game/card-picker'
+import { cardTotal, poolCounts, type CardCounts } from '@/lib/card-count'
 import { playerColor } from '@/lib/player-colors'
 import { cn } from '@/lib/utils'
 import {
@@ -19,6 +21,7 @@ import {
 	currentPhase,
 	deleteRound,
 	editRound,
+	PHASE10_DECK,
 	PHASES,
 	type Phase10Game,
 	type Phase10Result,
@@ -31,6 +34,8 @@ type Row = {
 	completed: boolean
 	/** Whether the user has set `completed` themselves, so typing 0 doesn't override it. */
 	touched: boolean
+	/** The cards tapped into the hand, or null while points are typed. */
+	cards: CardCounts | null
 }
 
 type Params = {
@@ -61,6 +66,7 @@ const RoundDialog = ({ game, round, className }: Params) => {
 					points: saved ? String(saved.points) : '',
 					completed: saved?.completed ?? false,
 					touched: isEdit,
+					cards: null,
 				}
 			}),
 		)
@@ -71,15 +77,25 @@ const RoundDialog = ({ game, round, className }: Params) => {
 	const updateRow = (index: number, change: (row: Row) => Row) =>
 		setRows((prev) => prev.map((row, i) => (i === index ? change(row) : row)))
 
-	const handlePointsChange = (index: number) => (e: ChangeEvent<HTMLInputElement>) => {
-		const points = e.target.value
+	const setPoints = (index: number, points: string, cards: CardCounts | null) =>
 		// Only the player who went out ends with 0, and you can't go out without making your phase.
 		updateRow(index, (row) => ({
 			...row,
 			points,
+			cards,
 			completed: row.touched ? row.completed : points.trim() === '0',
 		}))
+
+	const handlePointsChange = (index: number) => (e: ChangeEvent<HTMLInputElement>) =>
+		setPoints(index, e.target.value, null)
+
+	const setCards = (index: number, cards: CardCounts | null) => {
+		if (cards) setPoints(index, String(cardTotal(PHASE10_DECK, cards)), cards)
+		else updateRow(index, (row) => ({ ...row, cards: null }))
+		setError('')
 	}
+
+	const pool = poolCounts(rows.map((row) => row.cards))
 
 	const handleCompletedToggle = (index: number) => () =>
 		updateRow(index, (row) => ({ ...row, completed: !row.completed, touched: true }))
@@ -154,7 +170,7 @@ const RoundDialog = ({ game, round, className }: Params) => {
 					)
 				}
 			/>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
 				<form onSubmit={handleFormSubmit} className="grid gap-5">
 					<DialogHeader>
 						<DialogTitle>
@@ -163,7 +179,7 @@ const RoundDialog = ({ game, round, className }: Params) => {
 						<DialogDescription>
 							{isEdit
 								? 'Fix points or phases. Leave points blank if that player sat this round out.'
-								: 'Points left in hand: 5 per 1–9, 10 per 10–12, 15 per Skip, 25 per Wild. Whoever went out gets 0.'}
+								: 'Points left in hand: 5 per 1–9, 10 per 10–12, 15 per Skip, 25 per Wild, or tap the cards. Whoever went out gets 0.'}
 						</DialogDescription>
 					</DialogHeader>
 					<FieldGroup>
@@ -189,19 +205,36 @@ const RoundDialog = ({ game, round, className }: Params) => {
 										</span>
 									</Label>
 									<div className="flex gap-2">
-										<Input
-											id={`points-${index}`}
-											name={`points-${index}`}
-											type="number"
-											inputMode="numeric"
-											step={5}
-											min={0}
-											placeholder="Points"
-											autoComplete="off"
-											autoFocus={!isEdit && index === 0}
-											className="min-w-0 flex-1"
-											value={row.points}
-											onChange={handlePointsChange(index)}
+										{row.cards ? (
+											<output
+												id={`points-${index}`}
+												className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-white px-3 font-heading text-2xl tabular-nums"
+											>
+												{row.points}
+											</output>
+										) : (
+											<Input
+												id={`points-${index}`}
+												name={`points-${index}`}
+												type="number"
+												inputMode="numeric"
+												step={5}
+												min={0}
+												placeholder="Points"
+												autoComplete="off"
+												autoFocus={!isEdit && index === 0}
+												className="min-w-0 flex-1"
+												value={row.points}
+												onChange={handlePointsChange(index)}
+											/>
+										)}
+										<TapCardsToggle
+											compact="phone"
+											pressed={Boolean(row.cards)}
+											label={`${player.name}’s hand`}
+											onPressedChange={(on) =>
+												setCards(index, on ? {} : null)
+											}
 										/>
 										<button
 											type="button"
@@ -229,6 +262,15 @@ const RoundDialog = ({ game, round, className }: Params) => {
 											Made phase {phase}
 										</button>
 									</div>
+									{row.cards && (
+										<CardPicker
+											deck={PHASE10_DECK}
+											counts={row.cards}
+											pool={pool}
+											label={`${player.name}’s hand`}
+											onChange={(cards) => setCards(index, cards)}
+										/>
+									)}
 								</Field>
 							)
 						})}

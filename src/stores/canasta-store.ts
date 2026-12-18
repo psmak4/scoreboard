@@ -3,6 +3,7 @@ import { createGameStore, gameTimes, profileField, type Seat } from '@/lib/game-
 import { type GameSummary, newestFirst } from '@/lib/game-summary'
 import { withCurrentName } from '@/lib/current-names'
 import { partnershipProfileField } from '@/lib/teams'
+import type { CardDeck } from '@/lib/card-count'
 import { findProfileByName, useRosterStore } from '@/stores/roster-store'
 
 /**
@@ -82,6 +83,35 @@ export const MAX_TARGET_SCORE = 20000
 export const DECK_POINTS = 1180
 /** 100 cards can go into canastas (not the threes), so 14 canastas at most. */
 export const MAX_CANASTAS = 14
+
+const RANK_NAMES: Record<string, string> = { A: 'Ace', K: 'King', Q: 'Queen', J: 'Jack' }
+
+/**
+ * The two-deck pack for tapping out melded cards or what's left in hand, as in
+ * `DECK_POINTS`. Red threes aren't here: they're bonuses, counted on their own.
+ */
+export const CANASTA_DECK: CardDeck = {
+	kinds: [
+		{ id: 'joker', label: 'Joker', points: 50, copies: 4, highlight: true },
+		{ id: '2', label: '2', points: 20, copies: 8, highlight: true, tag: 'wild' },
+		...['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4'].map((rank) => ({
+			id: rank,
+			label: rank,
+			name: RANK_NAMES[rank] ?? rank,
+			points: rank === 'A' ? 20 : ['K', 'Q', 'J', '10', '9', '8'].includes(rank) ? 10 : 5,
+			copies: 8,
+		})),
+		{
+			id: 'black3',
+			label: '3',
+			name: 'black 3',
+			plural: 'black 3s',
+			points: 5,
+			copies: 4,
+			tag: 'black',
+		},
+	],
+}
 export const RED_THREES_IN_DECK = 4
 
 export const NATURAL_CANASTA = 500

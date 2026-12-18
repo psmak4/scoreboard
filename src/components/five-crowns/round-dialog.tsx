@@ -12,12 +12,15 @@ import {
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { CardPicker, TapCardsToggle } from '@/components/game/card-picker'
+import { cardTotal, poolCounts, type CardCounts } from '@/lib/card-count'
 import { playerColor } from '@/lib/player-colors'
 import {
 	addRound,
 	cardsForRound,
 	deleteLastRound,
 	editRound,
+	fiveCrownsDeck,
 	rankLabel,
 	wildName,
 	type FiveCrownsGame,
@@ -44,20 +47,32 @@ const RoundDialog = ({ game, round, className }: Params) => {
 	const roundNumber = round ?? game.roundsPlayed + 1
 	const cards = cardsForRound(game, roundNumber)
 	const canDelete = isEdit && round === game.roundsPlayed
+	const deck = fiveCrownsDeck(cards)
 
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [scores, setScores] = useState<string[]>([])
+	/** Each player's tapped cards, or null while their score is typed. */
+	const [tapped, setTapped] = useState<(CardCounts | null)[]>([])
 	const [error, setError] = useState<string>('')
 	const [confirmDelete, setConfirmDelete] = useState<boolean>(false)
 
 	const resetForm = () => {
 		setScores(game.players.map((p) => (isEdit ? String(p.scores[roundNumber - 1] ?? '') : '')))
+		setTapped(game.players.map(() => null))
 		setError('')
 		setConfirmDelete(false)
 	}
 
 	const setScore = (index: number, value: string) =>
 		setScores((prev) => prev.map((s, i) => (i === index ? value : s)))
+
+	const setCards = (index: number, counts: CardCounts | null) => {
+		setTapped((prev) => prev.map((c, i) => (i === index ? counts : c)))
+		if (counts) setScore(index, String(cardTotal(deck, counts)))
+		setError('')
+	}
+
+	const pool = poolCounts(tapped)
 
 	const handleScoreChange = (index: number) => (e: ChangeEvent<HTMLInputElement>) =>
 		setScore(index, e.target.value)
@@ -121,7 +136,7 @@ const RoundDialog = ({ game, round, className }: Params) => {
 					)
 				}
 			/>
-			<DialogContent className="sm:max-w-sm">
+			<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
 				<form onSubmit={handleFormSubmit} className="grid gap-5">
 					<DialogHeader>
 						<DialogTitle>
@@ -130,7 +145,7 @@ const RoundDialog = ({ game, round, className }: Params) => {
 						<DialogDescription>
 							{isEdit
 								? `Fix a score${canDelete ? ', or delete the round if it shouldn’t count' : ''}.`
-								: `${cards} cards each. Enter the points left in each hand, 0 for whoever went out.`}
+								: `${cards} cards each. Enter the points left in each hand, or tap the cards. 0 for whoever went out.`}
 						</DialogDescription>
 					</DialogHeader>
 					<FieldGroup>
@@ -145,27 +160,55 @@ const RoundDialog = ({ game, round, className }: Params) => {
 									{player.name}
 								</Label>
 								<div className="flex items-center gap-2">
-									<Input
-										id={`${idPrefix}-${index}`}
-										name={`${idPrefix}-${index}`}
-										type="number"
-										inputMode="numeric"
-										step={1}
-										autoComplete="off"
-										autoFocus={!isEdit && index === 0}
-										value={scores[index] ?? ''}
-										onChange={handleScoreChange(index)}
+									{tapped[index] ? (
+										<output
+											id={`${idPrefix}-${index}`}
+											className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-white px-3 font-heading text-2xl tabular-nums"
+										>
+											{scores[index]}
+										</output>
+									) : (
+										<Input
+											id={`${idPrefix}-${index}`}
+											name={`${idPrefix}-${index}`}
+											type="number"
+											inputMode="numeric"
+											step={1}
+											autoComplete="off"
+											autoFocus={!isEdit && index === 0}
+											className="min-w-0 flex-1"
+											value={scores[index] ?? ''}
+											onChange={handleScoreChange(index)}
+										/>
+									)}
+									<TapCardsToggle
+										size="sm"
+										pressed={Boolean(tapped[index])}
+										label={`${player.name}’s hand`}
+										onPressedChange={(on) => setCards(index, on ? {} : null)}
 									/>
 									<Button
 										type="button"
 										size="sm"
 										variant={scores[index] === '0' ? 'default' : 'outline'}
 										aria-label={`${player.name} went out`}
-										onClick={() => setScore(index, '0')}
+										onClick={() => {
+											setScore(index, '0')
+											if (tapped[index]) setCards(index, {})
+										}}
 									>
 										Out
 									</Button>
 								</div>
+								{tapped[index] && (
+									<CardPicker
+										deck={deck}
+										counts={tapped[index]}
+										pool={pool}
+										label={`${player.name}’s hand`}
+										onChange={(counts) => setCards(index, counts)}
+									/>
+								)}
 							</Field>
 						))}
 					</FieldGroup>

@@ -8,6 +8,7 @@ import {
 	type Seat,
 } from '@/lib/game-store'
 import { type GameSummary, oldestFirst } from '@/lib/game-summary'
+import type { CardDeck } from '@/lib/card-count'
 
 /** The ten phases, in order, as printed on the official Mattel rules. */
 export const PHASES = [
@@ -69,6 +70,21 @@ export type Phase10Game = {
  */
 export const POINTS_STEP = 5
 export const MAX_ROUND_POINTS = 230
+
+/** The deck for tapping out a hand: 1–12 eight times each, 4 Skips, 8 Wilds. */
+export const PHASE10_DECK: CardDeck = {
+	kinds: [
+		...Array.from({ length: 12 }, (_, i) => ({
+			id: String(i + 1),
+			label: String(i + 1),
+			points: i < 9 ? 5 : 10,
+			copies: 8,
+		})),
+		{ id: 'skip', label: 'Skip', points: 15, copies: 4, highlight: true },
+		{ id: 'wild', label: 'Wild', points: 25, copies: 8, highlight: true },
+	],
+	maxCards: 10,
+}
 
 /** Bump this and add a `migrate` whenever the persisted shape changes. */
 const STORE_VERSION = 1
