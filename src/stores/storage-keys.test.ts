@@ -12,6 +12,7 @@ import { useMexicanTrainStore } from '@/stores/mexican-train-store'
 import { useHeartsStore } from '@/stores/hearts-store'
 import { useNertzStore } from '@/stores/nertz-store'
 import { usePhase10Store } from '@/stores/phase10-store'
+import { useQwixxStore } from '@/stores/qwixx-store'
 import { roundGameStore } from '@/stores/round-game-store'
 import { useWildCardStore } from '@/stores/wild-card-store'
 import { useRosterStore } from '@/stores/roster-store'
@@ -42,6 +43,7 @@ describe('saved-game storage', () => {
 			useCanastaStore,
 			useFarkleStore,
 			useSkyjoStore,
+			useQwixxStore,
 			useWildCardStore,
 			useRosterStore,
 			useSettingsStore,
@@ -71,6 +73,7 @@ describe('saved-game storage', () => {
 			'scoreboard-canasta-games v1',
 			'scoreboard-farkle-games v1',
 			'scoreboard-skyjo-games v1',
+			'scoreboard-qwixx-games v1',
 			'scoreboard-wild-card-games v1',
 			'scoreboard-roster v1',
 			'scoreboard-settings v1',

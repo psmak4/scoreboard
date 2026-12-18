@@ -32,9 +32,9 @@ describe('game categories', () => {
 	it('puts the dice and tile games in their own groups', () => {
 		const names = (category: string) =>
 			GAMES.filter((g) => g.category === category).map((g) => g.name)
-		expect(names('dice')).toEqual(['Yahtzee', 'Farkle'])
+		expect(names('dice')).toEqual(['Yahtzee', 'Farkle', 'Qwixx'])
 		expect(names('tiles')).toEqual(['Rummikub', 'Mexican Train'])
 		expect(names('other')).toEqual(['Wild Card'])
-		expect(names('cards')).toHaveLength(GAMES.length - 5)
+		expect(names('cards')).toHaveLength(GAMES.length - 6)
 	})
 })
