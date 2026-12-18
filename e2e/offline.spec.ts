@@ -49,6 +49,8 @@ test('a whole game can be played offline once the app has loaded', async ({ page
 	await expect(page.getByRole('region', { name: 'Saved games' })).toBeVisible()
 	await open(page, '/')
 	await expect(page.getByRole('link', { name: /Play Nertz/ }).first()).toBeVisible()
+	await open(page, '/hearts/how-to-play')
+	await expect(page.getByRole('heading', { name: 'How to play Hearts' })).toBeVisible()
 
 	// Back online, nothing was lost.
 	await context.setOffline(false)

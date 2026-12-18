@@ -7,8 +7,9 @@
 import type { ComponentType, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import satori from 'satori'
-import { AboutHeroArt, ContactHeroArt, PrivacyHeroArt } from '@/components/about/art'
+import { AboutHeroArt, ContactHeroArt, PrivacyHeroArt, RuleBookArt } from '@/components/about/art'
 import { GAMES, type GameEntry } from '@/lib/games'
+import { HOW_TO_PLAY_INDEX_PATH, howToPlayPath, type HowToPlay } from '@/lib/how-to-play'
 import { LOGO_WORDS } from '@/lib/logo-tiles'
 import {
 	ABOUT_DESCRIPTION,
@@ -17,11 +18,14 @@ import {
 	CONTACT_TITLE,
 	HOME_DESCRIPTION,
 	HOME_TITLE,
+	HOW_TO_PLAY_DESCRIPTION,
+	HOW_TO_PLAY_TITLE,
 	PRIVACY_DESCRIPTION,
 	PRIVACY_TITLE,
 	SITE_NAME,
 	gameDescription,
 	gameTitle,
+	howToPlayTitle,
 } from '@/lib/seo'
 
 export const OG_WIDTH = 1200
@@ -199,6 +203,39 @@ const gameCard = (game: GameEntry) => (draw: Draw) => {
 	)
 }
 
+/** A game's how-to-play page: "How to play" over its name, in its color, with its art. */
+const howToPlayCard = (game: GameEntry) => (draw: Draw) => {
+	const { palette } = draw
+	const Art = game.about?.HeroArt ?? game.Art
+	const name = game.name
+	return (
+		<Frame palette={palette} background={resolveColor(game.color, palette)}>
+			<div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 24 }}>
+				<div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+					<div style={{ fontFamily: 'Lilita One', fontSize: 56, lineHeight: 1 }}>
+						How to play
+					</div>
+					<div
+						style={{
+							fontFamily: 'Lilita One',
+							fontSize: name.length <= 6 ? 132 : name.length <= 9 ? 108 : 92,
+							lineHeight: 1,
+							letterSpacing: 2,
+							marginTop: 6,
+						}}
+					>
+						{name}
+					</div>
+					<div style={{ fontSize: 32, fontWeight: 900, lineHeight: 1.22, marginTop: 14 }}>
+						Setup, turns, scoring and how to win, in plain English.
+					</div>
+				</div>
+				<img src={artSrc(Art, draw, 380)} width={380} height={264} />
+			</div>
+		</Frame>
+	)
+}
+
 const homeCard = (draw: Draw) => {
 	const { palette } = draw
 	const showcase = GAMES.slice(0, 6)
@@ -300,6 +337,14 @@ const pageCard =
 		)
 	}
 
+const howToPlayIndexCard = pageCard({
+	color: 'var(--sky)',
+	headline: 'How to play',
+	line: 'Plain-English rules for every game we keep score for.',
+	chips: ['Setup', 'Scoring', 'Variations'],
+	Art: RuleBookArt,
+})
+
 const aboutCard = pageCard({
 	color: 'var(--sun)',
 	headline: 'About Scoreboard',
@@ -345,6 +390,47 @@ const pageData = (path: string, name: string, description: string) => (base: str
 		},
 	],
 })
+
+/** A game's rules page, as an article about the game, with its questions and answers. */
+const howToPlayData = (game: GameEntry, rules: HowToPlay) => (base: string) => {
+	const url = `${base}${howToPlayPath(game.path)}`
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'Article',
+				headline: `How to play ${game.name}`,
+				url,
+				description: rules.description,
+				about: { '@type': 'Game', name: game.name },
+				isPartOf: { '@id': `${base}/#website` },
+				publisher: { '@type': 'Organization', name: SITE_NAME, url: `${base}/` },
+			},
+			{
+				'@type': 'FAQPage',
+				url,
+				mainEntity: rules.faq.map(({ question, answer }) => ({
+					'@type': 'Question',
+					name: question,
+					acceptedAnswer: { '@type': 'Answer', text: answer },
+				})),
+			},
+			{
+				'@type': 'BreadcrumbList',
+				itemListElement: [
+					{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${base}/` },
+					{
+						'@type': 'ListItem',
+						position: 2,
+						name: game.name,
+						item: `${base}${game.path}`,
+					},
+					{ '@type': 'ListItem', position: 3, name: 'How to play', item: url },
+				],
+			},
+		],
+	}
+}
 
 const FREE = { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
 
@@ -400,8 +486,19 @@ const gameData = (game: GameEntry) => (base: string) => {
 	}
 }
 
-/** Every page that gets its own HTML: home, About, Privacy & terms, Contact, and each game's landing page. */
-export const seoPages = (): SeoPage[] => [
+/** Every game with a how-to-play guide, and the guide itself. */
+const loadGuides = () =>
+	Promise.all(
+		GAMES.flatMap((game) =>
+			game.howToPlay ? [game.howToPlay().then((rules) => ({ game, rules }))] : [],
+		),
+	)
+
+/**
+ * Every page that gets its own HTML: home, About, Privacy & terms, Contact,
+ * How to play, each game's landing page and each game's how-to-play guide.
+ */
+export const seoPages = async (): Promise<SeoPage[]> => [
 	{
 		path: '/',
 		file: 'index.html',
@@ -446,6 +543,31 @@ export const seoPages = (): SeoPage[] => [
 		storageKeys: [],
 		structuredData: pageData('/contact', 'Contact', CONTACT_DESCRIPTION),
 	},
+	{
+		path: HOW_TO_PLAY_INDEX_PATH,
+		file: 'how-to-play.html',
+		title: HOW_TO_PLAY_TITLE,
+		description: HOW_TO_PLAY_DESCRIPTION,
+		image: 'og/how-to-play.png',
+		imageAlt: `How to play: rules for every game on ${SITE_NAME}`,
+		card: howToPlayIndexCard,
+		storageKeys: [],
+		structuredData: pageData(HOW_TO_PLAY_INDEX_PATH, 'How to play', HOW_TO_PLAY_DESCRIPTION),
+	},
+	...(await loadGuides()).map(({ game, rules }) => {
+		const slug = game.path.slice(1)
+		return {
+			path: howToPlayPath(game.path),
+			file: `${slug}/how-to-play.html`,
+			title: howToPlayTitle(game),
+			description: rules.description,
+			image: `og/${slug}-how-to-play.png`,
+			imageAlt: `How to play ${game.name}: the rules, explained`,
+			card: howToPlayCard(game),
+			storageKeys: [],
+			structuredData: howToPlayData(game, rules),
+		}
+	}),
 	...GAMES.map((game) => {
 		const slug = game.path.slice(1)
 		return {

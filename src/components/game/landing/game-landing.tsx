@@ -21,6 +21,7 @@ import {
 import { recentSavedGames } from '@/lib/game-history'
 import { summarizeAll } from '@/lib/saved-games'
 import type { GameEntry, GameView } from '@/lib/games'
+import { howToPlayPath } from '@/lib/how-to-play'
 import { joinNames } from '@/lib/player-colors'
 import { useRosterStore } from '@/stores/roster-store'
 
@@ -170,7 +171,12 @@ const GameLanding = <G extends BaseGame>({
 
 			<div className="grid items-start gap-4 sm:grid-cols-2">
 				{summaries.length > 0 && <StatsCard stats={stats} extra={extraStats} />}
-				<RulesCard about={about} color={color} />
+				<RulesCard
+					about={about}
+					color={color}
+					name={name}
+					howToPlayTo={game.howToPlay ? howToPlayPath(path) : undefined}
+				/>
 			</div>
 
 			{recent.length > 0 && (

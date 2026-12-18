@@ -115,7 +115,12 @@ tomato "S" tile in `favicon.svg`.
    `src/routes/nertz/list.tsx`). Pass `lowWins` for games where the lowest total wins. For Uno,
    Rummy, Gin Rummy, Rummikub and Skip-Bo, add the game's key to `ROUND_GAME_ABOUT` in `games.tsx`;
    the shared round-game list picks it up.
-6. **Saved players:** seat players with `newPlayer(seat, ...)` and rematch/group tables with
+6. **How to play (every game gets one):** add `src/components/<game>/how-to-play.ts` exporting a
+   `HowToPlay` (see `src/lib/how-to-play.ts`: description, intro, sections, common questions) and
+   point the registry entry's `howToPlay` at it (round games: `ROUND_GAME_HOW_TO_PLAY`). That adds
+   `/<game>/how-to-play`, its prerendered HTML, sharing image and sitemap entry, the "How to play"
+   button on the rules card, the in-game "Rules" link and a tile on `/how-to-play`.
+7. **Saved players:** seat players with `newPlayer(seat, ...)` and rematch/group tables with
    `seatTable`, keep the optional `profileId` on the game's player type, and pass it through
    `summarizeGame` (use `profileField`) so the Hall of fame follows saved players across games.
    Give the registry entry `seats` if the game has player-count rules, so "Start with a group"

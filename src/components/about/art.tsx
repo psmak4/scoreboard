@@ -130,3 +130,60 @@ export const ContactHeroArt = (props: SVGProps<SVGSVGElement>) => (
 		</g>
 	</svg>
 )
+
+/**
+ * The How to play hero: an open rule book with a few cards and a die tumbling
+ * out of it. No text, so it renders the same in the app and the sharing image.
+ */
+export const RuleBookArt = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 260 180" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
+			{/* Cards fanned behind the book */}
+			<rect
+				x="132"
+				y="18"
+				width="54"
+				height="76"
+				rx="8"
+				fill="var(--tomato)"
+				transform="rotate(16 159 56)"
+			/>
+			<rect
+				x="104"
+				y="12"
+				width="54"
+				height="76"
+				rx="8"
+				fill="var(--sky)"
+				transform="rotate(-4 131 50)"
+			/>
+			<rect
+				x="76"
+				y="20"
+				width="54"
+				height="76"
+				rx="8"
+				fill="var(--sun)"
+				transform="rotate(-20 103 58)"
+			/>
+			{/* The open book */}
+			<path d="M22 84c34-10 70-8 108 8v78c-38-16-74-18-108-8z" fill="#fff" />
+			<path d="M238 84c-34-10-70-8-108 8v78c38-16 74-18 108-8z" fill="#fff" />
+			<path
+				d="M38 104c24-5 50-3 76 6M38 122c24-5 50-3 76 6M38 140c24-5 50-3 60 2M146 110c26-9 52-11 76-6M146 128c26-9 52-11 76-6M146 146c18-6 38-8 56-6"
+				fill="none"
+				strokeWidth={3}
+			/>
+			{/* A die bouncing off the page */}
+			<g transform="rotate(14 222 50)">
+				<rect x="200" y="28" width="44" height="44" rx="9" fill="var(--grape)" />
+				<circle cx="212" cy="40" r="3.5" fill="var(--ink)" strokeWidth={0} />
+				<circle cx="222" cy="50" r="3.5" fill="var(--ink)" strokeWidth={0} />
+				<circle cx="232" cy="60" r="3.5" fill="var(--ink)" strokeWidth={0} />
+			</g>
+			<Bit x={40} y={46} r={-24} fill="var(--mint)" />
+			<Bit x={60} y={20} r={30} fill="var(--tangerine)" />
+			<Bit x={196} y={14} r={-36} fill="var(--bubblegum)" />
+		</g>
+	</svg>
+)

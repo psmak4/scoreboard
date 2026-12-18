@@ -31,7 +31,7 @@ test('finds every game', () => {
 	expect(GAME_PATHS).toContain('/nertz')
 })
 
-for (const path of ['/', '/about', '/players', '/privacy', '/contact']) {
+for (const path of ['/', '/about', '/players', '/privacy', '/contact', '/how-to-play']) {
 	test(`${path} loads`, async ({ page }) => {
 		const errors = watchForErrors(page)
 		await open(page, path)
@@ -71,6 +71,36 @@ for (const path of GAME_PATHS) {
 		// And its history page opens.
 		await open(page, `${path}/games`)
 		await noErrorScreen(page)
+		expect(errors).toEqual([])
+	})
+}
+
+/** Every game's how-to-play page, from the built _redirects (Wild Card, any game at all, has none). */
+const HOW_TO_PLAY_PATHS = readFileSync(new URL('../dist/_redirects', import.meta.url), 'utf8')
+	.split('\n')
+	.map((line) => line.trim().split(/\s+/)[0] ?? '')
+	.filter((from) => /^\/[a-z0-9-]+\/how-to-play$/.test(from))
+
+test('every game but Wild Card has a how-to-play page', () => {
+	expect(HOW_TO_PLAY_PATHS.length).toBe(GAME_PATHS.length - 1)
+	expect(HOW_TO_PLAY_PATHS).not.toContain('/wild-card/how-to-play')
+})
+
+for (const path of HOW_TO_PLAY_PATHS) {
+	test(`${path} loads, and links back to the score keeper`, async ({ page }) => {
+		const errors = watchForErrors(page)
+		await open(page, path)
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^How to play /)
+		await expect(page.getByRole('heading', { name: 'Common questions' })).toBeVisible()
+		await noErrorScreen(page)
+
+		// "Keep score for <game>" goes to the game's landing page, whose rules card links back.
+		const gamePath = path.replace('/how-to-play', '')
+		await page.getByRole('link', { name: /^Keep score for / }).click()
+		await expect(page).toHaveURL(new RegExp(`${gamePath}$`))
+		await page.getByRole('link', { name: /^How to play / }).click()
+		await expect(page).toHaveURL(new RegExp(`${path}$`))
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^How to play /)
 		expect(errors).toEqual([])
 	})
 }
