@@ -22,7 +22,7 @@ const SaveWarning = () => {
 	if (!failed) return null
 
 	return (
-		<div className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
+		<div className="sticky top-0 z-40 px-4 pt-3 sm:px-6 print:hidden">
 			<div
 				role="alert"
 				className="pop mx-auto flex max-w-4xl flex-col gap-3 rounded-2xl bg-tomato px-4 py-3 text-ink sm:flex-row sm:items-center"

@@ -1,6 +1,6 @@
 import { UsersIcon } from 'lucide-react'
 import { Suspense, useEffect } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import ErrorBoundary from '@/components/error-boundary'
 import ErrorScreen from '@/components/error-screen'
 import GamesMenu from '@/components/games-menu'
@@ -11,9 +11,10 @@ import SaveWarning from '@/components/save-warning'
 import ScrollManager from '@/components/scroll-manager'
 import SiteFooter from '@/components/site-footer'
 import UpdatePrompt from '@/components/update-prompt'
-import { track } from '@/lib/analytics'
+import { gameFromPath, track } from '@/lib/analytics'
 import { GAMES } from '@/lib/games'
 import { rawGameData, savedDataForPath } from '@/lib/raw-game-data'
+import { isSheetScan } from '@/lib/score-sheet'
 import { titleForPath } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -31,7 +32,8 @@ const PageError = ({ error }: { error: unknown }) => {
 }
 
 const RootLayout = () => {
-	const { pathname } = useLocation()
+	const { pathname, search } = useLocation()
+	const navigate = useNavigate()
 
 	// The build writes each page's title into its HTML; keep the tab in step as you move around.
 	useEffect(() => {
@@ -39,9 +41,16 @@ const RootLayout = () => {
 		track('$pageview')
 	}, [pathname])
 
+	// Opened from a printed score sheet's QR code: count it, then tidy the address.
+	useEffect(() => {
+		if (!isSheetScan(search)) return
+		track('score_sheet_scanned', { game: gameFromPath(pathname) })
+		void navigate(pathname, { replace: true })
+	}, [pathname, search, navigate])
+
 	return (
-		<div className="flex min-h-svh flex-col bg-background text-foreground">
-			<header>
+		<div className="flex min-h-svh flex-col bg-background text-foreground print:min-h-0 print:bg-white">
+			<header className="print:hidden">
 				<nav className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 pt-4 sm:gap-4 sm:px-6">
 					<Link
 						to="/"
@@ -75,7 +84,7 @@ const RootLayout = () => {
 				</nav>
 			</header>
 			<SaveWarning />
-			<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+			<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-10 print:max-w-none print:p-0">
 				{/* A crash shows an error screen for this page only; moving to another page starts fresh. */}
 				<ErrorBoundary key={pathname} fallback={(error) => <PageError error={error} />}>
 					{/* Each game's pages load on first visit. */}

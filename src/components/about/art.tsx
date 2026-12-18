@@ -187,3 +187,43 @@ export const RuleBookArt = (props: SVGProps<SVGSVGElement>) => (
 		</g>
 	</svg>
 )
+
+/** A score pad on a clipboard with a pencil, for the printable score sheets. */
+export const ScoreSheetArt = (props: SVGProps<SVGSVGElement>) => (
+	<svg viewBox="0 0 260 180" aria-hidden="true" {...props}>
+		<g stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
+			{/* A card peeking out behind the pad */}
+			<rect
+				x="168"
+				y="30"
+				width="54"
+				height="76"
+				rx="8"
+				fill="var(--tomato)"
+				transform="rotate(18 195 68)"
+			/>
+			{/* The clipboard and its sheet */}
+			<rect x="62" y="22" width="124" height="150" rx="12" fill="var(--tangerine)" />
+			<rect x="74" y="40" width="100" height="122" rx="4" fill="#fff" />
+			<rect x="100" y="14" width="48" height="18" rx="6" fill="var(--sun)" />
+			{/* Its grid: a heading row, columns and a few scores */}
+			<path d="M74 60h100M107 40v122M140 40v122" fill="none" strokeWidth={3} />
+			<path d="M74 82h100M74 104h100M74 126h100M74 148h100" fill="none" strokeWidth={1.5} />
+			<path
+				d="M84 70l8 6M116 72h14M150 68c4-4 12-2 8 6l-8 6h10M86 94h10M118 92l6-4v12M150 90h10l-6 12"
+				fill="none"
+				strokeWidth={2.5}
+			/>
+			{/* A pencil leaning on the sheet */}
+			<g transform="rotate(38 196 128)">
+				<rect x="186" y="66" width="20" height="96" rx="3" fill="var(--sun)" />
+				<rect x="186" y="66" width="20" height="14" rx="3" fill="var(--bubblegum)" />
+				<path d="M186 162l10 22 10-22z" fill="#fff" />
+				<path d="M193 177l3 7 3-7z" fill="var(--ink)" />
+			</g>
+			<Bit x={36} y={44} r={-24} fill="var(--mint)" />
+			<Bit x={30} y={128} r={30} fill="var(--sky)" />
+			<Bit x={222} y={20} r={-36} fill="var(--grape)" />
+		</g>
+	</svg>
+)

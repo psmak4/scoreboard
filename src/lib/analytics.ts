@@ -40,6 +40,10 @@ export type EventProps = {
 	result_shared: { game: string; method: 'share_sheet' | 'copy' | 'save_image' }
 	app_installed: Record<string, never>
 	contact_sent: { topic: string }
+	/** Print tapped on a game's score sheet page. */
+	score_sheet_printed: { game: string }
+	/** A printed score sheet's QR code opened the game's page. */
+	score_sheet_scanned: { game: string }
 	/** Once per visit: the app opened, or lost its connection, while offline. */
 	offline_use: Record<string, never>
 }

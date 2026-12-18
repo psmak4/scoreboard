@@ -15,7 +15,8 @@ import { themeScript } from './src/lib/theme.ts'
  * app's JavaScript, so every page they might read gets real HTML at build time:
  *
  * - `index.html`, `about.html`, one per game (`nertz.html`...) and one per
- *   game's rules (`nertz/how-to-play.html`), each with its own
+ *   game's rules (`nertz/how-to-play.html`) and score sheet
+ *   (`nertz/score-sheet.html`), each with its own
  *   title, description, canonical URL, Open Graph / Twitter tags and schema.org
  *   JSON-LD, and the page itself rendered into `#root` (src/seo/prerender.tsx;
  *   the browser hydrates it, see src/lib/prerender.ts);

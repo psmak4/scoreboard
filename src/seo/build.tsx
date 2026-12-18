@@ -7,10 +7,17 @@
 import type { ComponentType, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import satori from 'satori'
-import { AboutHeroArt, ContactHeroArt, PrivacyHeroArt, RuleBookArt } from '@/components/about/art'
+import {
+	AboutHeroArt,
+	ContactHeroArt,
+	PrivacyHeroArt,
+	RuleBookArt,
+	ScoreSheetArt,
+} from '@/components/about/art'
 import { GAMES, type GameEntry } from '@/lib/games'
 import { HOW_TO_PLAY_INDEX_PATH, howToPlayPath, type HowToPlay } from '@/lib/how-to-play'
 import { LOGO_WORDS } from '@/lib/logo-tiles'
+import { SCORE_SHEETS_INDEX_PATH, scoreSheetPath, type ScoreSheet } from '@/lib/score-sheet'
 import {
 	ABOUT_DESCRIPTION,
 	ABOUT_TITLE,
@@ -22,10 +29,13 @@ import {
 	HOW_TO_PLAY_TITLE,
 	PRIVACY_DESCRIPTION,
 	PRIVACY_TITLE,
+	SCORE_SHEETS_DESCRIPTION,
+	SCORE_SHEETS_TITLE,
 	SITE_NAME,
 	gameDescription,
 	gameTitle,
 	howToPlayTitle,
+	scoreSheetTitle,
 } from '@/lib/seo'
 
 export const OG_WIDTH = 1200
@@ -236,6 +246,49 @@ const howToPlayCard = (game: GameEntry) => (draw: Draw) => {
 	)
 }
 
+/** A game's score sheet page: its name over "Printable score sheet", in its color, with its art. */
+const scoreSheetCard = (game: GameEntry) => (draw: Draw) => {
+	const { palette } = draw
+	const Art = game.about?.HeroArt ?? game.Art
+	const name = game.name
+	return (
+		<Frame palette={palette} background={resolveColor(game.color, palette)}>
+			<div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 24 }}>
+				<div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+					<div
+						style={{
+							fontFamily: 'Lilita One',
+							fontSize: name.length <= 6 ? 132 : name.length <= 9 ? 108 : 92,
+							lineHeight: 1,
+							letterSpacing: 2,
+						}}
+					>
+						{name}
+					</div>
+					<div
+						style={{
+							fontFamily: 'Lilita One',
+							fontSize: 56,
+							lineHeight: 1,
+							marginTop: 6,
+						}}
+					>
+						Printable score sheet
+					</div>
+					<div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+						{['Free', 'Scoring rules', 'Letter or A4'].map((f) => (
+							<Chip key={f} palette={palette}>
+								{f}
+							</Chip>
+						))}
+					</div>
+				</div>
+				<img src={artSrc(Art, draw, 380)} width={380} height={264} />
+			</div>
+		</Frame>
+	)
+}
+
 const homeCard = (draw: Draw) => {
 	const { palette } = draw
 	const showcase = GAMES.slice(0, 6)
@@ -345,6 +398,14 @@ const howToPlayIndexCard = pageCard({
 	Art: RuleBookArt,
 })
 
+const scoreSheetsIndexCard = pageCard({
+	color: 'var(--mint)',
+	headline: 'Score sheets',
+	line: 'Free printable score sheets with the scoring rules on every page.',
+	chips: ['Free', 'Print or PDF', 'Letter or A4'],
+	Art: ScoreSheetArt,
+})
+
 const aboutCard = pageCard({
 	color: 'var(--sun)',
 	headline: 'About Scoreboard',
@@ -432,6 +493,39 @@ const howToPlayData = (game: GameEntry, rules: HowToPlay) => (base: string) => {
 	}
 }
 
+/** A game's score sheet: a page about the game, and where it sits under the game. */
+const scoreSheetData = (game: GameEntry, sheet: ScoreSheet) => (base: string) => {
+	const url = `${base}${scoreSheetPath(game.path)}`
+	const name = `${game.name} score sheet`
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'WebPage',
+				name,
+				url,
+				description: sheet.description,
+				about: { '@type': 'Game', name: game.name },
+				isAccessibleForFree: true,
+				isPartOf: { '@id': `${base}/#website` },
+			},
+			{
+				'@type': 'BreadcrumbList',
+				itemListElement: [
+					{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${base}/` },
+					{
+						'@type': 'ListItem',
+						position: 2,
+						name: game.name,
+						item: `${base}${game.path}`,
+					},
+					{ '@type': 'ListItem', position: 3, name: 'Score sheet', item: url },
+				],
+			},
+		],
+	}
+}
+
 const FREE = { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
 
 /** Scoreboard itself, for the home page's structured data. */
@@ -494,9 +588,18 @@ const loadGuides = () =>
 		),
 	)
 
+/** Every game with a printable score sheet, and the sheet itself. */
+const loadSheets = () =>
+	Promise.all(
+		GAMES.flatMap((game) =>
+			game.scoreSheet ? [game.scoreSheet().then((sheet) => ({ game, sheet }))] : [],
+		),
+	)
+
 /**
  * Every page that gets its own HTML: home, About, Privacy & terms, Contact,
- * How to play, each game's landing page and each game's how-to-play guide.
+ * How to play, Score sheets, and each game's landing page, how-to-play guide
+ * and score sheet.
  */
 export const seoPages = async (): Promise<SeoPage[]> => [
 	{
@@ -566,6 +669,31 @@ export const seoPages = async (): Promise<SeoPage[]> => [
 			card: howToPlayCard(game),
 			storageKeys: [],
 			structuredData: howToPlayData(game, rules),
+		}
+	}),
+	{
+		path: SCORE_SHEETS_INDEX_PATH,
+		file: 'score-sheets.html',
+		title: SCORE_SHEETS_TITLE,
+		description: SCORE_SHEETS_DESCRIPTION,
+		image: 'og/score-sheets.png',
+		imageAlt: `Free printable score sheets from ${SITE_NAME}`,
+		card: scoreSheetsIndexCard,
+		storageKeys: [],
+		structuredData: pageData(SCORE_SHEETS_INDEX_PATH, 'Score sheets', SCORE_SHEETS_DESCRIPTION),
+	},
+	...(await loadSheets()).map(({ game, sheet }) => {
+		const slug = game.path.slice(1)
+		return {
+			path: scoreSheetPath(game.path),
+			file: `${slug}/score-sheet.html`,
+			title: scoreSheetTitle(game),
+			description: sheet.description,
+			image: `og/${slug}-score-sheet.png`,
+			imageAlt: `Printable ${game.name} score sheet`,
+			card: scoreSheetCard(game),
+			storageKeys: [],
+			structuredData: scoreSheetData(game, sheet),
 		}
 	}),
 	...GAMES.map((game) => {
