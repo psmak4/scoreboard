@@ -8,6 +8,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { createServer, type Plugin } from 'vite'
 import { buildDefines } from './build-info.ts'
 import { HOME_TITLE, SITE_URL } from './src/lib/seo.ts'
+import { themeScript } from './src/lib/theme.ts'
 
 /**
  * Search engines and link previews (Slack, iMessage, Discord...) don't run the
@@ -94,7 +95,11 @@ const woffToSfnt = (woff: Buffer) => {
 
 /** The palette from index.css (--ink: #1a1a2e; ...), so the images match the app. */
 const readPalette = (cssPath: string) => {
-	const css = readFileSync(cssPath, 'utf8')
+	// Only the light palette in :root; the .dark block's colors aren't for images.
+	const css =
+		readFileSync(cssPath, 'utf8')
+			.split(/^:root\s*\{/m)[1]
+			?.split(/^\}/m)[0] ?? ''
 	return Object.fromEntries(
 		[...css.matchAll(/--([a-z]+):\s*(#[0-9a-f]{3,8})\s*;/gi)].map(([, name, hex]) => [
 			name,
@@ -189,12 +194,17 @@ export const seoPlugin = (): Plugin => {
 		configResolved(config) {
 			root = config.root
 		},
-		// The dev server just gets a title; the build writes the full tags per page.
+		// Every page sets light or dark first thing (src/lib/theme.ts). The dev
+		// server then just gets a title; the build writes the full tags per page.
 		transformIndexHtml: {
 			order: 'post',
 			handler(html, ctx) {
-				if (ctx.bundle) return html
-				return html.replace(MARKER, `<title>${escapeHtml(HOME_TITLE)}</title>`)
+				const themed = html.replace(
+					'<head>',
+					() => `<head>\n\t\t<script>${themeScript()}</script>`,
+				)
+				if (ctx.bundle) return themed
+				return themed.replace(MARKER, `<title>${escapeHtml(HOME_TITLE)}</title>`)
 			},
 		},
 		async generateBundle(_options, bundle) {

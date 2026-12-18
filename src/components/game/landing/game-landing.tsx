@@ -96,7 +96,7 @@ const GameLanding = <G extends BaseGame>({
 			<GameHero name={name} color={color} about={about} />
 
 			{summaries.length === 0 ? (
-				<section className="pop flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-10 text-center">
+				<section className="pop flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-10 text-center">
 					<Art className="animate-wiggle w-32" />
 					<h2 className="text-3xl">{about.empty.title}</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">{about.empty.hint}</p>
@@ -109,7 +109,7 @@ const GameLanding = <G extends BaseGame>({
 				<div className="grid gap-4 sm:grid-cols-2">
 					{inProgress && (
 						<section
-							className="pop flex flex-col gap-3 rounded-3xl bg-white p-5"
+							className="pop flex flex-col gap-3 rounded-3xl bg-card p-5"
 							aria-labelledby="continue-heading"
 						>
 							<div>
@@ -185,7 +185,7 @@ const GameLanding = <G extends BaseGame>({
 						{recent.map((summary) => (
 							<li
 								key={summary.id}
-								className="pop relative flex flex-col gap-3 rounded-2xl bg-white p-4"
+								className="pop relative flex flex-col gap-3 rounded-2xl bg-card p-4"
 							>
 								<div className="flex items-start gap-3">
 									<div className="min-w-0 flex-1 space-y-1.5">

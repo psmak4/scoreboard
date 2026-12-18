@@ -56,7 +56,7 @@ const MadeBadge = ({ className = 'size-4' }: { className?: string }) => (
 const PhaseBoard = ({ game }: { game: Phase10Game }) => (
 	<div className="space-y-3">
 		<h2 className="text-2xl">The phases</h2>
-		<ol className="pop divide-y-2 divide-ink/15 overflow-hidden rounded-2xl bg-white">
+		<ol className="pop divide-y-2 divide-foreground/15 overflow-hidden rounded-2xl bg-card">
 			{PHASES.map((description, idx) => {
 				const phase = idx + 1
 				const here = game.players.filter((p) => currentPhase(p) === phase)
@@ -66,7 +66,7 @@ const PhaseBoard = ({ game }: { game: Phase10Game }) => (
 						className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2"
 					>
 						<span
-							className={`grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink font-heading text-lg ${here.length > 0 ? 'bg-sun' : 'bg-butter'}`}
+							className={`grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink font-heading text-lg ${here.length > 0 ? 'bg-sun' : 'bg-background'}`}
 						>
 							{phase}
 						</span>
@@ -116,7 +116,7 @@ const Phase10Details = () => {
 
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Phase 10</h1>
-				<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+				<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 					{game.rounds === 0 ? 'Not started' : `Round ${game.rounds}`}
 				</span>
 			</div>
@@ -181,7 +181,7 @@ const Phase10Details = () => {
 			)}
 
 			{game.players.length === 0 ? (
-				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<h2 className="text-3xl">Who's playing?</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add everyone at the table, then score the first hand.
@@ -289,13 +289,13 @@ const Phase10Details = () => {
 									<MadeBadge /> made the phase. Tap a round to fix or delete it.
 								</p>
 							</div>
-							<div className="pop overflow-x-auto rounded-2xl bg-white">
+							<div className="pop overflow-x-auto rounded-2xl bg-card">
 								<table className="w-full border-collapse text-base">
 									<thead>
-										<tr className="border-b-3 border-ink bg-butter">
+										<tr className="border-b-3 border-ink bg-background">
 											<th
 												scope="col"
-												className="sticky left-0 bg-butter px-3 py-2 text-left font-black"
+												className="sticky left-0 bg-background px-3 py-2 text-left font-black"
 											>
 												Player
 											</th>
@@ -310,7 +310,7 @@ const Phase10Details = () => {
 											))}
 											<th
 												scope="col"
-												className="sticky right-0 bg-butter px-3 py-2 text-right font-black shadow-[inset_3px_0_0_var(--ink)]"
+												className="sticky right-0 bg-background px-3 py-2 text-right font-black shadow-[inset_3px_0_0_var(--ink)]"
 											>
 												Points
 											</th>
@@ -320,11 +320,11 @@ const Phase10Details = () => {
 										{game.players.map((player) => (
 											<tr
 												key={player.id}
-												className="border-b-2 border-ink/15 last:border-0"
+												className="border-b-2 border-foreground/15 last:border-0"
 											>
 												<th
 													scope="row"
-													className="sticky left-0 bg-white px-3 py-2 text-left font-extrabold whitespace-nowrap"
+													className="sticky left-0 bg-card px-3 py-2 text-left font-extrabold whitespace-nowrap"
 												>
 													<span className="inline-flex items-center gap-2">
 														<span
@@ -365,7 +365,7 @@ const Phase10Details = () => {
 														</td>
 													)
 												})}
-												<td className="sticky right-0 bg-white px-3 py-2 text-right font-heading text-xl tabular-nums shadow-[inset_3px_0_0_var(--ink)]">
+												<td className="sticky right-0 bg-card px-3 py-2 text-right font-heading text-xl tabular-nums shadow-[inset_3px_0_0_var(--ink)]">
 													{totalPoints(player)}
 												</td>
 											</tr>

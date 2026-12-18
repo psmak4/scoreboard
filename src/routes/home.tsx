@@ -38,7 +38,7 @@ const ContinueCard = ({ game, summary }: { game: GameEntry; summary: GameSummary
 			to={`${game.path}/${summary.id}`}
 			aria-label={`Continue ${summary.title ?? game.name}, ${summary.progress}, last played ${gameDateFormat.format(summary.updatedAt)}`}
 			className={cn(
-				'pop flex overflow-hidden rounded-3xl bg-white active:shadow-[1px_1px_0_var(--ink)]',
+				'pop flex overflow-hidden rounded-3xl bg-card active:shadow-[1px_1px_0_var(--ink)]',
 				pressIn,
 			)}
 		>
@@ -90,7 +90,7 @@ const GameCard = ({ game, savedCount }: { game: GameEntry; savedCount: number })
 			</div>
 			<span
 				id={`${id}-count`}
-				className="mt-auto self-start rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold"
+				className="mt-auto self-start rounded-full border-2 border-ink bg-card px-3 py-1 text-sm font-extrabold"
 			>
 				{savedCount} saved {savedCount === 1 ? 'game' : 'games'}
 			</span>
@@ -120,14 +120,14 @@ const Chip = ({
 		onClick={onClick}
 		className={cn(
 			'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1.5 text-sm font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
-			pressed ? 'bg-ink text-sun' : 'bg-white',
+			pressed ? 'bg-primary text-primary-foreground' : 'bg-card',
 		)}
 	>
 		{children}
 		<span
 			className={cn(
 				'rounded-full px-1.5 text-xs tabular-nums',
-				pressed ? 'bg-sun text-ink' : 'bg-butter',
+				pressed ? 'bg-sun text-ink' : 'bg-background',
 			)}
 		>
 			{count}
@@ -235,7 +235,7 @@ const AllGames = ({ showHeading }: { showHeading: boolean }) => {
 					))}
 				</ul>
 			) : (
-				<div className="flex flex-col items-center gap-2 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-2 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<p className="font-heading text-2xl">
 						{query ? `No “${query}” in the game closet` : 'Nothing on this shelf yet'}
 					</p>

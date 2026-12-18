@@ -37,10 +37,10 @@ type Params = {
 
 /** A light wash of the player's color, for their column when it's their turn. */
 const tint = (player: YahtzeePlayer) =>
-	`color-mix(in srgb, ${playerColor(player.colorIndex)} 22%, white)`
+	`color-mix(in srgb, ${playerColor(player.colorIndex)} 22%, var(--card))`
 
 const SectionRow = ({ label, span }: { label: string; span: number }) => (
-	<tr className="border-y-3 border-ink bg-butter">
+	<tr className="border-y-3 border-ink bg-background">
 		<th
 			scope="colgroup"
 			colSpan={span}
@@ -64,11 +64,11 @@ const TotalRow = ({
 	strong?: boolean
 	render: (player: YahtzeePlayer) => ReactNode
 }) => (
-	<tr className={cn('border-b-2 border-ink/15', strong && 'border-t-3 border-t-ink')}>
+	<tr className={cn('border-b-2 border-foreground/15', strong && 'border-t-3 border-t-ink')}>
 		<th
 			scope="row"
 			className={cn(
-				'sticky left-0 z-10 bg-white px-3 py-2 text-left text-sm whitespace-nowrap shadow-[inset_-3px_0_0_var(--ink)]',
+				'sticky left-0 z-10 bg-card px-3 py-2 text-left text-sm whitespace-nowrap shadow-[inset_-3px_0_0_var(--ink)]',
 				strong ? 'font-black' : 'font-extrabold text-muted-foreground',
 			)}
 		>
@@ -115,10 +115,10 @@ const YahtzeeDetails = () => {
 	const bonusPlayer = game.players.find((p) => p.id === bonusFor) ?? null
 
 	const categoryRow = (category: Category) => (
-		<tr key={category.id} className="border-b-2 border-ink/15">
+		<tr key={category.id} className="border-b-2 border-foreground/15">
 			<th
 				scope="row"
-				className="sticky left-0 z-10 bg-white px-3 py-1 text-left font-extrabold whitespace-nowrap shadow-[inset_-3px_0_0_var(--ink)]"
+				className="sticky left-0 z-10 bg-card px-3 py-1 text-left font-extrabold whitespace-nowrap shadow-[inset_-3px_0_0_var(--ink)]"
 			>
 				{category.name}
 			</th>
@@ -143,10 +143,10 @@ const YahtzeeDetails = () => {
 								'h-10 w-full min-w-12 cursor-pointer rounded-lg font-heading text-xl tabular-nums outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 								score === undefined
 									? isUp
-										? 'border-2 border-dashed border-ink/50 bg-white/70 hover:bg-white'
-										: 'hover:bg-butter'
-									: 'hover:bg-ink/8',
-								score === 0 && 'text-ink/45',
+										? 'border-2 border-dashed border-foreground/50 bg-card/70 hover:bg-card'
+										: 'hover:bg-background'
+									: 'hover:bg-foreground/8',
+								score === 0 && 'text-foreground/45',
 							)}
 						>
 							{score === undefined ? '' : score === 0 ? '✕' : score}
@@ -163,7 +163,7 @@ const YahtzeeDetails = () => {
 
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Yahtzee</h1>
-				<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+				<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 					{!started
 						? 'Not started'
 						: isOver
@@ -204,7 +204,7 @@ const YahtzeeDetails = () => {
 			)}
 
 			{game.players.length === 0 ? (
-				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<h2 className="text-3xl">Who's playing?</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add everyone in turn order. Highest total after 13 turns wins.
@@ -257,7 +257,7 @@ const YahtzeeDetails = () => {
 									</span>
 									<div className="flex items-center justify-between gap-2 text-sm font-extrabold">
 										{isUp ? (
-											<span className="rounded-full border-2 border-ink bg-white px-2 py-0.5 text-xs">
+											<span className="rounded-full border-2 border-ink bg-card px-2 py-0.5 text-xs">
 												Up next
 											</span>
 										) : (
@@ -298,13 +298,13 @@ const YahtzeeDetails = () => {
 										: 'Tap a box to score it.'}
 							</p>
 						</div>
-						<div className="pop overflow-x-auto rounded-2xl bg-white">
+						<div className="pop overflow-x-auto rounded-2xl bg-card">
 							<table className="w-full border-collapse text-base">
 								<thead>
-									<tr className="bg-butter">
+									<tr className="bg-background">
 										<th
 											scope="col"
-											className="sticky left-0 z-10 bg-butter px-3 py-2 text-left font-black shadow-[inset_-3px_0_0_var(--ink)]"
+											className="sticky left-0 z-10 bg-background px-3 py-2 text-left font-black shadow-[inset_-3px_0_0_var(--ink)]"
 										>
 											<span className="sr-only">Box</span>
 										</th>
@@ -368,14 +368,14 @@ const YahtzeeDetails = () => {
 												type="button"
 												onClick={() => setBonusFor(p.id)}
 												aria-label={`${p.name}, bonus Yahtzees: ${p.yahtzeeBonuses}`}
-												className="h-9 w-full min-w-12 cursor-pointer rounded-lg font-extrabold outline-none hover:bg-butter focus-visible:ring-4 focus-visible:ring-ring/60"
+												className="h-9 w-full min-w-12 cursor-pointer rounded-lg font-extrabold outline-none hover:bg-background focus-visible:ring-4 focus-visible:ring-ring/60"
 											>
 												{p.yahtzeeBonuses > 0 ? (
 													<span className="font-heading text-xl font-normal">
 														{getTotals(p).yahtzeeBonus}
 													</span>
 												) : (
-													<span className="text-ink/45">+</span>
+													<span className="text-foreground/45">+</span>
 												)}
 											</button>
 										)}

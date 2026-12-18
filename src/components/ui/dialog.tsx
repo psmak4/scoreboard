@@ -96,7 +96,7 @@ function DialogFooter({
 		<div
 			data-slot="dialog-footer"
 			className={cn(
-				'-mx-5 -mb-5 mt-2 flex flex-col-reverse gap-3 rounded-b-2xl border-t-3 border-ink bg-butter p-5 sm:flex-row sm:justify-end',
+				'-mx-5 -mb-5 mt-2 flex flex-col-reverse gap-3 rounded-b-2xl border-t-3 border-ink bg-background p-5 sm:flex-row sm:justify-end',
 				className,
 			)}
 			{...props}

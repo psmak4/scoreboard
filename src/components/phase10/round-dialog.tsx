@@ -208,7 +208,7 @@ const RoundDialog = ({ game, round, className }: Params) => {
 										{row.cards ? (
 											<output
 												id={`points-${index}`}
-												className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-white px-3 font-heading text-2xl tabular-nums"
+												className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-card px-3 font-heading text-2xl tabular-nums"
 											>
 												{row.points}
 											</output>
@@ -245,12 +245,12 @@ const RoundDialog = ({ game, round, className }: Params) => {
 												'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-3 border-ink px-3 text-sm font-extrabold shadow-[3px_3px_0_var(--ink)] outline-none focus-visible:ring-4 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none',
 												row.completed && !satOut
 													? 'bg-mint'
-													: 'bg-white hover:bg-butter',
+													: 'bg-card hover:bg-background',
 											)}
 										>
 											<span
 												aria-hidden="true"
-												className="grid size-5 place-items-center rounded-md border-2 border-ink bg-white"
+												className="grid size-5 place-items-center rounded-md border-2 border-ink bg-card"
 											>
 												{row.completed && !satOut && (
 													<CheckIcon

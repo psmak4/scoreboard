@@ -58,7 +58,7 @@ const RootLayout = () => {
 									'inline-flex items-center rounded-xl border-3 px-2 py-1.5 text-base sm:px-3 font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 									isActive
 										? 'border-ink bg-sun shadow-[3px_3px_0_var(--ink)]'
-										: 'border-transparent hover:bg-ink/8',
+										: 'border-transparent hover:bg-foreground/8',
 								)
 							}
 							aria-label="Players"

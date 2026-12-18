@@ -23,7 +23,7 @@ export const Choice = ({
 		disabled={disabled}
 		className={cn(
 			'rounded-full border-2 border-ink px-3 py-1.5 text-sm font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-50',
-			on ? 'bg-ink text-white' : 'bg-white',
+			on ? 'bg-primary text-primary-foreground' : 'bg-card',
 		)}
 	>
 		{children}
@@ -50,7 +50,7 @@ export const RuleSwitch = ({
 		aria-checked={on}
 		onClick={() => onChange(!on)}
 		disabled={disabled}
-		className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-white px-3 py-2.5 text-left outline-none focus-visible:ring-4 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-50"
+		className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-card px-3 py-2.5 text-left outline-none focus-visible:ring-4 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-50"
 	>
 		<span>
 			<span className="block text-sm font-extrabold">{title}</span>
@@ -60,13 +60,13 @@ export const RuleSwitch = ({
 			aria-hidden="true"
 			className={cn(
 				'relative h-6 w-11 shrink-0 rounded-full border-2 border-ink',
-				on ? 'bg-ink' : 'bg-butter',
+				on ? 'bg-ink' : 'bg-background',
 			)}
 		>
 			<span
 				className={cn(
 					'absolute top-1/2 size-4 -translate-y-1/2 rounded-full',
-					on ? 'right-0.5 bg-sun' : 'left-0.5 bg-ink',
+					on ? 'right-0.5 bg-sun' : 'left-0.5 bg-foreground',
 				)}
 			/>
 		</span>

@@ -142,7 +142,7 @@ const PrivacyPage = () => (
 
 		<section
 			aria-labelledby="privacy-heading"
-			className="pop space-y-5 rounded-3xl bg-white p-5 sm:p-6"
+			className="pop space-y-5 rounded-3xl bg-card p-5 sm:p-6"
 		>
 			<h2 id="privacy-heading" className="text-3xl">
 				Privacy
@@ -152,7 +152,7 @@ const PrivacyPage = () => (
 
 		<section
 			aria-labelledby="terms-heading"
-			className="pop space-y-5 rounded-3xl bg-white p-5 sm:p-6"
+			className="pop space-y-5 rounded-3xl bg-card p-5 sm:p-6"
 		>
 			<h2 id="terms-heading" className="text-3xl">
 				Terms of use

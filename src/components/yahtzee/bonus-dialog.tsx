@@ -62,7 +62,7 @@ const BonusDialog = ({ gameId, player, onClose }: Params) => {
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="flex items-center justify-between gap-3 rounded-2xl border-3 border-ink bg-butter p-3">
+				<div className="flex items-center justify-between gap-3 rounded-2xl border-3 border-ink bg-background p-3">
 					<Button
 						variant="outline"
 						size="icon-lg"

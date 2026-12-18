@@ -133,7 +133,7 @@ const GoalDialog = ({ config: base, game }: Params) => {
 									key={option.mode}
 									className={cn(
 										'cursor-pointer rounded-xl border-3 border-ink px-3 py-2 shadow-[2px_2px_0_var(--ink)] has-focus-visible:ring-4 has-focus-visible:ring-ring/60',
-										mode === option.mode ? 'bg-sun' : 'bg-white',
+										mode === option.mode ? 'bg-sun' : 'bg-card',
 									)}
 								>
 									<input

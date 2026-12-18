@@ -35,7 +35,7 @@ const MiniScoreboard = ({ summary, lowWins = false, limit = 4 }: Props) => {
 					<li
 						key={player.id}
 						className={`flex items-center gap-2 rounded-lg border-2 px-2 py-0.5 text-sm font-extrabold ${
-							isLeading ? 'border-ink bg-butter' : 'border-transparent'
+							isLeading ? 'border-ink bg-background' : 'border-transparent'
 						}`}
 					>
 						<span

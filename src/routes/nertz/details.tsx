@@ -33,9 +33,9 @@ const formatDelta = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}
 
 /** Each player's marker on a track from 0 to the target score. */
 const RaceTrack = ({ game }: { game: NertzGame }) => (
-	<div className="pop flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
+	<div className="pop flex items-center gap-3 rounded-2xl bg-card px-4 py-3">
 		<span className="shrink-0 text-sm font-extrabold">Race to {game.targetScore}</span>
-		<div className="relative h-4 flex-1 rounded-full border-2 border-ink bg-butter">
+		<div className="relative h-4 flex-1 rounded-full border-2 border-ink bg-background">
 			{scorePlayers(game).map((player) => {
 				const pct = Math.min(100, Math.max(0, (player.total / game.targetScore) * 100))
 				return (
@@ -73,7 +73,7 @@ const NertzDetails = () => {
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Nertz!</h1>
 				<div className="flex items-center gap-2">
-					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+					<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 						{game.rounds === 0 ? 'Not started' : `Round ${game.rounds}`}
 					</span>
 					<TargetScoreDialog
@@ -126,7 +126,7 @@ const NertzDetails = () => {
 			)}
 
 			{game.players.length === 0 ? (
-				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<h2 className="text-3xl">Who's playing?</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add everyone at the table, then score the first round.
@@ -212,13 +212,13 @@ const NertzDetails = () => {
 									Tap a round to fix or delete it.
 								</p>
 							</div>
-							<div className="pop overflow-x-auto rounded-2xl bg-white">
+							<div className="pop overflow-x-auto rounded-2xl bg-card">
 								<table className="w-full border-collapse text-base">
 									<thead>
-										<tr className="border-b-3 border-ink bg-butter">
+										<tr className="border-b-3 border-ink bg-background">
 											<th
 												scope="col"
-												className="sticky left-0 bg-butter px-3 py-2 text-left font-black"
+												className="sticky left-0 bg-background px-3 py-2 text-left font-black"
 											>
 												Player
 											</th>
@@ -233,7 +233,7 @@ const NertzDetails = () => {
 											))}
 											<th
 												scope="col"
-												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-butter px-3 py-2 text-right font-black"
+												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-background px-3 py-2 text-right font-black"
 											>
 												Total
 											</th>
@@ -244,11 +244,11 @@ const NertzDetails = () => {
 											return (
 												<tr
 													key={player.id}
-													className="border-b-2 border-ink/15 last:border-0"
+													className="border-b-2 border-foreground/15 last:border-0"
 												>
 													<th
 														scope="row"
-														className="sticky left-0 bg-white px-3 py-2 text-left font-extrabold whitespace-nowrap"
+														className="sticky left-0 bg-card px-3 py-2 text-left font-extrabold whitespace-nowrap"
 													>
 														<span className="inline-flex items-center gap-2">
 															<span
@@ -272,7 +272,7 @@ const NertzDetails = () => {
 															{player.scores[round - 1] ?? '–'}
 														</td>
 													))}
-													<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-white px-3 py-2 text-right font-heading text-xl tabular-nums">
+													<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-card px-3 py-2 text-right font-heading text-xl tabular-nums">
 														{player.total}
 													</td>
 												</tr>

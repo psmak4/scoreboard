@@ -31,11 +31,11 @@ type Params = {
 /** The house rules this game is using, as chips under the title. */
 const RuleChips = ({ game }: { game: HeartsGame }) => (
 	<ul className="flex flex-wrap gap-2 text-sm font-extrabold" aria-label="House rules">
-		<li className="rounded-full border-2 border-ink bg-white px-2.5 py-0.5">
+		<li className="rounded-full border-2 border-ink bg-card px-2.5 py-0.5">
 			Moon: {game.moonRule === 'others-add' ? 'everyone else +26' : 'shooter −26'}
 		</li>
 		{game.jackOfDiamonds && (
-			<li className="rounded-full border-2 border-ink bg-white px-2.5 py-0.5">
+			<li className="rounded-full border-2 border-ink bg-card px-2.5 py-0.5">
 				Jack of diamonds −10
 			</li>
 		)}
@@ -66,7 +66,7 @@ const HeartsDetails = () => {
 				<div className="flex flex-wrap items-end justify-between gap-3">
 					<h1 className="text-5xl">Hearts</h1>
 					<div className="flex items-center gap-2">
-						<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+						<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 							{game.hands === 0
 								? 'Not started'
 								: isOver
@@ -121,7 +121,7 @@ const HeartsDetails = () => {
 			)}
 
 			{game.players.length === 0 ? (
-				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<h2 className="text-3xl">Who's playing?</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add {MIN_PLAYERS} to {MAX_PLAYERS} players before the first deal. Lowest
@@ -222,13 +222,13 @@ const HeartsDetails = () => {
 									Tap a hand to fix or delete it.
 								</p>
 							</div>
-							<div className="pop overflow-x-auto rounded-2xl bg-white">
+							<div className="pop overflow-x-auto rounded-2xl bg-card">
 								<table className="w-full border-collapse text-base">
 									<thead>
-										<tr className="border-b-3 border-ink bg-butter">
+										<tr className="border-b-3 border-ink bg-background">
 											<th
 												scope="col"
-												className="sticky left-0 bg-butter px-3 py-2 text-left font-black"
+												className="sticky left-0 bg-background px-3 py-2 text-left font-black"
 											>
 												Player
 											</th>
@@ -243,7 +243,7 @@ const HeartsDetails = () => {
 											))}
 											<th
 												scope="col"
-												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-butter px-3 py-2 text-right font-black"
+												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-background px-3 py-2 text-right font-black"
 											>
 												Total
 											</th>
@@ -253,11 +253,11 @@ const HeartsDetails = () => {
 										{game.players.map((player) => (
 											<tr
 												key={player.id}
-												className="border-b-2 border-ink/15 last:border-0"
+												className="border-b-2 border-foreground/15 last:border-0"
 											>
 												<th
 													scope="row"
-													className="sticky left-0 bg-white px-3 py-2 text-left font-extrabold whitespace-nowrap"
+													className="sticky left-0 bg-card px-3 py-2 text-left font-extrabold whitespace-nowrap"
 												>
 													<span className="inline-flex items-center gap-2">
 														<span
@@ -287,7 +287,7 @@ const HeartsDetails = () => {
 														{player.scores[hand - 1]}
 													</td>
 												))}
-												<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-white px-3 py-2 text-right font-heading text-xl tabular-nums">
+												<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-card px-3 py-2 text-right font-heading text-xl tabular-nums">
 													{player.total}
 												</td>
 											</tr>

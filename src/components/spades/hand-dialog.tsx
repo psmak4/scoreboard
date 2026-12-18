@@ -200,10 +200,10 @@ const HandDialog = ({ game, hand, className }: Params) => {
 								key={team.id}
 								className="grid gap-3 rounded-2xl border-3 border-ink p-3"
 								style={{
-									background: `color-mix(in oklab, ${playerColor(team.colorIndex)} 22%, white)`,
+									background: `color-mix(in oklab, ${playerColor(team.colorIndex)} 22%, var(--card))`,
 								}}
 							>
-								<legend className="flex items-center gap-2 rounded-full border-2 border-ink bg-white px-2.5 py-0.5 text-sm font-black">
+								<legend className="flex items-center gap-2 rounded-full border-2 border-ink bg-card px-2.5 py-0.5 text-sm font-black">
 									<span
 										aria-hidden="true"
 										className="size-3.5 rounded-full border-2 border-ink"
@@ -280,8 +280,8 @@ const HandDialog = ({ game, hand, className }: Params) => {
 																className={cn(
 																	'cursor-pointer rounded-lg border-2 border-ink px-2 py-0.5 text-xs font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 																	seat.kind === kind
-																		? 'bg-ink text-white'
-																		: 'bg-white',
+																		? 'bg-primary text-primary-foreground'
+																		: 'bg-card',
 																)}
 															>
 																{label}

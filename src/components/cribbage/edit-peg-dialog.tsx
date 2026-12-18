@@ -80,7 +80,7 @@ const EditPegDialog = ({ game, peg, children }: Params) => {
 				render={
 					<button
 						type="button"
-						className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left outline-none hover:bg-butter focus-visible:ring-4 focus-visible:ring-ring/60"
+						className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left outline-none hover:bg-background focus-visible:ring-4 focus-visible:ring-ring/60"
 					>
 						{children}
 					</button>
@@ -114,7 +114,7 @@ const EditPegDialog = ({ game, peg, children }: Params) => {
 										'cursor-pointer rounded-full border-2 border-ink px-3 py-1 text-sm font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 										player.id === playerId
 											? 'shadow-[2px_2px_0_var(--ink)]'
-											: 'bg-white text-ink/70',
+											: 'bg-card text-foreground/70',
 									)}
 									style={
 										player.id === playerId

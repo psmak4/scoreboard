@@ -53,7 +53,7 @@ const History = ({ game }: { game: CribbageGame }) => {
 				</p>
 			</div>
 			<ol
-				className="pop max-h-96 overflow-y-auto rounded-2xl bg-white p-1.5"
+				className="pop max-h-96 overflow-y-auto rounded-2xl bg-card p-1.5"
 				aria-label="Score log"
 			>
 				{rows.reverse().map(({ peg, total, number }) => {
@@ -110,7 +110,7 @@ const CribbageDetails = () => {
 
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Cribbage</h1>
-				<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+				<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 					{!hasStarted ? 'Not started' : isOver ? 'Final' : `First to ${WINNING_SCORE}`}
 				</span>
 			</div>
@@ -151,7 +151,7 @@ const CribbageDetails = () => {
 			)}
 
 			{game.players.length === 0 ? (
-				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<h2 className="text-3xl">Who's playing?</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add two or three players. Playing in teams? Add each team as one player,

@@ -23,7 +23,7 @@ const KeepAwakeToggle = () => {
 			onClick={() => setKeepScreenOn(!keepScreenOn)}
 			className={cn(
 				'inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-1 text-sm font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
-				keepScreenOn ? 'bg-sun text-ink' : 'bg-white text-muted-foreground',
+				keepScreenOn ? 'bg-sun text-ink' : 'bg-card text-muted-foreground',
 			)}
 		>
 			<MonitorSmartphoneIcon className="size-4" strokeWidth={2.5} aria-hidden="true" />
@@ -32,13 +32,13 @@ const KeepAwakeToggle = () => {
 				aria-hidden="true"
 				className={cn(
 					'relative ml-0.5 h-4 w-7 rounded-full border-2 border-ink',
-					keepScreenOn ? 'bg-ink' : 'bg-butter',
+					keepScreenOn ? 'bg-ink' : 'bg-background',
 				)}
 			>
 				<span
 					className={cn(
 						'absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full',
-						keepScreenOn ? 'right-0.5 bg-sun' : 'left-0.5 bg-ink',
+						keepScreenOn ? 'right-0.5 bg-sun' : 'left-0.5 bg-foreground',
 					)}
 				/>
 			</span>
