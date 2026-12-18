@@ -29,6 +29,8 @@ import { Phase10HeroArt } from '@/components/phase10/hero-art'
 import { RUMMIKUB_ABOUT } from '@/components/rummikub/about'
 import { RUMMY_ABOUT } from '@/components/rummy/about'
 import { SKIPBO_ABOUT } from '@/components/skipbo/about'
+import { SKULL_KING_ABOUT } from '@/components/skull-king/about'
+import { SkullKingCardArt } from '@/components/skull-king/hero-art'
 import { UNO_ABOUT } from '@/components/uno/about'
 import { FiveCrownsCardArt, FiveCrownsHeroArt } from '@/components/five-crowns/hero-art'
 import { DiceArt } from '@/components/yahtzee/dice-art'
@@ -61,6 +63,7 @@ import { summarizeGame as summarizeQwixx, useQwixxStore } from '@/stores/qwixx-s
 import { roundGameStore, summarizeGame as summarizeRoundGame } from '@/stores/round-game-store'
 import { summarizeGame as summarizeWildCard, useWildCardStore } from '@/stores/wild-card-store'
 import { summarizeGame as summarizeSkyjo, useSkyjoStore } from '@/stores/skyjo-store'
+import { summarizeGame as summarizeSkullKing, useSkullKingStore } from '@/stores/skull-king-store'
 import { summarizeGame as summarizeSpades, useSpadesStore } from '@/stores/spades-store'
 import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -765,6 +768,27 @@ export const GAMES: readonly GameEntry[] = [
 		saved: savedGames(useQwixxStore, summarizeQwixx),
 		List: lazy(() => import('@/routes/qwixx/list')),
 		Details: lazy(() => import('@/routes/qwixx/details')),
+	},
+	{
+		path: '/skull-king',
+		category: 'cards',
+		aliases: ['Skullking', 'Pirate', 'Pirates', 'Trick taking', 'Bidding'],
+		name: 'Skull King',
+		color: 'var(--grape)',
+		blurb: 'Bid your tricks over ten pirate rounds. Exact bids score, bonuses for the big captures.',
+		seats: {
+			min: 2,
+			max: 8,
+			hint: 'Two players add Graybeard, a ghost hand that takes tricks too.',
+		},
+		Art: SkullKingCardArt,
+		about: SKULL_KING_ABOUT,
+		howToPlay: () => guide(import('@/components/skull-king/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/skull-king/score-sheet')),
+		storageKey: useSkullKingStore.persist.getOptions().name!,
+		saved: savedGames(useSkullKingStore, summarizeSkullKing),
+		List: lazy(() => import('@/routes/skull-king/list')),
+		Details: lazy(() => import('@/routes/skull-king/details')),
 	},
 	{
 		path: '/wild-card',

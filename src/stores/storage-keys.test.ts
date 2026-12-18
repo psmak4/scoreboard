@@ -18,6 +18,7 @@ import { useWildCardStore } from '@/stores/wild-card-store'
 import { useRosterStore } from '@/stores/roster-store'
 import { useSettingsStore } from '@/stores/settings-store'
 import { useSkyjoStore } from '@/stores/skyjo-store'
+import { useSkullKingStore } from '@/stores/skull-king-store'
 import { useSpadesStore } from '@/stores/spades-store'
 import { useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -44,6 +45,7 @@ describe('saved-game storage', () => {
 			useFarkleStore,
 			useSkyjoStore,
 			useQwixxStore,
+			useSkullKingStore,
 			useWildCardStore,
 			useRosterStore,
 			useSettingsStore,
@@ -74,6 +76,7 @@ describe('saved-game storage', () => {
 			'scoreboard-farkle-games v1',
 			'scoreboard-skyjo-games v1',
 			'scoreboard-qwixx-games v1',
+			'scoreboard-skull-king-games v1',
 			'scoreboard-wild-card-games v1',
 			'scoreboard-roster v1',
 			'scoreboard-settings v1',
