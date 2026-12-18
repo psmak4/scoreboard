@@ -11,6 +11,8 @@ import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
 import { FARKLE_ABOUT } from '@/components/farkle/about'
 import { FarkleArt } from '@/components/farkle/hero-art'
+import { QWIXX_ABOUT } from '@/components/qwixx/about'
+import { QwixxArt } from '@/components/qwixx/hero-art'
 import { CanastaBasketArt, CanastaHeroArt } from '@/components/canasta/hero-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { EuchreArt, EuchreHeroArt } from '@/components/euchre/hero-art'
@@ -51,6 +53,7 @@ import {
 import { summarizeGame as summarizeHearts, useHeartsStore } from '@/stores/hearts-store'
 import { summarizeGame as summarizeNertz, useNertzStore } from '@/stores/nertz-store'
 import { summarizeGame as summarizePhase10, usePhase10Store } from '@/stores/phase10-store'
+import { summarizeGame as summarizeQwixx, useQwixxStore } from '@/stores/qwixx-store'
 import { roundGameStore, summarizeGame as summarizeRoundGame } from '@/stores/round-game-store'
 import { summarizeGame as summarizeWildCard, useWildCardStore } from '@/stores/wild-card-store'
 import { summarizeGame as summarizeSpades, useSpadesStore } from '@/stores/spades-store'
@@ -682,6 +685,23 @@ export const GAMES: readonly GameEntry[] = [
 		saved: savedGames(useFarkleStore, summarizeFarkle),
 		List: lazy(() => import('@/routes/farkle/list')),
 		Details: lazy(() => import('@/routes/farkle/details')),
+	},
+	{
+		path: '/qwixx',
+		category: 'dice',
+		aliases: ['Quixx', 'Qwix', 'Roll and write'],
+		name: 'Qwixx',
+		color: 'var(--grape)',
+		blurb: 'Cross off numbers in four colored rows and lock them up. Highest score wins.',
+		seats: { min: 2, max: 5 },
+		Art: QwixxArt,
+		about: QWIXX_ABOUT,
+		howToPlay: () => guide(import('@/components/qwixx/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/qwixx/score-sheet')),
+		storageKey: useQwixxStore.persist.getOptions().name!,
+		saved: savedGames(useQwixxStore, summarizeQwixx),
+		List: lazy(() => import('@/routes/qwixx/list')),
+		Details: lazy(() => import('@/routes/qwixx/details')),
 	},
 	{
 		path: '/wild-card',
