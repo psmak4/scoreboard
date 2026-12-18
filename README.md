@@ -30,6 +30,8 @@ the run.
 
 - `nertz-game.spec.ts`: a whole game, fixing an earlier round, rematch, the share text and image,
   reloading and opening a saved game by its address. Nertz stands in for every game here.
+- `skyjo.spec.ts`: a Skyjo game where the round ender's score doubles, a grid no deal can make,
+  and tapping the cards.
 - `players-groups.spec.ts`: save players, make a group, start a game with it.
 - `offline.spec.ts`, `sw-update.spec.ts`: a game played offline, and one surviving an update.
 - `cross-tab.spec.ts`: what happens with one game open in two tabs (they don't sync yet; the

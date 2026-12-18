@@ -11,6 +11,7 @@ describe('game registry', () => {
 			'Cribbage /cribbage',
 			'Spades /spades',
 			'Euchre /euchre',
+			'Rook /rook',
 			'Hearts /hearts',
 			'Uno /uno',
 			'Rummy /rummy',
@@ -21,6 +22,7 @@ describe('game registry', () => {
 			'Five Crowns /five-crowns',
 			'Canasta /canasta',
 			'Farkle /farkle',
+			'Skyjo /skyjo',
 			'Qwixx /qwixx',
 			'Wild Card /wild-card',
 		])

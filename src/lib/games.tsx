@@ -10,12 +10,15 @@ import {
 import { GIN_ABOUT } from '@/components/gin/about'
 import GameArt from '@/components/round-game/game-art'
 import { FARKLE_ABOUT } from '@/components/farkle/about'
+import { SKYJO_ABOUT } from '@/components/skyjo/about'
+import { SkyjoCardArt } from '@/components/skyjo/hero-art'
 import { FarkleArt } from '@/components/farkle/hero-art'
 import { QWIXX_ABOUT } from '@/components/qwixx/about'
 import { QwixxArt } from '@/components/qwixx/hero-art'
 import { CanastaBasketArt, CanastaHeroArt } from '@/components/canasta/hero-art'
 import { CribbageHeroArt } from '@/components/cribbage/hero-art'
 import { EuchreArt, EuchreHeroArt } from '@/components/euchre/hero-art'
+import { RookArt, RookHeroArt } from '@/components/rook/hero-art'
 import { GolfHeroArt } from '@/components/golf/hero-art'
 import { HeartsHeroArt } from '@/components/hearts/hero-art'
 import { SpadesHeroArt } from '@/components/spades/hero-art'
@@ -41,6 +44,7 @@ import { summarizeGame as summarizeCanasta, useCanastaStore } from '@/stores/can
 import { summarizeGame as summarizeCribbage, useCribbageStore } from '@/stores/cribbage-store'
 import { summarizeGame as summarizeFarkle, useFarkleStore } from '@/stores/farkle-store'
 import { summarizeGame as summarizeEuchre, useEuchreStore } from '@/stores/euchre-store'
+import { summarizeGame as summarizeRook, useRookStore } from '@/stores/rook-store'
 import {
 	summarizeGame as summarizeFiveCrowns,
 	useFiveCrownsStore,
@@ -56,6 +60,7 @@ import { summarizeGame as summarizePhase10, usePhase10Store } from '@/stores/pha
 import { summarizeGame as summarizeQwixx, useQwixxStore } from '@/stores/qwixx-store'
 import { roundGameStore, summarizeGame as summarizeRoundGame } from '@/stores/round-game-store'
 import { summarizeGame as summarizeWildCard, useWildCardStore } from '@/stores/wild-card-store'
+import { summarizeGame as summarizeSkyjo, useSkyjoStore } from '@/stores/skyjo-store'
 import { summarizeGame as summarizeSpades, useSpadesStore } from '@/stores/spades-store'
 import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yahtzee-store'
 
@@ -502,6 +507,46 @@ export const GAMES: readonly GameEntry[] = [
 		Details: lazy(() => import('@/routes/euchre/details')),
 	},
 	{
+		path: '/rook',
+		category: 'cards',
+		aliases: ['Rook bird', 'Kentucky Discard', 'Trick taking'],
+		name: 'Rook',
+		color: 'var(--sky)',
+		blurb: 'Bid for the nest, name trump and capture the counters. First team to 300 wins.',
+		seats: { min: 4, max: 4, hint: 'Partners sit across: 1st and 3rd play 2nd and 4th.' },
+		Art: RookArt,
+		about: {
+			tagline: 'Win the bid, grab the nest, and don’t let the bird fly away.',
+			facts: ['4 players', '2 teams of partners', 'Race to 300'],
+			HeroArt: RookHeroArt,
+			scoring: [
+				'Counters: 5s are worth 5, 10s and 14s are 10, the Rook bird is 20. That’s 120 in every hand.',
+				'Bids open at 70 and go up in 5s. The high bidder takes the nest and names trump.',
+				'Make your bid: each team scores the counters it took.',
+				'Get set: the bidders lose what they bid. The other team still scores its counters.',
+			],
+			houseRules: [
+				'Log each hand: who won the bid, the bid, and one team’s counters. The other team gets the rest.',
+				'First team to 300 wins. Play to 500 or anything else, and set the lowest bid your table uses.',
+				'Playing with the 1s (180 a hand) or a last-trick bonus (200)? Pick it before the first hand.',
+				'Name all four players and it tracks whose deal it is.',
+				'Tap any hand to fix it or delete it.',
+			],
+			description:
+				'Free Rook score keeper for two teams. Log bids and counters, see who got set, and race to 300. Works offline.',
+			empty: {
+				title: 'The nest is empty',
+				hint: 'Grab a partner, sit across from each other, deal nine each and five to the nest. Then start bidding.',
+			},
+		},
+		howToPlay: () => guide(import('@/components/rook/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/rook/score-sheet')),
+		storageKey: useRookStore.persist.getOptions().name!,
+		saved: savedGames(useRookStore, summarizeRook),
+		List: lazy(() => import('@/routes/rook/list')),
+		Details: lazy(() => import('@/routes/rook/details')),
+	},
+	{
 		path: '/hearts',
 		category: 'cards',
 		aliases: ['Black Lady', 'Black Maria', 'Trick taking'],
@@ -685,6 +730,24 @@ export const GAMES: readonly GameEntry[] = [
 		saved: savedGames(useFarkleStore, summarizeFarkle),
 		List: lazy(() => import('@/routes/farkle/list')),
 		Details: lazy(() => import('@/routes/farkle/details')),
+	},
+	{
+		path: '/skyjo',
+		category: 'cards',
+		aliases: ['Sky-Jo', 'Skyjo Action', 'Skio'],
+		lowWins: true,
+		name: 'Skyjo',
+		color: 'var(--sky)',
+		blurb: 'Flip and swap a grid of 12 cards and clear matching columns. Lowest score wins.',
+		seats: { min: 2, max: 8 },
+		Art: SkyjoCardArt,
+		about: SKYJO_ABOUT,
+		howToPlay: () => guide(import('@/components/skyjo/how-to-play')),
+		scoreSheet: () => sheetOf(import('@/components/skyjo/score-sheet')),
+		storageKey: useSkyjoStore.persist.getOptions().name!,
+		saved: savedGames(useSkyjoStore, summarizeSkyjo),
+		List: lazy(() => import('@/routes/skyjo/list')),
+		Details: lazy(() => import('@/routes/skyjo/details')),
 	},
 	{
 		path: '/qwixx',

@@ -81,6 +81,28 @@ export const seatTeams = (
 export const seatName = (team: Team, seat: number) =>
 	team.players[seat]?.trim() || `Partner ${seat + 1}`
 
+/**
+ * The four seats in order around the table. Partners sit across, so the deal
+ * goes Team 1, Team 2, Team 1's partner, Team 2's partner.
+ */
+const SEATS = [
+	[0, 0],
+	[1, 0],
+	[0, 1],
+	[1, 1],
+] as const
+
+/**
+ * Who deals hand `index` (counting from 0, plus however far the deal was
+ * passed), or null until all four partners have names. The deal passes to the
+ * left after every hand.
+ */
+export const dealerAt = (teams: readonly [Team, Team], index: number) => {
+	if (teams.some((team) => team.players.some((p) => p.trim() === ''))) return null
+	const [t, s] = SEATS[index % 4]
+	return { team: t, name: seatName(teams[t], s) }
+}
+
 /** "Ann & Bob", or nothing when neither partner has a name yet. */
 export const partnersLabel = (team: Team) =>
 	team.players
