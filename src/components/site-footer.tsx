@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { APP_VERSION } from '@/lib/build-info'
 import { GAME_CATEGORIES, GAMES } from '@/lib/games'
 import { SUGGEST_GAME_PATH } from '@/lib/contact'
+import { HOW_TO_PLAY_INDEX_PATH } from '@/lib/how-to-play'
 import { cn } from '@/lib/utils'
 import ThemeToggle from '@/components/theme-toggle'
 
@@ -77,6 +78,11 @@ const SiteFooter = () => {
 							<li>
 								<Link to="/about" className={linkClass}>
 									About
+								</Link>
+							</li>
+							<li>
+								<Link to={HOW_TO_PLAY_INDEX_PATH} className={linkClass}>
+									How to play
 								</Link>
 							</li>
 							<li>

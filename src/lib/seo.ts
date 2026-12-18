@@ -40,6 +40,11 @@ export const CONTACT_TITLE = `Contact | ${SITE_NAME}`
 export const CONTACT_DESCRIPTION =
 	'Suggest a game for Scoreboard to keep score for, report a bug or ask a question. No account needed.'
 
+export const HOW_TO_PLAY_TITLE = `How to play: rules for card, dice and tile games | ${SITE_NAME}`
+
+export const HOW_TO_PLAY_DESCRIPTION =
+	'Plain-English rules for Nertz, Phase 10, Cribbage, Spades, Canasta and more: setup, turns, scoring and how to win.'
+
 type GameLike = { name: string; blurb: string; about?: { description: string; title?: string } }
 
 export const gameTitle = (game: Pick<GameLike, 'name' | 'about'>) =>
@@ -49,6 +54,10 @@ export const gameDescription = (game: GameLike) =>
 	game.about?.description ??
 	`Free ${game.name} score keeper. ${game.blurb} Works offline, nothing to sign up for.`
 
+/** A game's how-to-play page, like "How to play Nertz: rules & scoring | Scoreboard". */
+export const howToPlayTitle = (game: Pick<GameLike, 'name'>) =>
+	`How to play ${game.name}: rules & scoring | ${SITE_NAME}`
+
 /** The tab title for a path, like "Nertz Score Keeper | Scoreboard" on /nertz/abc. */
 export const titleForPath = (pathname: string, games: readonly (GameLike & { path: string })[]) => {
 	if (pathname === '/') return HOME_TITLE
@@ -56,7 +65,9 @@ export const titleForPath = (pathname: string, games: readonly (GameLike & { pat
 	if (pathname === '/players') return PLAYERS_TITLE
 	if (pathname === '/privacy') return PRIVACY_TITLE
 	if (pathname === '/contact') return CONTACT_TITLE
+	if (pathname === '/how-to-play') return HOW_TO_PLAY_TITLE
 	const game = games.find((g) => pathname === g.path || pathname.startsWith(`${g.path}/`))
 	if (game && pathname === `${game.path}/games`) return `${game.name} games | ${SITE_NAME}`
+	if (game && pathname === `${game.path}/how-to-play`) return howToPlayTitle(game)
 	return game ? gameTitle(game) : SITE_NAME
 }

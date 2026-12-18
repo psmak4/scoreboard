@@ -14,7 +14,8 @@ import { themeScript } from './src/lib/theme.ts'
  * Search engines and link previews (Slack, iMessage, Discord...) don't run the
  * app's JavaScript, so every page they might read gets real HTML at build time:
  *
- * - `index.html`, `about.html` and one per game (`nertz.html`...) with its own
+ * - `index.html`, `about.html`, one per game (`nertz.html`...) and one per
+ *   game's rules (`nertz/how-to-play.html`), each with its own
  *   title, description, canonical URL, Open Graph / Twitter tags and schema.org
  *   JSON-LD, and the page itself rendered into `#root` (src/seo/prerender.tsx;
  *   the browser hydrates it, see src/lib/prerender.ts);
@@ -121,7 +122,7 @@ type SeoPage = {
 	structuredData: (base: string) => object | undefined
 }
 type BuildModule = {
-	seoPages: () => SeoPage[]
+	seoPages: () => Promise<SeoPage[]>
 	renderPage: (path: string) => Promise<string>
 	prerenderScript: (path: string, storageKeys: readonly string[]) => string
 	renderOgSvg: (
@@ -230,7 +231,7 @@ export const seoPlugin = (): Plugin => {
 			})
 			try {
 				const module = (await server.ssrLoadModule('/src/seo/build.tsx')) as BuildModule
-				const pages = module.seoPages()
+				const pages = await module.seoPages()
 				const palette = readPalette(`${root}/src/index.css`)
 				const fonts = {
 					heading: font('@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff'),
@@ -312,13 +313,14 @@ export const seoPlugin = (): Plugin => {
 						: 'User-agent: *\nDisallow: /\n',
 				})
 
-				// Netlify: each page's HTML, plus each game's for its saved games, then the SPA fallback.
-				const rewrites = pages
-					.filter((p) => p.path !== '/')
-					.flatMap((p) => [
-						`${p.path} /${p.file} 200`,
-						...(p.hasSubpages ? [`${p.path}/* /${p.file} 200`] : []),
-					])
+				// Netlify: each page's HTML, plus each game's for its saved games, then
+				// the SPA fallback. Netlify takes the first rule that matches, so every
+				// exact page (like /nertz/how-to-play) comes before the /nertz/* catch-all.
+				const others = pages.filter((p) => p.path !== '/')
+				const rewrites = [
+					...others.map((p) => `${p.path} /${p.file} 200`),
+					...others.flatMap((p) => (p.hasSubpages ? [`${p.path}/* /${p.file} 200`] : [])),
+				]
 				// The production site's old netlify.app address sends everyone to the
 				// real domain. Only that exact host: deploy previews and branch deploys
 				// (deploy-preview-1--the-scoreboard-app.netlify.app) are left alone.

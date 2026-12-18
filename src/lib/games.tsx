@@ -32,6 +32,7 @@ import { WildCardArt } from '@/components/wild-card/hero-art'
 import { YahtzeeHeroArt } from '@/components/yahtzee/hero-art'
 import { savedGames, type SavedGames } from '@/lib/saved-games'
 import type { GameSeats } from '@/lib/seats'
+import type { HowToPlay } from '@/lib/how-to-play'
 import { ROUND_GAMES, type RoundGameConfig, type RoundGameKey } from '@/lib/round-games'
 import { summarizeGame as summarizeCanasta, useCanastaStore } from '@/stores/canasta-store'
 import { summarizeGame as summarizeCribbage, useCribbageStore } from '@/stores/cribbage-store'
@@ -134,6 +135,11 @@ export type GameEntry = {
 	/** The landing page content; games without it show a plain saved-games list. */
 	about?: GameAbout
 	/**
+	 * Loads its full rules for /<game>/how-to-play. Every real game has one;
+	 * only Wild Card (any game at all) doesn't.
+	 */
+	howToPlay?: () => Promise<HowToPlay>
+	/**
 	 * Its landing page at `path`, and with `view="history"` every saved game at
 	 * `${path}/games`. Given its own entry. Loaded only when someone opens it.
 	 */
@@ -142,6 +148,9 @@ export type GameEntry = {
 	Details: ComponentType
 }
 
+/** A game's how-to-play guide, from its module's default export. Loaded only when its page opens. */
+const guide = async (module: Promise<{ default: HowToPlay }>) => (await module).default
+
 /** Landing page content for the round games, by key. A game left out gets the plain list. */
 const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
 	uno: UNO_ABOUT,
@@ -149,6 +158,15 @@ const ROUND_GAME_ABOUT: Partial<Record<RoundGameKey, GameAbout>> = {
 	rummikub: RUMMIKUB_ABOUT,
 	gin: GIN_ABOUT,
 	skipbo: SKIPBO_ABOUT,
+}
+
+/** The full how-to-play guides for the round games, by key. */
+const ROUND_GAME_HOW_TO_PLAY: Record<RoundGameKey, () => Promise<HowToPlay>> = {
+	uno: () => guide(import('@/components/uno/how-to-play')),
+	rummy: () => guide(import('@/components/rummy/how-to-play')),
+	gin: () => guide(import('@/components/gin/how-to-play')),
+	rummikub: () => guide(import('@/components/rummikub/how-to-play')),
+	skipbo: () => guide(import('@/components/skipbo/how-to-play')),
 }
 
 /** Category and search aliases for the round games, by key. */
@@ -174,6 +192,7 @@ const roundGame = (config: RoundGameConfig, about?: GameAbout): GameEntry => {
 		storageKey: useStore.persist.getOptions().name!,
 		saved: savedGames(useStore, (game) => summarizeRoundGame(config, game)),
 		about,
+		howToPlay: ROUND_GAME_HOW_TO_PLAY[config.key],
 		List: lazy(async () => {
 			const { default: RoundGameList } = await import('@/routes/round-game/list')
 			return {
@@ -218,6 +237,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Grab a deck for everyone, deal out your Nertz piles, and start the first game.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/nertz/how-to-play')),
 		storageKey: useNertzStore.persist.getOptions().name!,
 		saved: savedGames(useNertzStore, summarizeNertz),
 		List: lazy(() => import('@/routes/nertz/list')),
@@ -255,6 +275,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Shuffle the deck, deal ten cards each and go for two sets of three.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/phase10/how-to-play')),
 		storageKey: usePhase10Store.persist.getOptions().name!,
 		saved: savedGames(usePhase10Store, summarizePhase10),
 		List: lazy(() => import('@/routes/phase10/list')),
@@ -294,6 +315,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Deal six cards each, flip two, and tee off on the first game.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/golf/how-to-play')),
 		storageKey: useGolfStore.persist.getOptions().name!,
 		saved: savedGames(useGolfStore, summarizeGolf),
 		List: lazy(() => import('@/routes/golf/list')),
@@ -332,6 +354,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Grab five dice and a cup, then start the first game. Thirteen turns, thirteen boxes.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/yahtzee/how-to-play')),
 		storageKey: useYahtzeeStore.persist.getOptions().name!,
 		saved: savedGames(useYahtzeeStore, summarizeYahtzee),
 		List: lazy(() => import('@/routes/yahtzee/list')),
@@ -369,6 +392,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Shuffle up, cut for the first crib, and start the first game. First peg to 121 wins.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/cribbage/how-to-play')),
 		storageKey: useCribbageStore.persist.getOptions().name!,
 		saved: savedGames(useCribbageStore, summarizeCribbage),
 		List: lazy(() => import('@/routes/cribbage/list')),
@@ -406,6 +430,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Grab a partner, sit across from each other, deal thirteen each and call your bids.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/spades/how-to-play')),
 		storageKey: useSpadesStore.persist.getOptions().name!,
 		saved: savedGames(useSpadesStore, summarizeSpades),
 		List: lazy(() => import('@/routes/spades/list')),
@@ -444,6 +469,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Grab a partner, sit across from each other, deal five each and turn up the kitty.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/euchre/how-to-play')),
 		storageKey: useEuchreStore.persist.getOptions().name!,
 		saved: savedGames(useEuchreStore, summarizeEuchre),
 		List: lazy(() => import('@/routes/euchre/list')),
@@ -483,6 +509,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Deal the whole deck, pass three cards left, and lead the two of clubs.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/hearts/how-to-play')),
 		storageKey: useHeartsStore.persist.getOptions().name!,
 		saved: savedGames(useHeartsStore, summarizeHearts),
 		List: lazy(() => import('@/routes/hearts/list')),
@@ -524,6 +551,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Shuffle the dominoes face down, draw your hands, and set the double-12 in the hub.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/mexican-train/how-to-play')),
 		storageKey: useMexicanTrainStore.persist.getOptions().name!,
 		saved: savedGames(useMexicanTrainStore, summarizeMexicanTrain),
 		List: lazy(() => import('@/routes/mexican-train/list')),
@@ -562,6 +590,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Shuffle the deck, deal three cards each, and remember: 3s are wild.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/five-crowns/how-to-play')),
 		storageKey: useFiveCrownsStore.persist.getOptions().name!,
 		saved: savedGames(useFiveCrownsStore, summarizeFiveCrowns),
 		List: lazy(() => import('@/routes/five-crowns/list')),
@@ -604,6 +633,7 @@ export const GAMES: readonly GameEntry[] = [
 				hint: 'Shuffle two decks with the jokers, deal eleven each, and start the first game.',
 			},
 		},
+		howToPlay: () => guide(import('@/components/canasta/how-to-play')),
 		storageKey: useCanastaStore.persist.getOptions().name!,
 		saved: savedGames(useCanastaStore, summarizeCanasta),
 		List: lazy(() => import('@/routes/canasta/list')),
@@ -619,6 +649,7 @@ export const GAMES: readonly GameEntry[] = [
 		seats: { min: 2 },
 		Art: FarkleArt,
 		about: FARKLE_ABOUT,
+		howToPlay: () => guide(import('@/components/farkle/how-to-play')),
 		storageKey: useFarkleStore.persist.getOptions().name!,
 		saved: savedGames(useFarkleStore, summarizeFarkle),
 		List: lazy(() => import('@/routes/farkle/list')),
