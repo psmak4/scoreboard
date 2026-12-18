@@ -43,7 +43,7 @@ const Sent = ({ onAnother }: { onAnother: () => void }) => (
 	>
 		<span
 			aria-hidden="true"
-			className="grid size-12 -rotate-6 place-items-center rounded-xl border-3 border-ink bg-white"
+			className="grid size-12 -rotate-6 place-items-center rounded-xl border-3 border-ink bg-card"
 		>
 			<CheckIcon className="size-7" strokeWidth={3.5} />
 		</span>
@@ -110,7 +110,7 @@ const ContactPage = () => {
 				<form
 					name="contact"
 					onSubmit={submit}
-					className="pop space-y-5 rounded-3xl bg-white p-5 sm:p-6"
+					className="pop space-y-5 rounded-3xl bg-card p-5 sm:p-6"
 					aria-labelledby={`${id}-heading`}
 				>
 					<h2 id={`${id}-heading`} className="text-3xl">
@@ -125,7 +125,9 @@ const ContactPage = () => {
 									key={t.id}
 									className={cn(
 										'inline-flex cursor-pointer items-center rounded-full border-2 border-ink px-4 py-2 font-extrabold has-focus-visible:ring-4 has-focus-visible:ring-ring/60',
-										topic === t.id ? 'bg-ink text-sun' : 'bg-white',
+										topic === t.id
+											? 'bg-primary text-primary-foreground'
+											: 'bg-card',
 									)}
 								>
 									<input
@@ -169,7 +171,7 @@ const ContactPage = () => {
 							maxLength={MESSAGE_LIMIT}
 							required
 							rows={6}
-							className="w-full min-w-0 rounded-xl border-3 border-input bg-white px-3 py-2 text-lg font-bold outline-none placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-ring/50"
+							className="w-full min-w-0 rounded-xl border-3 border-input bg-card px-3 py-2 text-lg font-bold outline-none placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-ring/50"
 						/>
 					</div>
 

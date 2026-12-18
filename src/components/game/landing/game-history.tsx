@@ -40,7 +40,7 @@ const HistoryRow = ({
 }) => {
 	const standings = summaryStandings(summary, { lowWins })
 	return (
-		<li className="pop-sm relative flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
+		<li className="pop-sm relative flex items-center gap-3 rounded-2xl bg-card px-4 py-3">
 			<div className="min-w-0 flex-1 space-y-1">
 				<div className="flex flex-col items-start gap-1">
 					<Link
@@ -186,7 +186,7 @@ const GameHistory = ({ game, summaries, lowWins, roster, onDeleteGame }: Props) 
 			</header>
 
 			{summaries.length === 0 ? (
-				<section className="pop flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-10 text-center">
+				<section className="pop flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-10 text-center">
 					<Art className="animate-wiggle w-32" />
 					<h2 className="text-3xl">Nothing saved yet</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
@@ -202,7 +202,7 @@ const GameHistory = ({ game, summaries, lowWins, roster, onDeleteGame }: Props) 
 						<div
 							role="group"
 							aria-label="Show"
-							className="pop-sm inline-flex rounded-xl bg-white p-1"
+							className="pop-sm inline-flex rounded-xl bg-card p-1"
 						>
 							{STATUS_FILTERS.map((option) => (
 								<button
@@ -222,7 +222,7 @@ const GameHistory = ({ game, summaries, lowWins, roster, onDeleteGame }: Props) 
 								<select
 									value={player ?? ''}
 									onChange={(e) => setFilter('player', e.target.value || null)}
-									className="pop-sm h-10 min-w-0 cursor-pointer rounded-xl bg-white px-2 font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
+									className="pop-sm h-10 min-w-0 cursor-pointer rounded-xl bg-card px-2 font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
 								>
 									<option value="">Everyone</option>
 									{players.map((p) => (
@@ -236,7 +236,7 @@ const GameHistory = ({ game, summaries, lowWins, roster, onDeleteGame }: Props) 
 					</div>
 
 					{games.length === 0 ? (
-						<section className="pop flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-8 text-center">
+						<section className="pop flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-8 text-center">
 							<p className="text-2xl font-heading">No games match</p>
 							<Button
 								variant="outline"

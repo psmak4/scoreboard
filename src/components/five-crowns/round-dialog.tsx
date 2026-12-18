@@ -163,7 +163,7 @@ const RoundDialog = ({ game, round, className }: Params) => {
 									{tapped[index] ? (
 										<output
 											id={`${idPrefix}-${index}`}
-											className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-white px-3 font-heading text-2xl tabular-nums"
+											className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-card px-3 font-heading text-2xl tabular-nums"
 										>
 											{scores[index]}
 										</output>

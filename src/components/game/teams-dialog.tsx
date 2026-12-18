@@ -92,7 +92,7 @@ const TeamsDialog = ({ teams: saved, onSave, prominent = false }: Params) => {
 							key={saved[t].id}
 							className="grid gap-3 rounded-2xl border-3 border-ink p-3"
 							style={{
-								background: `color-mix(in oklab, ${playerColor(saved[t].colorIndex)} 22%, white)`,
+								background: `color-mix(in oklab, ${playerColor(saved[t].colorIndex)} 22%, var(--card))`,
 							}}
 						>
 							<legend className="sr-only">Team {t + 1}</legend>

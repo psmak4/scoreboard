@@ -158,7 +158,7 @@ const NumberBox = ({
 			{cards?.counts ? (
 				<output
 					id={id}
-					className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-white px-3 text-lg font-bold tabular-nums"
+					className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-card px-3 text-lg font-bold tabular-nums"
 				>
 					{value || '0'}
 				</output>
@@ -300,10 +300,10 @@ const HandDialog = ({ game, hand, className }: Params) => {
 								key={side.id}
 								className="grid gap-3 rounded-2xl border-3 border-ink p-3"
 								style={{
-									background: `color-mix(in oklab, ${playerColor(side.colorIndex)} 22%, white)`,
+									background: `color-mix(in oklab, ${playerColor(side.colorIndex)} 22%, var(--card))`,
 								}}
 							>
-								<legend className="flex items-center gap-2 rounded-full border-2 border-ink bg-white px-2.5 py-0.5 text-sm font-black">
+								<legend className="flex items-center gap-2 rounded-full border-2 border-ink bg-card px-2.5 py-0.5 text-sm font-black">
 									<span
 										aria-hidden="true"
 										className="size-3.5 rounded-full border-2 border-ink"
@@ -321,7 +321,7 @@ const HandDialog = ({ game, hand, className }: Params) => {
 										{parts ? (
 											<output
 												id={`${prefix}-points`}
-												className="flex h-12 items-center rounded-xl border-3 border-ink bg-white px-3 font-heading text-2xl tabular-nums"
+												className="flex h-12 items-center rounded-xl border-3 border-ink bg-card px-3 font-heading text-2xl tabular-nums"
 											>
 												{signed(parts.total)}
 											</output>
@@ -358,7 +358,7 @@ const HandDialog = ({ game, hand, className }: Params) => {
 								</div>
 
 								{parts && (
-									<div className="grid gap-3 rounded-xl border-2 border-ink bg-white p-3">
+									<div className="grid gap-3 rounded-xl border-2 border-ink bg-card p-3">
 										<div className="grid grid-cols-2 gap-3">
 											<NumberBox
 												id={`${prefix}-natural`}
@@ -400,7 +400,7 @@ const HandDialog = ({ game, hand, className }: Params) => {
 															'min-w-9 cursor-pointer rounded-lg border-2 border-ink px-2 py-1 text-sm font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 															form.count.redThrees === n
 																? 'bg-tomato'
-																: 'bg-white',
+																: 'bg-card',
 														)}
 													>
 														{n}
@@ -428,8 +428,8 @@ const HandDialog = ({ game, hand, className }: Params) => {
 														className={cn(
 															'cursor-pointer rounded-lg border-2 border-ink px-2 py-1 text-xs font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 															form.count.out === out
-																? 'bg-ink text-white'
-																: 'bg-white',
+																? 'bg-primary text-primary-foreground'
+																: 'bg-card',
 														)}
 													>
 														{label}

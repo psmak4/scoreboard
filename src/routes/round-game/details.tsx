@@ -43,7 +43,7 @@ const GinFinal = ({ players, winner }: { players: ScoredPlayer[]; winner: Scored
 	const loserRow = rows.find((r) => r.id !== winner.id)
 
 	return (
-		<div className="pop overflow-x-auto rounded-2xl bg-white">
+		<div className="pop overflow-x-auto rounded-2xl bg-card">
 			<table className="w-full border-collapse text-base">
 				<caption className="px-3 pt-3 text-left font-heading text-xl tracking-wide">
 					Final tally{shutout && ' · Shutout!'}
@@ -69,7 +69,7 @@ const GinFinal = ({ players, winner }: { players: ScoredPlayer[]; winner: Scored
 				</thead>
 				<tbody>
 					{rows.map((p) => (
-						<tr key={p.id} className="border-b-2 border-ink/15 last:border-0">
+						<tr key={p.id} className="border-b-2 border-foreground/15 last:border-0">
 							<th scope="row" className="px-3 py-2 text-left font-extrabold">
 								{p.name}
 							</th>
@@ -90,7 +90,7 @@ const GinFinal = ({ players, winner }: { players: ScoredPlayer[]; winner: Scored
 				</tbody>
 			</table>
 			{winnerRow && loserRow && (
-				<p className="border-t-2 border-ink/15 px-3 py-2 font-extrabold">
+				<p className="border-t-2 border-foreground/15 px-3 py-2 font-extrabold">
 					{winner.name} wins by {winnerRow.final - loserRow.final}
 				</p>
 			)}
@@ -144,7 +144,7 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">{config.name}</h1>
 				<div className="flex items-center gap-2">
-					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+					<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 						{statusLabel}
 					</span>
 					<GoalDialog config={base} game={game} />
@@ -198,7 +198,7 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 			)}
 
 			{game.players.length === 0 ? (
-				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<h2 className="text-3xl">Who's playing?</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
 						{config.maxPlayers === 2
@@ -312,13 +312,13 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 									{wentOutLabel} · tap a {config.handWord} to fix or delete it.
 								</p>
 							</div>
-							<div className="pop overflow-x-auto rounded-2xl bg-white">
+							<div className="pop overflow-x-auto rounded-2xl bg-card">
 								<table className="w-full border-collapse text-base">
 									<thead>
-										<tr className="border-b-3 border-ink bg-butter">
+										<tr className="border-b-3 border-ink bg-background">
 											<th
 												scope="col"
-												className="sticky left-0 bg-butter px-3 py-2 text-left font-black"
+												className="sticky left-0 bg-background px-3 py-2 text-left font-black"
 											>
 												Player
 											</th>
@@ -337,7 +337,7 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 											))}
 											<th
 												scope="col"
-												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-butter px-3 py-2 text-right font-black"
+												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-background px-3 py-2 text-right font-black"
 											>
 												Total
 											</th>
@@ -347,11 +347,11 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 										{players.map((player) => (
 											<tr
 												key={player.id}
-												className="border-b-2 border-ink/15 last:border-0"
+												className="border-b-2 border-foreground/15 last:border-0"
 											>
 												<th
 													scope="row"
-													className="sticky left-0 bg-white px-3 py-2 text-left font-extrabold whitespace-nowrap"
+													className="sticky left-0 bg-card px-3 py-2 text-left font-extrabold whitespace-nowrap"
 												>
 													<span className="inline-flex items-center gap-2">
 														<span
@@ -411,7 +411,7 @@ const RoundGameDetails = ({ config: base }: { config: RoundGameConfig }) => {
 														</td>
 													)
 												})}
-												<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-white px-3 py-2 text-right font-heading text-xl tabular-nums">
+												<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-card px-3 py-2 text-right font-heading text-xl tabular-nums">
 													{player.total}
 												</td>
 											</tr>

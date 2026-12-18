@@ -139,7 +139,9 @@ const SetupDialog = ({ game, prominent = false }: Params) => {
 								onClick={() => handleFormat(f.format)}
 								className={cn(
 									'cursor-pointer rounded-xl border-2 border-ink px-3 py-1.5 text-sm font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-40',
-									format === f.format ? 'bg-ink text-white' : 'bg-white',
+									format === f.format
+										? 'bg-primary text-primary-foreground'
+										: 'bg-card',
 								)}
 							>
 								{f.label}
@@ -152,7 +154,7 @@ const SetupDialog = ({ game, prominent = false }: Params) => {
 							key={`${format}-${i}`}
 							className="grid gap-3 rounded-2xl border-3 border-ink p-3"
 							style={{
-								background: `color-mix(in oklab, ${playerColor(colorAt(i))} 22%, white)`,
+								background: `color-mix(in oklab, ${playerColor(colorAt(i))} 22%, var(--card))`,
 							}}
 						>
 							<legend className="sr-only">

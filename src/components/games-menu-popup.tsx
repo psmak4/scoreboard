@@ -24,7 +24,7 @@ const GamesMenuPopup = ({ defaultOpen = false }: Props) => {
 			</Menu.Trigger>
 			<Menu.Portal>
 				<Menu.Positioner sideOffset={8} align="end" className="z-50 outline-none">
-					<Menu.Popup className="max-h-(--available-height) min-w-48 overflow-y-auto overscroll-contain sm:min-w-96 origin-(--transform-origin) rounded-2xl border-3 border-ink bg-white p-1.5 shadow-[4px_4px_0_var(--ink)] outline-none transition-[transform,opacity] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+					<Menu.Popup className="max-h-(--available-height) min-w-48 overflow-y-auto overscroll-contain sm:min-w-96 origin-(--transform-origin) rounded-2xl border-3 border-ink bg-card p-1.5 shadow-[4px_4px_0_var(--ink)] outline-none transition-[transform,opacity] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
 						{GAME_CATEGORIES.map((category) => (
 							<Menu.Group key={category.id} className="not-first:mt-1.5">
 								<Menu.GroupLabel className="px-3 pt-1.5 pb-1 text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
@@ -42,7 +42,7 @@ const GamesMenuPopup = ({ defaultOpen = false }: Props) => {
 													render={<Link to={game.path} />}
 													closeOnClick
 													aria-current={isActive ? 'page' : undefined}
-													className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-base font-extrabold outline-none select-none data-highlighted:bg-butter aria-[current=page]:bg-sun"
+													className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-base font-extrabold outline-none select-none data-highlighted:bg-background aria-[current=page]:bg-sun aria-[current=page]:text-ink"
 												>
 													<span
 														aria-hidden="true"
@@ -57,11 +57,11 @@ const GamesMenuPopup = ({ defaultOpen = false }: Props) => {
 								</div>
 							</Menu.Group>
 						))}
-						<Menu.Separator className="mx-2 my-1.5 h-0.5 bg-ink/15" />
+						<Menu.Separator className="mx-2 my-1.5 h-0.5 bg-foreground/15" />
 						<Menu.LinkItem
 							render={<Link to="/" />}
 							closeOnClick
-							className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-base font-extrabold outline-none select-none data-highlighted:bg-butter"
+							className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-base font-extrabold outline-none select-none data-highlighted:bg-background"
 						>
 							All games
 							<ArrowRightIcon className="size-4" strokeWidth={3} aria-hidden="true" />

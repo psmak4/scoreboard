@@ -161,7 +161,9 @@ const HandDialog = ({ game, hand, className }: Params) => {
 										onClick={() => handleMoon(player.id)}
 										className={cn(
 											'inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-1 text-sm font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
-											picked ? 'bg-ink text-white' : 'bg-white',
+											picked
+												? 'bg-primary text-primary-foreground'
+												: 'bg-card',
 										)}
 									>
 										<span

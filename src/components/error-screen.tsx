@@ -16,7 +16,7 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
  * device, and "Go home" opens the home page. Both work offline.
  */
 const ErrorScreen = ({ error, data }: Props) => (
-	<section role="alert" className="pop mx-auto max-w-lg space-y-4 rounded-3xl bg-white p-6">
+	<section role="alert" className="pop mx-auto max-w-lg space-y-4 rounded-3xl bg-card p-6">
 		<p className="font-heading text-6xl leading-none" aria-hidden="true">
 			🃏💥
 		</p>
@@ -36,7 +36,7 @@ const ErrorScreen = ({ error, data }: Props) => (
 			</Button>
 		</div>
 		{data && (
-			<div className="space-y-2 rounded-2xl border-2 border-dashed border-ink/40 p-4">
+			<div className="space-y-2 rounded-2xl border-2 border-dashed border-foreground/40 p-4">
 				<p className="text-sm font-bold">
 					{data.oneGame
 						? 'If this game keeps failing, it may be damaged. Download its data to keep a copy.'

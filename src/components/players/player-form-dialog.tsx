@@ -129,7 +129,7 @@ const PlayerFormDialog = ({ profile }: { profile?: Profile }) => {
 										'size-10',
 										colorIndex === i
 											? 'border-ink shadow-[3px_3px_0_var(--ink)]'
-											: 'border-ink/30',
+											: 'border-foreground/30',
 									)}
 									style={{ background: playerColor(i) }}
 								>
@@ -152,7 +152,7 @@ const PlayerFormDialog = ({ profile }: { profile?: Profile }) => {
 								onClick={() => setEmoji(undefined)}
 								className={cn(
 									'h-10 cursor-pointer rounded-xl border-2 text-xs font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
-									!emoji ? 'border-ink bg-sun' : 'border-ink/20 bg-white',
+									!emoji ? 'border-ink bg-sun' : 'border-foreground/20 bg-card',
 								)}
 							>
 								None
@@ -167,7 +167,7 @@ const PlayerFormDialog = ({ profile }: { profile?: Profile }) => {
 										'h-10 cursor-pointer rounded-xl border-2 text-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 										emoji === e
 											? 'border-ink bg-sun'
-											: 'border-ink/20 bg-white',
+											: 'border-foreground/20 bg-card',
 									)}
 								>
 									{e}

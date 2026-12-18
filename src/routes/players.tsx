@@ -81,7 +81,7 @@ const PlayersPage = () => {
 			</div>
 
 			<section
-				className="pop space-y-4 rounded-3xl bg-white p-5"
+				className="pop space-y-4 rounded-3xl bg-card p-5"
 				aria-labelledby="players-heading"
 			>
 				<div className="flex flex-wrap items-center justify-between gap-3">
@@ -92,7 +92,7 @@ const PlayersPage = () => {
 				</div>
 
 				{active.length === 0 ? (
-					<div className="flex flex-col items-center gap-3 rounded-2xl border-3 border-dashed border-ink/40 px-6 py-8 text-center">
+					<div className="flex flex-col items-center gap-3 rounded-2xl border-3 border-dashed border-foreground/40 px-6 py-8 text-center">
 						<div className="animate-wiggle flex -space-x-3">
 							{EMPTY_CROWD.map((p) => (
 								<PlayerAvatar key={p.name} {...p} className="size-14 text-3xl" />
@@ -111,7 +111,7 @@ const PlayersPage = () => {
 								key={p.id}
 								className="flex items-center gap-3 rounded-2xl border-3 border-ink p-2.5"
 								style={{
-									background: `color-mix(in oklab, ${playerColor(p.colorIndex)} 25%, white)`,
+									background: `color-mix(in oklab, ${playerColor(p.colorIndex)} 25%, var(--card))`,
 								}}
 							>
 								<PlayerAvatar
@@ -146,7 +146,7 @@ const PlayersPage = () => {
 				</div>
 
 				{groups.length === 0 ? (
-					<p className="rounded-2xl border-3 border-dashed border-ink/40 p-4 font-bold">
+					<p className="rounded-2xl border-3 border-dashed border-foreground/40 p-4 font-bold">
 						{active.length < 2
 							? 'Save at least two players, then make a group like “Family” or “Friday night”.'
 							: 'No groups yet. Make one for the crew you play with most.'}
@@ -158,7 +158,7 @@ const PlayersPage = () => {
 							return (
 								<li
 									key={g.id}
-									className="flex items-center gap-3 rounded-2xl border-3 border-ink bg-white p-3"
+									className="flex items-center gap-3 rounded-2xl border-3 border-ink bg-card p-3"
 								>
 									<div className="min-w-0 flex-1 space-y-1.5">
 										<p className="font-heading text-2xl leading-none tracking-wide">
@@ -205,7 +205,7 @@ const PlayersPage = () => {
 						{archived.map((p) => (
 							<li
 								key={p.id}
-								className="flex items-center gap-3 rounded-2xl border-3 border-dashed border-ink/40 p-2.5"
+								className="flex items-center gap-3 rounded-2xl border-3 border-dashed border-foreground/40 p-2.5"
 							>
 								<PlayerAvatar
 									name={p.name}

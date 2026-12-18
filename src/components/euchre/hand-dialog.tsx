@@ -67,7 +67,7 @@ const Choice = ({
 		style={checked && color ? { background: color } : undefined}
 		className={cn(
 			'flex min-h-12 cursor-pointer flex-col items-start justify-center rounded-xl border-3 border-ink px-3 py-1.5 text-left font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
-			checked ? 'shadow-[3px_3px_0_var(--ink)]' : 'bg-white',
+			checked ? 'shadow-[3px_3px_0_var(--ink)]' : 'bg-card',
 			checked && !color && 'bg-sun',
 		)}
 	>
@@ -149,7 +149,7 @@ const HandDialog = ({ game, hand, className }: Params) => {
 							type="button"
 							aria-label={`Fix or delete hand ${number}`}
 							className={cn(
-								'inline-flex cursor-pointer items-center gap-1 rounded-lg border-2 border-ink bg-white px-2 py-0.5 font-black tabular-nums outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
+								'inline-flex cursor-pointer items-center gap-1 rounded-lg border-2 border-ink bg-card px-2 py-0.5 font-black tabular-nums outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 								className,
 							)}
 						>

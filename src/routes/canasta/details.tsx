@@ -72,7 +72,7 @@ const CanastaDetails = () => {
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Canasta</h1>
 				<div className="flex flex-wrap items-center gap-2">
-					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+					<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 						{handCount === 0
 							? 'Not started'
 							: isOver
@@ -156,7 +156,7 @@ const CanastaDetails = () => {
 							<div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm font-extrabold">
 								{!isOver && (
 									<span
-										className="rounded-full border-2 border-ink bg-white px-2 py-0.5 text-xs font-black"
+										className="rounded-full border-2 border-ink bg-card px-2 py-0.5 text-xs font-black"
 										title="The points their first meld needs next hand"
 									>
 										Opens at {minimum}
@@ -186,7 +186,7 @@ const CanastaDetails = () => {
 				</div>
 			)}
 
-			<div className="pop rounded-2xl bg-white p-4">
+			<div className="pop rounded-2xl bg-card p-4">
 				<h2 className="text-xl">Opening meld</h2>
 				<p className="text-sm font-bold text-muted-foreground">
 					A side’s first meld each hand needs this many points, by its score going in.
@@ -195,7 +195,7 @@ const CanastaDetails = () => {
 					{MELD_MINIMUMS.map((row) => (
 						<div
 							key={row.minimum}
-							className="rounded-xl border-2 border-ink bg-butter px-3 py-2"
+							className="rounded-xl border-2 border-ink bg-background px-3 py-2"
 						>
 							<dt className="text-xs font-extrabold text-muted-foreground">
 								{row.label}
@@ -219,10 +219,10 @@ const CanastaDetails = () => {
 							Tap a hand number to fix or delete it.
 						</p>
 					</div>
-					<div className="pop overflow-x-auto rounded-2xl bg-white">
+					<div className="pop overflow-x-auto rounded-2xl bg-card">
 						<table className="w-full border-collapse text-base">
 							<thead>
-								<tr className="bg-butter">
+								<tr className="bg-background">
 									<th
 										scope="col"
 										rowSpan={2}
@@ -250,7 +250,7 @@ const CanastaDetails = () => {
 										</th>
 									))}
 								</tr>
-								<tr className="border-b-3 border-ink bg-butter text-sm">
+								<tr className="border-b-3 border-ink bg-background text-sm">
 									{game.sides.map((side) => (
 										<Fragment key={side.id}>
 											<th
@@ -271,7 +271,10 @@ const CanastaDetails = () => {
 							</thead>
 							<tbody>
 								{game.hands.map((hand, h) => (
-									<tr key={h} className="border-b-2 border-ink/15 last:border-0">
+									<tr
+										key={h}
+										className="border-b-2 border-foreground/15 last:border-0"
+									>
 										<th scope="row" className="px-3 py-2 text-left">
 											<HandDialog game={game} hand={h + 1} />
 										</th>

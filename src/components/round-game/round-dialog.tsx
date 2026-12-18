@@ -222,7 +222,7 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 									key={player.id}
 									className={cn(
 										'inline-flex cursor-pointer items-center gap-2 rounded-xl border-3 border-ink px-3 py-1.5 font-extrabold shadow-[2px_2px_0_var(--ink)] has-focus-visible:ring-4 has-focus-visible:ring-ring/60',
-										winnerId === player.id ? 'bg-sun' : 'bg-white',
+										winnerId === player.id ? 'bg-sun' : 'bg-card',
 									)}
 								>
 									<input
@@ -266,7 +266,7 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 										{tapped[player.id] ? (
 											<output
 												id={`points-${player.id}`}
-												className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-white px-3 font-heading text-2xl tabular-nums"
+												className="flex h-12 min-w-0 flex-1 items-center rounded-xl border-3 border-ink bg-card px-3 font-heading text-2xl tabular-nums"
 											>
 												{values[player.id]}
 											</output>
@@ -335,7 +335,7 @@ const RoundDialog = ({ config, game, round, disabled = false, className }: Param
 					)}
 
 					{preview && (
-						<p className="rounded-xl border-2 border-ink bg-butter px-3 py-2 font-extrabold">
+						<p className="rounded-xl border-2 border-ink bg-background px-3 py-2 font-extrabold">
 							{preview}
 						</p>
 					)}

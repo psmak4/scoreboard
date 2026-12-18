@@ -70,7 +70,7 @@ const FEATURES: Feature[] = [
 ]
 
 const FeatureTile = ({ Icon, color, title, body }: Feature) => (
-	<li className="pop flex gap-3 rounded-3xl bg-white p-4">
+	<li className="pop flex gap-3 rounded-3xl bg-card p-4">
 		<span
 			aria-hidden="true"
 			className="grid size-12 shrink-0 -rotate-6 place-items-center rounded-xl border-3 border-ink"
@@ -158,7 +158,7 @@ const InstallSection = () => (
 	<section
 		id="install"
 		aria-labelledby="install-heading"
-		className="pop scroll-mt-6 space-y-5 rounded-3xl bg-white p-5 sm:p-6"
+		className="pop scroll-mt-6 space-y-5 rounded-3xl bg-card p-5 sm:p-6"
 	>
 		<div>
 			<h2 id="install-heading" className="text-3xl">
@@ -171,7 +171,7 @@ const InstallSection = () => (
 		<InstallNow />
 		<ol className="grid gap-4 sm:grid-cols-3">
 			{PLATFORMS.map(({ Icon, name, steps }) => (
-				<li key={name} className="rounded-2xl border-3 border-ink bg-butter p-4">
+				<li key={name} className="rounded-2xl border-3 border-ink bg-background p-4">
 					<h3 className="flex items-center gap-2 text-xl">
 						<Icon className="size-5" strokeWidth={3} aria-hidden="true" />
 						{name}
@@ -207,7 +207,7 @@ const AboutPage = () => (
 
 		<section
 			aria-labelledby="story-heading"
-			className="pop space-y-3 rounded-3xl bg-white p-5 sm:p-6"
+			className="pop space-y-3 rounded-3xl bg-card p-5 sm:p-6"
 		>
 			<h2 id="story-heading" className="text-3xl">
 				Why it exists
@@ -288,7 +288,7 @@ const AboutPage = () => (
 			</section>
 			<section
 				aria-labelledby="data-heading"
-				className="pop flex flex-col gap-3 rounded-3xl bg-white p-5 sm:p-6"
+				className="pop flex flex-col gap-3 rounded-3xl bg-card p-5 sm:p-6"
 			>
 				<h2 id="data-heading" className="text-3xl">
 					Your scores are yours

@@ -68,7 +68,7 @@ export const CardPicker = ({
 		<div
 			role="group"
 			aria-label={`Cards in ${label}`}
-			className={cn('grid gap-2 rounded-xl border-2 border-ink bg-white p-2', className)}
+			className={cn('grid gap-2 rounded-xl border-2 border-ink bg-card p-2', className)}
 		>
 			<div className="grid grid-cols-7 gap-1">
 				{deck.kinds.map((kind) => {
@@ -83,7 +83,7 @@ export const CardPicker = ({
 							className={cn(
 								'relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-ink leading-none shadow-[2px_2px_0_var(--ink)] outline-none select-none focus-visible:ring-4 focus-visible:ring-ring/60 active:translate-x-px active:translate-y-px active:shadow-none',
 								tall ? 'h-16' : 'h-14',
-								kind.highlight ? 'bg-sun' : 'bg-white',
+								kind.highlight ? 'bg-sun' : 'bg-card',
 								blocked && 'opacity-40 shadow-none',
 							)}
 						>
@@ -126,7 +126,7 @@ export const CardPicker = ({
 								type="button"
 								aria-label={`Take out ${nameOf(kind)}, ${n} in hand`}
 								onClick={() => remove(kind.id)}
-								className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-ink bg-butter py-0.5 pr-1 pl-2 text-xs font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
+								className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-ink bg-background py-0.5 pr-1 pl-2 text-xs font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
 							>
 								{n > 1 ? `${kind.label} ×${n}` : kind.label}
 								<XIcon aria-hidden="true" className="size-3.5" strokeWidth={3} />
@@ -191,7 +191,7 @@ export const TapCardsToggle = ({
 			'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 border-ink font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60 active:translate-x-px active:translate-y-px active:shadow-none',
 			size === 'row' && 'rounded-xl border-3 px-3 text-sm shadow-[3px_3px_0_var(--ink)]',
 			size === 'sm' && 'h-9 rounded-lg border-2 px-3 text-sm shadow-[3px_3px_0_var(--ink)]',
-			pressed ? 'bg-sun' : 'bg-white',
+			pressed ? 'bg-sun' : 'bg-card',
 			className,
 		)}
 	>

@@ -33,7 +33,7 @@ type Params = {
 
 /** One chip per round, 3 to K: scored rounds filled in and this round's wild highlighted. */
 const TheDeal = ({ game }: { game: FiveCrownsGame }) => (
-	<div className="pop flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white px-4 py-3">
+	<div className="pop flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-card px-4 py-3">
 		<span className="shrink-0 text-sm font-extrabold">The deal</span>
 		<ol className="flex flex-1 flex-wrap gap-1.5" aria-label="Rounds">
 			{dealOrder(game).map((cards, idx) => {
@@ -46,7 +46,11 @@ const TheDeal = ({ game }: { game: FiveCrownsGame }) => (
 						aria-label={`Round ${round}, ${wildName(cards)} wild${played ? ', scored' : isNext ? ', up next' : ''}`}
 						className={cn(
 							'grid h-8 w-7 place-items-center rounded-md border-2 border-ink text-xs font-black tabular-nums',
-							played ? 'bg-mint' : isNext ? 'bg-sun' : 'bg-butter text-ink/60',
+							played
+								? 'bg-mint'
+								: isNext
+									? 'bg-sun'
+									: 'bg-background text-foreground/60',
 						)}
 					>
 						{rankLabel(cards)}
@@ -67,7 +71,7 @@ const ThisRound = ({ game, round }: { game: FiveCrownsGame; round: number }) => 
 		>
 			<span
 				aria-hidden="true"
-				className="grid h-16 w-12 shrink-0 place-items-center rounded-lg border-3 border-ink bg-white font-heading text-3xl"
+				className="grid h-16 w-12 shrink-0 place-items-center rounded-lg border-3 border-ink bg-card font-heading text-3xl"
 			>
 				{rankLabel(cards)}
 			</span>
@@ -109,7 +113,7 @@ const FiveCrownsDetails = () => {
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Five Crowns</h1>
 				<div className="flex items-center gap-2">
-					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+					<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 						{game.roundsPlayed === 0
 							? 'Not started'
 							: isOver
@@ -127,7 +131,7 @@ const FiveCrownsDetails = () => {
 						role="status"
 						className="animate-drop-in pop flex items-center gap-4 rounded-3xl bg-sun p-5 shadow-[6px_6px_0_var(--ink)]"
 					>
-						<span className="grid size-16 shrink-0 place-items-center rounded-2xl border-3 border-ink bg-white">
+						<span className="grid size-16 shrink-0 place-items-center rounded-2xl border-3 border-ink bg-card">
 							<TrophyIcon className="size-9" />
 						</span>
 						<div>
@@ -152,7 +156,7 @@ const FiveCrownsDetails = () => {
 			)}
 
 			{game.players.length === 0 ? (
-				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<h2 className="text-3xl">Who's playing?</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add everyone at the table (up to {MAX_PLAYERS}) before the first deal.
@@ -249,13 +253,13 @@ const FiveCrownsDetails = () => {
 									Tap a round's wild card to fix it.
 								</p>
 							</div>
-							<div className="pop overflow-x-auto rounded-2xl bg-white">
+							<div className="pop overflow-x-auto rounded-2xl bg-card">
 								<table className="w-full border-collapse text-base">
 									<thead>
-										<tr className="border-b-3 border-ink bg-butter">
+										<tr className="border-b-3 border-ink bg-background">
 											<th
 												scope="col"
-												className="sticky left-0 bg-butter px-3 py-2 text-left font-black"
+												className="sticky left-0 bg-background px-3 py-2 text-left font-black"
 											>
 												Player
 											</th>
@@ -270,7 +274,7 @@ const FiveCrownsDetails = () => {
 											))}
 											<th
 												scope="col"
-												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-butter px-3 py-2 text-right font-black"
+												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-background px-3 py-2 text-right font-black"
 											>
 												Total
 											</th>
@@ -280,11 +284,11 @@ const FiveCrownsDetails = () => {
 										{game.players.map((player) => (
 											<tr
 												key={player.id}
-												className="border-b-2 border-ink/15 last:border-0"
+												className="border-b-2 border-foreground/15 last:border-0"
 											>
 												<th
 													scope="row"
-													className="sticky left-0 bg-white px-3 py-2 text-left font-extrabold whitespace-nowrap"
+													className="sticky left-0 bg-card px-3 py-2 text-left font-extrabold whitespace-nowrap"
 												>
 													<span className="inline-flex items-center gap-2">
 														<span
@@ -313,7 +317,7 @@ const FiveCrownsDetails = () => {
 														</td>
 													)
 												})}
-												<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-white px-3 py-2 text-right font-heading text-xl tabular-nums">
+												<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-card px-3 py-2 text-right font-heading text-xl tabular-nums">
 													{player.total}
 												</td>
 											</tr>

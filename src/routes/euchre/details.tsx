@@ -49,9 +49,9 @@ const TargetMeter = ({ total, target }: { total: number; target: number }) => {
 			<span
 				role="img"
 				aria-label={label}
-				className="block h-3 w-full overflow-hidden rounded-full border-2 border-ink bg-white"
+				className="block h-3 w-full overflow-hidden rounded-full border-2 border-ink bg-card"
 			>
-				<span className="block h-full bg-ink" style={{ width: `${pct}%` }} />
+				<span className="block h-full bg-foreground" style={{ width: `${pct}%` }} />
 			</span>
 		)
 	}
@@ -62,7 +62,7 @@ const TargetMeter = ({ total, target }: { total: number; target: number }) => {
 					key={i}
 					className={cn(
 						'size-2.5 rounded-full border-2 border-ink',
-						i < total ? 'bg-ink' : 'bg-white',
+						i < total ? 'bg-foreground' : 'bg-card',
 					)}
 				/>
 			))}
@@ -85,7 +85,7 @@ const QuickLog = ({ game }: { game: EuchreGame }) => {
 	const dealer = nextDealer(game)
 
 	return (
-		<div className="pop space-y-3 rounded-3xl bg-white p-3 sm:p-4">
+		<div className="pop space-y-3 rounded-3xl bg-card p-3 sm:p-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div>
 					<h2 className="text-2xl leading-none">Hand {handCount + 1}</h2>
@@ -123,7 +123,7 @@ const QuickLog = ({ game }: { game: EuchreGame }) => {
 							aria-label={`${team.name} called trump`}
 							className="grid content-start gap-2 rounded-2xl border-3 border-ink p-2"
 							style={{
-								background: `color-mix(in oklab, ${playerColor(team.colorIndex)} 30%, white)`,
+								background: `color-mix(in oklab, ${playerColor(team.colorIndex)} 30%, var(--card))`,
 							}}
 						>
 							<span className="flex min-w-0 items-center gap-1.5 px-1 font-black">
@@ -144,7 +144,7 @@ const QuickLog = ({ game }: { game: EuchreGame }) => {
 										onClick={() => addHand({ caller, outcome }, game.id)}
 										className={cn(
 											'flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-xl border-3 border-ink px-2.5 py-1.5 text-left font-extrabold shadow-[3px_3px_0_var(--ink)] transition-[transform,box-shadow] duration-100 outline-none select-none focus-visible:ring-4 focus-visible:ring-ring/60 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--ink)]',
-											toOthers ? 'bg-white' : 'bg-sun',
+											toOthers ? 'bg-card' : 'bg-sun',
 										)}
 									>
 										<span className="min-w-0 leading-tight">
@@ -213,7 +213,7 @@ const EuchreDetails = () => {
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Euchre</h1>
 				<div className="flex flex-wrap items-center gap-2">
-					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+					<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 						{handCount === 0
 							? 'Not started'
 							: isOver
@@ -311,10 +311,10 @@ const EuchreDetails = () => {
 							Tap a hand number to fix or delete it.
 						</p>
 					</div>
-					<div className="pop overflow-x-auto rounded-2xl bg-white">
+					<div className="pop overflow-x-auto rounded-2xl bg-card">
 						<table className="w-full border-collapse text-base">
 							<thead>
-								<tr className="border-b-3 border-ink bg-butter">
+								<tr className="border-b-3 border-ink bg-background">
 									<th
 										scope="col"
 										className="px-2 py-2 sm:px-3 text-left font-black"
@@ -353,7 +353,7 @@ const EuchreDetails = () => {
 									return (
 										<tr
 											key={h}
-											className="border-b-2 border-ink/15 last:border-0"
+											className="border-b-2 border-foreground/15 last:border-0"
 										>
 											<th scope="row" className="px-2 py-2 sm:px-3 text-left">
 												<HandDialog game={game} hand={h + 1} />

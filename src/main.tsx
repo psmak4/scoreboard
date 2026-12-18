@@ -6,11 +6,17 @@ import { startAnalytics } from '@/lib/analytics'
 import { listenForInstallPrompt } from '@/lib/install-prompt'
 import { prerenderState } from '@/lib/prerender'
 import { reloadOnStaleChunk } from '@/lib/reload-on-stale-chunk'
+import { followTheme } from '@/lib/theme'
+import { useSettingsStore } from '@/stores/settings-store'
 import './index.css'
 
 listenForInstallPrompt()
 reloadOnStaleChunk()
 startAnalytics()
+followTheme(
+	() => useSettingsStore.getState().theme,
+	(onChange) => useSettingsStore.subscribe((s, prev) => s.theme !== prev.theme && onChange()),
+)
 
 const container = document.getElementById('root')!
 const app = (

@@ -95,7 +95,7 @@ const GroupStartDialog = ({ gameName, seats, onStart }: Props) => {
 										<button
 											type="button"
 											onClick={() => choose(g)}
-											className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border-3 border-ink bg-white p-3 text-left shadow-[3px_3px_0_var(--ink)] outline-none focus-visible:ring-4 focus-visible:ring-ring/60 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--ink)]"
+											className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border-3 border-ink bg-card p-3 text-left shadow-[3px_3px_0_var(--ink)] outline-none focus-visible:ring-4 focus-visible:ring-ring/60 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--ink)]"
 										>
 											<span className="min-w-0 flex-1">
 												<span className="block font-heading text-xl tracking-wide">
@@ -154,7 +154,7 @@ const GroupStartDialog = ({ gameName, seats, onStart }: Props) => {
 												'flex w-full cursor-pointer items-center gap-3 rounded-2xl border-3 p-2 pr-3 text-left font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 												isHere
 													? 'border-ink shadow-[3px_3px_0_var(--ink)]'
-													: 'border-ink/30 bg-white text-muted-foreground',
+													: 'border-foreground/30 bg-card text-muted-foreground',
 											)}
 											style={
 												isHere

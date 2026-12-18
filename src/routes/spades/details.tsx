@@ -48,7 +48,7 @@ const BagMeter = ({ bags }: { bags: number }) => (
 					key={i}
 					className={cn(
 						'size-2 rounded-full border-[1.5px] border-ink',
-						i < bags ? (bags >= 7 ? 'bg-ink' : 'bg-white') : 'bg-transparent',
+						i < bags ? (bags >= 7 ? 'bg-foreground' : 'bg-card') : 'bg-transparent',
 					)}
 				/>
 			))}
@@ -87,7 +87,7 @@ const SpadesDetails = () => {
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Spades</h1>
 				<div className="flex flex-wrap items-center gap-2">
-					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+					<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 						{handCount === 0
 							? 'Not started'
 							: isOver
@@ -204,10 +204,10 @@ const SpadesDetails = () => {
 							Tap a hand number to fix or delete it.
 						</p>
 					</div>
-					<div className="pop overflow-x-auto rounded-2xl bg-white">
+					<div className="pop overflow-x-auto rounded-2xl bg-card">
 						<table className="w-full border-collapse text-base">
 							<thead>
-								<tr className="bg-butter">
+								<tr className="bg-background">
 									<th
 										scope="col"
 										rowSpan={2}
@@ -235,7 +235,7 @@ const SpadesDetails = () => {
 										</th>
 									))}
 								</tr>
-								<tr className="border-b-3 border-ink bg-butter text-sm">
+								<tr className="border-b-3 border-ink bg-background text-sm">
 									{game.teams.map((team) => (
 										<Fragment key={team.id}>
 											<th
@@ -265,7 +265,10 @@ const SpadesDetails = () => {
 							</thead>
 							<tbody>
 								{game.hands.map((hand, h) => (
-									<tr key={h} className="border-b-2 border-ink/15 last:border-0">
+									<tr
+										key={h}
+										className="border-b-2 border-foreground/15 last:border-0"
+									>
 										<th scope="row" className="px-3 py-2 text-left">
 											<HandDialog game={game} hand={h + 1} />
 										</th>

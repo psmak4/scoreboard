@@ -213,7 +213,7 @@ const AddPlayerDialog = ({ onAdd, seated, maxPlayers, className }: Params) => {
 														'flex w-full cursor-pointer items-center gap-2 rounded-xl border-3 border-ink p-1.5 pr-2 text-left font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
 														isPicked
 															? 'shadow-[3px_3px_0_var(--ink)]'
-															: 'border-ink/30 bg-white',
+															: 'border-foreground/30 bg-card',
 													)}
 													style={
 														isPicked

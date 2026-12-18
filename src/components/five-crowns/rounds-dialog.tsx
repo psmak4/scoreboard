@@ -153,7 +153,7 @@ const RoundsDialog = ({ game }: Params) => {
 							value={setup.lastCards}
 							onChange={(lastCards) => pick({ ...setup, lastCards })}
 						/>
-						<p className="rounded-xl border-2 border-ink bg-butter px-3 py-2 text-sm font-extrabold">
+						<p className="rounded-xl border-2 border-ink bg-background px-3 py-2 text-sm font-extrabold">
 							{setupLabel(setup)} · {roundCount(setup)}{' '}
 							{roundCount(setup) === 1 ? 'round' : 'rounds'}
 						</p>

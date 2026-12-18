@@ -4,6 +4,7 @@ import { APP_VERSION } from '@/lib/build-info'
 import { GAME_CATEGORIES, GAMES } from '@/lib/games'
 import { SUGGEST_GAME_PATH } from '@/lib/contact'
 import { cn } from '@/lib/utils'
+import ThemeToggle from '@/components/theme-toggle'
 
 const linkClass =
 	'rounded font-bold underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/60'
@@ -43,7 +44,7 @@ const GameLinks = ({ category }: { category: (typeof GAME_CATEGORIES)[number]['i
 const SiteFooter = () => {
 	const [cards, ...rest] = GAME_CATEGORIES
 	return (
-		<footer className="mt-6 border-t-3 border-ink bg-white">
+		<footer className="mt-6 border-t-3 border-ink bg-card">
 			<div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
 				<div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
 					<div className="col-span-2 sm:col-span-4">
@@ -107,9 +108,12 @@ const SiteFooter = () => {
 					</nav>
 				</div>
 
-				<div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t-2 border-dashed border-ink/30 pt-4 text-sm font-bold text-muted-foreground">
-					<p>Made for game night.</p>
-					<p>Version {APP_VERSION}</p>
+				<div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t-2 border-dashed border-foreground/30 pt-4 text-sm font-bold text-muted-foreground">
+					<ThemeToggle />
+					<p>
+						Made for game night.{' '}
+						<span className="whitespace-nowrap">Version {APP_VERSION}</span>
+					</p>
 				</div>
 			</div>
 		</footer>

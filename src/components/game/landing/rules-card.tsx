@@ -17,7 +17,7 @@ const RuleList = ({ rules, dot }: { rules: string[]; dot: string }) => (
 
 /** "How scoring works" plus the house rules this app plays by. */
 const RulesCard = ({ about, color }: { about: GameAbout; color: string }) => (
-	<section className="pop space-y-4 rounded-3xl bg-white p-5" aria-labelledby="rules-heading">
+	<section className="pop space-y-4 rounded-3xl bg-card p-5" aria-labelledby="rules-heading">
 		<h2 id="rules-heading" className="text-3xl">
 			How scoring works
 		</h2>

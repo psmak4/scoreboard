@@ -21,7 +21,7 @@ const GameHero = ({ name, color, about }: Props) => {
 						{about.facts.map((fact) => (
 							<li
 								key={fact}
-								className="rounded-full border-2 border-ink bg-white px-3 py-0.5 text-sm font-extrabold"
+								className="rounded-full border-2 border-ink bg-card px-3 py-0.5 text-sm font-extrabold"
 							>
 								{fact}
 							</li>

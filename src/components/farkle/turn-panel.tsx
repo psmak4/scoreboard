@@ -172,7 +172,7 @@ const TurnPanel = ({ game, tally, up }: Props) => {
 					<p
 						id="farkle-points-error"
 						role="alert"
-						className="rounded-lg bg-white/80 px-2 py-1 text-sm font-extrabold text-destructive"
+						className="rounded-lg bg-card/80 px-2 py-1 text-sm font-extrabold text-destructive"
 					>
 						{error}
 					</p>

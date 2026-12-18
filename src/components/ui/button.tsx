@@ -7,12 +7,12 @@ const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				default: 'bg-ink text-sun',
-				outline: 'bg-white text-ink hover:bg-butter aria-expanded:bg-butter',
+				default: 'bg-primary text-primary-foreground',
+				outline: 'bg-card text-foreground hover:bg-background aria-expanded:bg-background',
 				secondary: 'bg-sun text-ink',
-				ghost: 'border-transparent bg-transparent shadow-none hover:bg-ink/8 active:translate-0 active:shadow-none',
+				ghost: 'border-transparent bg-transparent shadow-none hover:bg-foreground/8 active:translate-0 active:shadow-none',
 				destructive: 'bg-tomato text-ink',
-				link: 'border-transparent bg-transparent text-ink underline-offset-4 shadow-none hover:underline hover:shadow-none',
+				link: 'border-transparent bg-transparent text-foreground underline-offset-4 shadow-none hover:underline hover:shadow-none',
 			},
 			size: {
 				default: 'h-11 gap-2 px-4 text-base',

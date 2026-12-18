@@ -70,7 +70,7 @@ const SavedGamesList = <G extends BaseGame>({
 			</div>
 
 			{sortedGames.length === 0 ? (
-				<div className="pop flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-10 text-center">
+				<div className="pop flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-10 text-center">
 					{art}
 					<h2 className="text-3xl">No games yet</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">{emptyHint}</p>
@@ -86,7 +86,7 @@ const SavedGamesList = <G extends BaseGame>({
 						return (
 							<li
 								key={game.id}
-								className="pop relative flex items-start gap-3 rounded-2xl bg-white p-4"
+								className="pop relative flex items-start gap-3 rounded-2xl bg-card p-4"
 							>
 								<div className="min-w-0 flex-1 space-y-2">
 									<Link
@@ -153,7 +153,7 @@ export const ProgressBadge = ({
 	highlight?: boolean
 }) => (
 	<span
-		className={`rounded-full border-2 border-ink ${highlight ? 'bg-sun' : 'bg-butter'} px-2.5 py-0.5`}
+		className={`rounded-full border-2 border-ink ${highlight ? 'bg-sun' : 'bg-background'} px-2.5 py-0.5`}
 	>
 		{children}
 	</span>

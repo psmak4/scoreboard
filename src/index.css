@@ -104,6 +104,29 @@
 	--sidebar-ring: var(--sky);
 }
 
+/*
+ * Dark mode: a game table at night. Surfaces and text flip; the bright
+ * Game Night Pop colors and their ink outlines stay, so tiles still read as
+ * stickers. The class is set before first paint by src/lib/theme.ts.
+ */
+.dark {
+	color-scheme: dark;
+	--ink: #0d0c1a;
+	--background: #1f1d33;
+	--foreground: #fff4d6;
+	--card: #2e2b4a;
+	--card-foreground: var(--foreground);
+	--popover: #2e2b4a;
+	--popover-foreground: var(--foreground);
+	--muted: #29263f;
+	--muted-foreground: #c3bcdb;
+	--primary: var(--butter);
+	--primary-foreground: var(--ink);
+	--destructive: #ff8a80;
+	--sidebar: #2e2b4a;
+	--sidebar-foreground: var(--foreground);
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
@@ -113,6 +136,33 @@
 	}
 	html {
 		@apply font-sans;
+	}
+	/*
+	 * Bright tiles (a player's color, a sun banner) keep their light-mode text
+	 * in dark mode: ink on color, and white chips inside them stay white.
+	 * :where keeps this weaker than any text color a component sets itself.
+	 */
+	.dark
+		:where(
+			.bg-sun,
+			.bg-tomato,
+			.bg-sky,
+			.bg-mint,
+			.bg-grape,
+			.bg-tangerine,
+			.bg-bubblegum,
+			[style*='background: var(--'],
+			[style*='background:var(--']
+		) {
+		--foreground: var(--ink);
+		--card-foreground: var(--ink);
+		--muted-foreground: #55526b;
+		--destructive: #c4281c;
+		--card: #ffffff;
+		--background: var(--butter);
+		--primary: var(--ink);
+		--primary-foreground: var(--sun);
+		color: var(--foreground);
 	}
 	/* Score inputs are typed on a phone keypad; the tiny spinner arrows just get in the way. */
 	input[type='number'] {

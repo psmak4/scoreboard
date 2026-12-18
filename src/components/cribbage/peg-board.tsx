@@ -45,7 +45,7 @@ const PegBoard = ({ players, scores }: Params) => (
 					<li
 						key={player.id}
 						aria-label={`${player.name}: front peg ${score.total}, back peg ${score.previous}`}
-						className="relative h-7 rounded-full border-2 border-ink bg-butter px-3"
+						className="relative h-7 rounded-full border-2 border-ink bg-background px-3"
 					>
 						<div className="relative h-full">
 							{/* A hole every five points, like the groups on a real board. */}
@@ -63,17 +63,17 @@ const PegBoard = ({ players, scores }: Params) => (
 								<span
 									key={mark.points}
 									aria-hidden="true"
-									className="absolute inset-y-0 w-0.5 bg-ink/40"
+									className="absolute inset-y-0 w-0.5 bg-foreground/40"
 									style={{ left: at(mark.points) }}
 								/>
 							))}
 							<span
 								aria-hidden="true"
-								className="absolute inset-y-0 right-0 w-1 rounded bg-ink"
+								className="absolute inset-y-0 right-0 w-1 rounded bg-foreground"
 							/>
 							<span
 								aria-hidden="true"
-								className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-white transition-[left] duration-500"
+								className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-card transition-[left] duration-500"
 								style={{ left: at(score.previous) }}
 							/>
 							<span

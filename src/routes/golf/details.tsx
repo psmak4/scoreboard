@@ -29,7 +29,7 @@ const formatDelta = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}
 
 /** One flag per hole: played holes are filled in and the next one is highlighted. */
 const Course = ({ game }: { game: GolfGame }) => (
-	<div className="pop flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white px-4 py-3">
+	<div className="pop flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-card px-4 py-3">
 		<span className="shrink-0 text-sm font-extrabold">The course</span>
 		<ol className="flex flex-1 flex-wrap gap-1.5" aria-label="Holes">
 			{Array.from({ length: game.holeCount }, (_, idx) => {
@@ -42,7 +42,11 @@ const Course = ({ game }: { game: GolfGame }) => (
 						aria-label={`Hole ${hole}${played ? ', played' : isNext ? ', up next' : ''}`}
 						className={cn(
 							'grid size-7 place-items-center rounded-full border-2 border-ink text-xs font-black tabular-nums',
-							played ? 'bg-mint' : isNext ? 'bg-sun' : 'bg-butter text-ink/60',
+							played
+								? 'bg-mint'
+								: isNext
+									? 'bg-sun'
+									: 'bg-background text-foreground/60',
 						)}
 					>
 						{hole}
@@ -74,7 +78,7 @@ const GolfDetails = () => {
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<h1 className="text-5xl">Golf</h1>
 				<div className="flex items-center gap-2">
-					<span className="rounded-full border-3 border-ink bg-white px-3 py-1 text-sm font-extrabold">
+					<span className="rounded-full border-3 border-ink bg-card px-3 py-1 text-sm font-extrabold">
 						{game.holesPlayed === 0
 							? 'Not started'
 							: isOver
@@ -117,7 +121,7 @@ const GolfDetails = () => {
 			)}
 
 			{game.players.length === 0 ? (
-				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-ink/40 px-6 py-10 text-center">
+				<div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-foreground/40 px-6 py-10 text-center">
 					<h2 className="text-3xl">Who's playing?</h2>
 					<p className="max-w-xs font-bold text-muted-foreground">
 						Add everyone at the table before teeing off. Lowest score wins.
@@ -207,13 +211,13 @@ const GolfDetails = () => {
 									Tap a hole to fix or delete it.
 								</p>
 							</div>
-							<div className="pop overflow-x-auto rounded-2xl bg-white">
+							<div className="pop overflow-x-auto rounded-2xl bg-card">
 								<table className="w-full border-collapse text-base">
 									<thead>
-										<tr className="border-b-3 border-ink bg-butter">
+										<tr className="border-b-3 border-ink bg-background">
 											<th
 												scope="col"
-												className="sticky left-0 bg-butter px-3 py-2 text-left font-black"
+												className="sticky left-0 bg-background px-3 py-2 text-left font-black"
 											>
 												Player
 											</th>
@@ -228,7 +232,7 @@ const GolfDetails = () => {
 											))}
 											<th
 												scope="col"
-												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-butter px-3 py-2 text-right font-black"
+												className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-background px-3 py-2 text-right font-black"
 											>
 												Total
 											</th>
@@ -239,11 +243,11 @@ const GolfDetails = () => {
 											return (
 												<tr
 													key={player.id}
-													className="border-b-2 border-ink/15 last:border-0"
+													className="border-b-2 border-foreground/15 last:border-0"
 												>
 													<th
 														scope="row"
-														className="sticky left-0 bg-white px-3 py-2 text-left font-extrabold whitespace-nowrap"
+														className="sticky left-0 bg-card px-3 py-2 text-left font-extrabold whitespace-nowrap"
 													>
 														<span className="inline-flex items-center gap-2">
 															<span
@@ -266,7 +270,7 @@ const GolfDetails = () => {
 															{player.scores[hole - 1]}
 														</td>
 													))}
-													<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-white px-3 py-2 text-right font-heading text-xl tabular-nums">
+													<td className="sticky right-0 shadow-[inset_3px_0_0_var(--ink)] bg-card px-3 py-2 text-right font-heading text-xl tabular-nums">
 														{player.total}
 													</td>
 												</tr>
