@@ -2,9 +2,9 @@ import { createGameStore, gameTimes } from '@/lib/game-store'
 import { type GameSummary, newestFirst } from '@/lib/game-summary'
 import {
 	copyTeams,
+	dealerAt,
 	partnershipField,
 	renameTeams,
-	seatName,
 	seatTeams,
 	teamLabel,
 	type TableSeat,
@@ -169,25 +169,11 @@ export const getWinner = (game: EuchreGame): EuchreTeam | null => {
 export const isGameOver = (game: EuchreGame) => getWinner(game) !== null
 
 /**
- * The four seats in order around the table. Partners sit across, so the deal
- * goes Team 1, Team 2, Team 1's partner, Team 2's partner.
- */
-const SEATS = [
-	[0, 0],
-	[1, 0],
-	[0, 1],
-	[1, 1],
-] as const
-
-/**
  * Who deals the next hand, or null until all four partners have names. The
  * deal passes to the left after every hand.
  */
-export const nextDealer = (game: EuchreGame) => {
-	if (game.teams.some((team) => team.players.some((p) => p.trim() === ''))) return null
-	const [t, s] = SEATS[(game.firstDealer + game.hands.length) % 4]
-	return { team: t, name: seatName(game.teams[t], s) }
-}
+export const nextDealer = (game: EuchreGame) =>
+	dealerAt(game.teams, game.firstDealer + game.hands.length)
 
 /** Moves the deal one seat to the left, for when the table started somewhere else. */
 export const passDeal = (id: string) => {
