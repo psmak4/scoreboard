@@ -131,6 +131,7 @@ const store = createGameStore<FiveCrownsGame>({
 	name: 'scoreboard-five-crowns-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.roundsPlayed,
 })
 const { getGame, updateGame } = store
 

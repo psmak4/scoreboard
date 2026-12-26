@@ -99,8 +99,13 @@ test('the live site counts pages and games, anonymously and without cookies', as
 	expect(named(sent, 'game_finished')[0].properties).toMatchObject({
 		game: 'nertz',
 		players: 2,
+		rounds: 2,
 		minutes: 0,
 	})
+	expect(named(sent, 'round_scored').map((e) => e.properties)).toMatchObject([
+		{ game: 'nertz', players: 2, round: 1, minutes: 0 },
+		{ game: 'nertz', players: 2, round: 2, minutes: 0 },
+	])
 	expect(named(sent, 'play_again')[0].properties).toMatchObject({ game: 'nertz' })
 	// Two games started: the first and the rematch.
 	await expect.poll(() => named(sent, 'game_started').length).toBe(2)

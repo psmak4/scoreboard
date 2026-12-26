@@ -66,6 +66,8 @@ const store = createGameStore<CribbageGame>({
 	name: 'scoreboard-cribbage-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	// No rounds to go by, so every peg move counts.
+	roundsPlayed: (game) => game.pegs.length,
 })
 const { getGame, updateGame } = store
 

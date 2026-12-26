@@ -69,6 +69,7 @@ const makeStore = (config: RoundGameConfig) =>
 		name: `scoreboard-${config.key}-games`,
 		version: STORE_VERSION,
 		isFinished: (game) => summarizeGame(config, game).winnerIds.length > 0,
+		roundsPlayed: (game) => game.rounds.length,
 	})
 
 const STORES = Object.fromEntries(ROUND_GAMES.map((c) => [c.key, makeStore(c)])) as Record<

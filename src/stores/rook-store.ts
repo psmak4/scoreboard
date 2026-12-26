@@ -97,6 +97,7 @@ const store = createGameStore<RookGame>({
 	name: 'scoreboard-rook-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.hands.length,
 })
 const { getGame, updateGame } = store
 

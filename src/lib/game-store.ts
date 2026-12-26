@@ -7,7 +7,7 @@ import {
 	syncAcrossTabs,
 	unreadableBackupKey,
 } from '@/lib/persist-storage'
-import { gameFromStorageKey, track } from '@/lib/analytics'
+import { gameFromStorageKey, isCountedRound, track } from '@/lib/analytics'
 import { requestPersistentStorage } from '@/lib/persistent-storage'
 import { withCurrentName } from '@/lib/current-names'
 import { PLAYER_COLOR_COUNT } from '@/lib/player-colors'
@@ -43,6 +43,11 @@ type GameStoreOptions<G extends BaseGame> = {
 	 * Pass an arrow (`(game) => isGameOver(game)`): it's only called on save.
 	 */
 	isFinished?: (game: G) => boolean
+	/**
+	 * How many rounds (hands, holes, turns each...) have a score in them, for
+	 * anonymous usage counts: how far games get, never what was scored.
+	 */
+	roundsPlayed: (game: G) => number
 }
 
 /**
@@ -77,6 +82,7 @@ export const createGameStore = <G extends BaseGame>({
 	version,
 	migrate,
 	isFinished,
+	roundsPlayed,
 }: GameStoreOptions<G>) => {
 	const useStore = create<GamesState<G>>()(
 		persist(() => ({ games: new Map<string, G>() }), {
@@ -108,6 +114,28 @@ export const createGameStore = <G extends BaseGame>({
 	/** How this game shows up in usage counts, like "nertz". */
 	const analyticsGame = gameFromStorageKey(name)
 
+	/** The furthest round counted per game, so undoing a score and entering it again counts once. */
+	const furthestRound = new Map<string, number>()
+
+	const countRounds = (game: G | undefined) => {
+		try {
+			return game ? roundsPlayed(game) : 0
+		} catch {
+			// Counting must never get in the way of saving.
+			return 0
+		}
+	}
+
+	/** Counts a round the first time a save gets that far. */
+	const trackRound = (before: G | undefined, game: G, minutes: number) => {
+		const furthest = Math.max(countRounds(before), furthestRound.get(game.id) ?? 0)
+		const round = countRounds(game)
+		if (round <= furthest) return
+		furthestRound.set(game.id, round)
+		if (isCountedRound(round))
+			track('round_scored', { game: analyticsGame, ...playerCount(game), round, minutes })
+	}
+
 	/**
 	 * Saves `game`, replacing any saved game with the same id, stamped with the
 	 * time: `updatedAt` always, and `completedAt` when this save is the win.
@@ -115,6 +143,9 @@ export const createGameStore = <G extends BaseGame>({
 	const saveGame = (game: G) => {
 		const now = new Date()
 		const stamped: G = { ...game, updatedAt: now }
+		const before = getGame(game.id)
+		const minutes = Math.round((now.getTime() - game.createdAt.getTime()) / 60_000)
+		trackRound(before, stamped, minutes)
 		if (isFinished) {
 			let finished = false
 			try {
@@ -124,12 +155,12 @@ export const createGameStore = <G extends BaseGame>({
 			}
 			if (finished) stamped.completedAt = game.completedAt ?? now
 			else delete stamped.completedAt
-			const before = getGame(game.id)
 			if (finished && !before?.completedAt) {
 				track('game_finished', {
 					game: analyticsGame,
 					...playerCount(stamped),
-					minutes: Math.round((now.getTime() - game.createdAt.getTime()) / 60_000),
+					rounds: countRounds(stamped),
+					minutes,
 				})
 			}
 		}

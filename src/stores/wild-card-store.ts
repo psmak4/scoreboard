@@ -96,6 +96,7 @@ const store = createGameStore<WildCardGame>({
 	name: 'scoreboard-wild-card-games',
 	version: STORE_VERSION,
 	isFinished: (game) => isGameOver(game),
+	roundsPlayed: (game) => Math.max(0, ...game.players.map((p) => p.scores.length)),
 })
 const { getGame, updateGame } = store
 

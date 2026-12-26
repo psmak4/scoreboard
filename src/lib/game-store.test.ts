@@ -17,6 +17,7 @@ describe('createGameStore timestamps', () => {
 			name: 'test-timestamps-games',
 			version: 1,
 			isFinished: (game) => game.done,
+			roundsPlayed: () => 0,
 		})
 
 		at('2026-12-01T19:00:00Z')
@@ -53,7 +54,11 @@ describe('createGameStore timestamps', () => {
 				version: 1,
 			}),
 		)
-		const store = createGameStore<TestGame>({ name: 'test-old-games', version: 1 })
+		const store = createGameStore<TestGame>({
+			name: 'test-old-games',
+			version: 1,
+			roundsPlayed: () => 0,
+		})
 		const game = store.getGame('g1')!
 		expect(game.updatedAt).toEqual(new Date(createdAt))
 		expect(gameTimes(game)).toEqual({ createdAt: game.createdAt, updatedAt: game.createdAt })
@@ -64,11 +69,16 @@ describe('createGameStore timestamps', () => {
 			name: 'test-roundtrip-games',
 			version: 1,
 			isFinished: (game) => game.done,
+			roundsPlayed: () => 0,
 		})
 		const id = store.addGame({ done: true })
 		const raw = localStorage.getItem('test-roundtrip-games')!
 		localStorage.setItem('test-roundtrip-copy', raw)
-		const copy = createGameStore<TestGame>({ name: 'test-roundtrip-copy', version: 1 })
+		const copy = createGameStore<TestGame>({
+			name: 'test-roundtrip-copy',
+			version: 1,
+			roundsPlayed: () => 0,
+		})
 		const game = copy.getGame(id)!
 		expect(game.updatedAt).toBeInstanceOf(Date)
 		expect(game.completedAt).toBeInstanceOf(Date)
@@ -104,7 +114,11 @@ describe('createGameStore and saves from other versions', () => {
 		})
 		localStorage.setItem('test-newer-games', newer)
 
-		const store = createGameStore<TestGame>({ name: 'test-newer-games', version: 2 })
+		const store = createGameStore<TestGame>({
+			name: 'test-newer-games',
+			version: 2,
+			roundsPlayed: () => 0,
+		})
 		expect(store.useStore.getState().games.size).toBe(0)
 		expect(useSaveStatus.getState().newer.has('test-newer-games')).toBe(true)
 
@@ -119,6 +133,7 @@ describe('createGameStore and saves from other versions', () => {
 			name: 'test-older-games',
 			version: 2,
 			migrate: (state) => state as never,
+			roundsPlayed: () => 0,
 		})
 		expect(localStorage.getItem('test-older-games:v1')).toBe(old)
 		expect(JSON.parse(localStorage.getItem('test-older-games')!).version).toBe(2)
@@ -127,7 +142,11 @@ describe('createGameStore and saves from other versions', () => {
 	it('keeps a copy of a save that has no games list before starting over', () => {
 		const odd = JSON.stringify({ state: { games: [] }, version: 1 })
 		localStorage.setItem('test-odd-games', odd)
-		const store = createGameStore<TestGame>({ name: 'test-odd-games', version: 1 })
+		const store = createGameStore<TestGame>({
+			name: 'test-odd-games',
+			version: 1,
+			roundsPlayed: () => 0,
+		})
 		store.addGame({ done: false })
 		expect(localStorage.getItem('test-odd-games:unreadable')).toBe(odd)
 	})

@@ -191,6 +191,7 @@ const store = createGameStore<YahtzeeGame>({
 	name: 'scoreboard-yahtzee-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => Math.max(0, ...game.players.map(filledCount)),
 })
 const { getGame, updateGame } = store
 

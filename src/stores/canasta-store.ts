@@ -152,6 +152,7 @@ const store = createGameStore<CanastaGame>({
 	name: 'scoreboard-canasta-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.hands.length,
 })
 const { getGame, updateGame } = store
 

@@ -3,8 +3,9 @@ import { SITE_URL } from '@/lib/seo'
 
 /**
  * Anonymous usage counts, sent to PostHog: which pages get opened, which games
- * get started and finished, and how often people play again, share, install
- * the app or use it offline. Never player names, scores or anything typed in.
+ * get started and finished, how many rounds they get to, and how often people
+ * play again, share, install the app or use it offline. Never player names,
+ * scores or anything typed in.
  *
  * No cookies: PostHog keeps a random anonymous id in localStorage so a
  * returning device counts as the same visitor, but it's never tied to a
@@ -35,7 +36,13 @@ export type EventProps = {
 	$pageview: Record<string, never>
 	/** `game` is the game's path without the slash, like "nertz" or "five-crowns". */
 	game_started: { game: string; players?: number }
-	game_finished: { game: string; players?: number; minutes: number }
+	/**
+	 * A game reached this round for the first time; `round: 1` is its first
+	 * score. Only the rounds `isCountedRound` picks are sent. What a round is
+	 * depends on the game: see `roundsPlayed` in its store.
+	 */
+	round_scored: { game: string; players?: number; round: number; minutes: number }
+	game_finished: { game: string; players?: number; rounds: number; minutes: number }
 	play_again: { game: string }
 	result_shared: { game: string; method: 'share_sheet' | 'copy' | 'save_image' }
 	app_installed: Record<string, never>
@@ -48,6 +55,13 @@ export type EventProps = {
 	offline_use: Record<string, never>
 }
 export type EventName = keyof EventProps
+
+/**
+ * Which rounds get counted: each of the first ten, where games get dropped,
+ * then every fifth, so a long game (a Cribbage board takes dozens of pegs)
+ * doesn't crowd other events out of the offline queue.
+ */
+export const isCountedRound = (round: number) => round <= 10 || round % 5 === 0
 
 type Properties = Record<string, unknown>
 /** A crash, as plain data so it can wait in storage while offline. */

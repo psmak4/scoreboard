@@ -118,6 +118,7 @@ const store = createGameStore<NertzGame>({
 	version: STORE_VERSION,
 	migrate,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.rounds,
 })
 const { getGame, updateGame } = store
 
