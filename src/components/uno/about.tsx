@@ -3,6 +3,7 @@ import type { GameAbout } from '@/lib/games'
 
 /** Uno's landing page: hero banner, rules card, empty state and search description. */
 export const UNO_ABOUT: GameAbout = {
+	title: 'Uno Score Keeper: Free Scoring App',
 	tagline: 'Match a color, slam a Wild, and don’t forget to call it on your last card.',
 	facts: ['2–10 players', 'One deck', 'Race to 500'],
 	HeroArt: UnoHeroArt,
@@ -19,7 +20,7 @@ export const UNO_ABOUT: GameAbout = {
 		'Tap any hand to fix a score or delete it.',
 	],
 	description:
-		'Free Uno score keeper. Count up each hand, race to 500, see who’s leading and crown a champ. Works offline, no sign-up.',
+		'Free Uno scoring app. Enter each hand, keep running totals to 500 and see who’s winning. Works offline, no sign-up.',
 	empty: {
 		title: 'No cards on the table',
 		hint: 'Shuffle up, deal seven each, flip the top card and start the first game.',

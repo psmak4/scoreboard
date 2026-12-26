@@ -74,8 +74,8 @@ import { summarizeGame as summarizeYahtzee, useYahtzeeStore } from '@/stores/yah
  */
 export type GameAbout = {
 	/**
-	 * The page title's lead, when "<name> Score Keeper" doesn't read right
-	 * (Wild Card). The site name is added after it.
+	 * The page title's lead, when "<name> Score Keeper" doesn't read right (Wild
+	 * Card) or searches use other words too (Phase 10). The site name is added after it.
 	 */
 	title?: string
 	/** A fun one-liner under the name in the hero banner. */
@@ -281,6 +281,7 @@ export const GAMES: readonly GameEntry[] = [
 		blurb: 'Work through ten phases of sets and runs. First to finish phase 10 wins.',
 		Art: PhaseTenCards,
 		about: {
+			title: 'Phase 10 Score Keeper: Free Scoring App',
 			tagline: 'Ten phases of sets and runs. Make them all with the fewest points.',
 			facts: ['2–6 players', 'Phase 10 deck', 'Fewest points wins'],
 			HeroArt: Phase10HeroArt,
@@ -297,7 +298,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any round to fix a score or delete it.',
 			],
 			description:
-				'Free Phase 10 score keeper. Track every player’s phase and points and crown a winner. Works offline, no sign-up.',
+				'Free Phase 10 scoring app. Track every player’s phase, tap leftover cards to add up points. Works offline, no sign-up.',
 			empty: {
 				title: 'Nobody’s on phase 1 yet',
 				hint: 'Shuffle the deck, deal ten cards each and go for two sets of three.',

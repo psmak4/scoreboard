@@ -18,6 +18,10 @@ describe('page titles', () => {
 		expect(titleForPath('/', GAMES)).toBe(HOME_TITLE)
 		expect(titleForPath('/nertz', GAMES)).toBe('Nertz Score Keeper | Scoreboard')
 		expect(titleForPath('/nertz/abc', GAMES)).toBe('Nertz Score Keeper | Scoreboard')
+		expect(titleForPath('/phase10', GAMES)).toBe(
+			'Phase 10 Score Keeper: Free Scoring App | Scoreboard',
+		)
+		expect(titleForPath('/uno', GAMES)).toBe('Uno Score Keeper: Free Scoring App | Scoreboard')
 		expect(titleForPath('/nertz/games', GAMES)).toBe('Nertz games | Scoreboard')
 		expect(titleForPath('/nertzy', GAMES)).toBe('Scoreboard')
 		expect(titleForPath('/about', GAMES)).toBe('About | Scoreboard')
