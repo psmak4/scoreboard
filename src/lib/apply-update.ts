@@ -68,3 +68,18 @@ export const setUpdateRegistration = (value: ServiceWorkerRegistration | undefin
 
 /** Reloads into the newest version: the waiting one if there is one, else just reloads. */
 export const reloadToLatest = () => applyUpdate(registration)
+
+/**
+ * Asks the server for a newer version. A failed check is fine: a dropped
+ * connection, a busy phone or a registration the browser has since thrown away
+ * all reject here, and the app keeps running the version it has and asks again
+ * later. So the failure stops here rather than landing in the crash reports.
+ */
+export const checkForUpdate = async (registration: Pick<ServiceWorkerRegistration, 'update'>) => {
+	if (!navigator.onLine) return
+	try {
+		await registration.update()
+	} catch {
+		// Next check will try again.
+	}
+}

@@ -152,6 +152,18 @@ test('crashes are reported, with saved game ids scrubbed', async ({ page, contex
 	expect(report).not.toContain('3f2b8c1e')
 })
 
+test('the source map sits next to the code, so crash reports can point at our files', async ({
+	page,
+	request,
+}) => {
+	await open(page, '/')
+	const src = await page.locator('script[type="module"][src]').first().getAttribute('src')
+	// Without a map there, the site answers with index.html and this isn't JSON.
+	const map = await (await request.get(`${src}.map`)).json()
+	expect(map.mappings.length).toBeGreaterThan(0)
+	expect(map.sources.some((file: string) => file.endsWith('src/main.tsx'))).toBe(true)
+})
+
 test('events from while offline wait on the device and go out on reconnect', async ({
 	page,
 	context,

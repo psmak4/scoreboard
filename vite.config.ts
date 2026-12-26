@@ -71,6 +71,13 @@ export default defineConfig({
 			},
 		}),
 	],
+	build: {
+		// Published next to the code so PostHog can turn a crash's minified stack
+		// trace back into our file and line: it fetches <file>.js.map from the
+		// site. Browsers only download maps with dev tools open, and they stay
+		// out of the offline cache (globPatterns above has no .map).
+		sourcemap: true,
+	},
 	resolve: {
 		alias: {
 			'@': fileURLToPath(new URL('./src', import.meta.url)),
