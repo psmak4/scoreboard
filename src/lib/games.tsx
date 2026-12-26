@@ -480,6 +480,7 @@ export const GAMES: readonly GameEntry[] = [
 		seats: { min: 4, max: 4, hint: 'Partners sit across: 1st and 3rd play 2nd and 4th.' },
 		Art: EuchreArt,
 		about: {
+			title: 'Euchre Scoreboard: Free Score Keeper App',
 			tagline: 'Call trump, go alone if you dare, and never get euchred.',
 			facts: ['4 players', '2 teams of partners', 'Race to 10'],
 			HeroArt: EuchreHeroArt,
@@ -497,7 +498,7 @@ export const GAMES: readonly GameEntry[] = [
 				'Tap any hand to fix it or delete it.',
 			],
 			description:
-				'Free Euchre score keeper for two teams. One tap for makes, marches, loners and euchres, race to 10. Works offline.',
+				'Free Euchre scoreboard for two teams. One tap a hand for makes, marches, loners and euchres. Works offline, no sign-up.',
 			empty: {
 				title: 'Nobody’s called trump yet',
 				hint: 'Grab a partner, sit across from each other, deal five each and turn up the kitty.',

@@ -22,6 +22,9 @@ describe('page titles', () => {
 			'Phase 10 Score Keeper: Free Scoring App | Scoreboard',
 		)
 		expect(titleForPath('/uno', GAMES)).toBe('Uno Score Keeper: Free Scoring App | Scoreboard')
+		expect(titleForPath('/euchre', GAMES)).toBe(
+			'Euchre Scoreboard: Free Score Keeper App | Scoreboard',
+		)
 		expect(titleForPath('/nertz/games', GAMES)).toBe('Nertz games | Scoreboard')
 		expect(titleForPath('/nertzy', GAMES)).toBe('Scoreboard')
 		expect(titleForPath('/about', GAMES)).toBe('About | Scoreboard')
