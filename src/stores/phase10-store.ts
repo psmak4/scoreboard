@@ -93,6 +93,7 @@ const store = createGameStore<Phase10Game>({
 	name: 'scoreboard-phase10-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.rounds,
 })
 const { getGame, saveGame } = store
 

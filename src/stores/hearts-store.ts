@@ -76,6 +76,7 @@ const store = createGameStore<HeartsGame>({
 	name: 'scoreboard-hearts-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.hands,
 })
 const { getGame, updateGame } = store
 

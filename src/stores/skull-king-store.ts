@@ -250,6 +250,7 @@ const store = createGameStore<SkullKingGame>({
 	name: 'scoreboard-skull-king-games',
 	version: STORE_VERSION,
 	isFinished: (game) => getWinners(game).length > 0,
+	roundsPlayed: (game) => Math.max(0, ...game.players.map((p) => p.rounds.length)),
 })
 const { getGame, updateGame } = store
 

@@ -90,6 +90,8 @@ const store = createGameStore<QwixxGame>({
 	name: 'scoreboard-qwixx-games',
 	version: STORE_VERSION,
 	isFinished: (game) => isGameOver(game),
+	// Sheets don't keep rolls, so this only says whether anyone has marked theirs.
+	roundsPlayed: (game) => (isBlank(game) ? 0 : 1),
 })
 const { getGame, updateGame } = store
 

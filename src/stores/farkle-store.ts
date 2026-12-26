@@ -73,6 +73,12 @@ const store = createGameStore<FarkleGame>({
 	name: 'scoreboard-farkle-games',
 	version: 1,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	// A round is one turn each, so the player with the most turns sets it.
+	roundsPlayed: (game) =>
+		Math.max(
+			0,
+			...game.players.map((p) => game.turns.filter((t) => t.playerId === p.id).length),
+		),
 })
 const { getGame, updateGame } = store
 

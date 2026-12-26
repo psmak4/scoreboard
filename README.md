@@ -100,8 +100,9 @@ tomato "S" tile in `favicon.svg`.
 ## Adding a game
 
 1. **Store:** add `src/stores/<game>-store.ts`. Create it with `createGameStore` (pick a new
-   `scoreboard-<game>-games` key, version 1) and add players with `newPlayer`. Keep the scoring
-   rules as plain functions in the same file, and cover them in `<game>-store.test.ts`.
+   `scoreboard-<game>-games` key, version 1), give it `roundsPlayed` (how far a game has got, for
+   the anonymous usage counts) and add players with `newPlayer`. Keep the scoring rules as plain
+   functions in the same file, and cover them in `<game>-store.test.ts`.
 2. **Pages:** add `src/routes/<game>/list.tsx` (render `SavedGamesList` with the game's status
    badges) and `src/routes/<game>/details.tsx` (start with `GameNotFound` and `BackLink`).
 3. **Register it:** add one entry to `GAMES` in `src/lib/games.tsx`. Its route, Games menu item

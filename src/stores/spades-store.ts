@@ -65,6 +65,7 @@ const store = createGameStore<SpadesGame>({
 	name: 'scoreboard-spades-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.hands.length,
 })
 const { getGame, updateGame } = store
 

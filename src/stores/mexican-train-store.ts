@@ -69,6 +69,7 @@ const store = createGameStore<MexicanTrainGame>({
 	name: 'scoreboard-mexican-train-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.roundsPlayed,
 })
 const { getGame, updateGame } = store
 

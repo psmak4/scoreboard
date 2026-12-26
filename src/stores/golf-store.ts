@@ -79,6 +79,7 @@ const store = createGameStore<GolfGame>({
 	name: 'scoreboard-golf-games',
 	version: STORE_VERSION,
 	isFinished: (game) => summarizeGame(game).winnerIds.length > 0,
+	roundsPlayed: (game) => game.holesPlayed,
 })
 const { getGame, updateGame } = store
 
