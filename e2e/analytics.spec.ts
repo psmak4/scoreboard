@@ -152,6 +152,15 @@ test('crashes are reported, with saved game ids scrubbed', async ({ page, contex
 	expect(report).not.toContain('3f2b8c1e')
 })
 
+test('source maps are never published', async ({ page, request }) => {
+	await open(page, '/')
+	const src = await page.locator('script[type="module"][src]').first().getAttribute('src')
+	expect(await (await request.get(src!)).text()).not.toContain('sourceMappingURL=index')
+	// With no such file, the site answers with index.html.
+	for (const path of [`${src}.map`, '/sw.js.map'])
+		expect((await request.get(path)).headers()['content-type'], path).toContain('text/html')
+})
+
 test('events from while offline wait on the device and go out on reconnect', async ({
 	page,
 	context,

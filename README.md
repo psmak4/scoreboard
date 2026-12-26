@@ -143,6 +143,14 @@ name plus an optional `profileId`, so renaming, archiving or deleting a saved pl
 changes a game that's been played. The app also asks the browser for persistent storage
 (`src/lib/persistent-storage.ts`) the first time something is saved.
 
+## Crash reports
+
+The live site's build uploads its source maps to PostHog, so a crash there points at our file and
+line, then deletes them: no `.map` file is ever published. It needs `HOG_PERSONAL_API_KEY` in
+Netlify (production only, kept secret), a PostHog personal API key with only the
+`error_tracking:write` scope. Without the key, or if the upload fails, the site still builds and
+crash reports stay minified. See `vite.config.ts`.
+
 ## Search and sharing
 
 `pnpm build` writes an HTML file per page (`index.html`, `about.html`, `privacy.html`, `nertz.html`...) with its

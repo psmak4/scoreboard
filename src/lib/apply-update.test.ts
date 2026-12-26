@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyUpdate } from './apply-update'
+import { applyUpdate, checkForUpdate } from './apply-update'
 
 /** A waiting service worker that records messages and can change state. */
 class FakeWorker extends EventTarget {
@@ -78,5 +78,28 @@ describe('applyUpdate', () => {
 		waiting?.moveTo('activated')
 		vi.advanceTimersByTime(10_000)
 		expect(reload).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('checkForUpdate', () => {
+	afterEach(() => vi.unstubAllGlobals())
+
+	it('swallows a failed check, whether it rejects or throws', async () => {
+		vi.stubGlobal('navigator', { onLine: true })
+		const rejects = vi.fn().mockRejectedValue(new TypeError('Failed to update a ServiceWorker'))
+		await expect(checkForUpdate({ update: rejects })).resolves.toBeUndefined()
+		expect(rejects).toHaveBeenCalledOnce()
+
+		const throws = vi.fn(() => {
+			throw new TypeError('Cannot update a null/nonexistent service worker registration')
+		})
+		await expect(checkForUpdate({ update: throws })).resolves.toBeUndefined()
+	})
+
+	it('skips the check while offline', async () => {
+		vi.stubGlobal('navigator', { onLine: false })
+		const update = vi.fn()
+		await checkForUpdate({ update })
+		expect(update).not.toHaveBeenCalled()
 	})
 })
