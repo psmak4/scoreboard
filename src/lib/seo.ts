@@ -13,6 +13,14 @@ export const SITE_NAME = 'Scoreboard'
 export const SITE_URL = 'https://thescoreboard.games'
 
 /**
+ * Usage counts go to this path on our own site, and Netlify passes them on to
+ * PostHog (a rule in `_redirects`, written by seo-plugin.ts), so ad blockers
+ * that block PostHog's address don't hide them. A plain name on purpose:
+ * blockers also look for words like "analytics". No game can use this path.
+ */
+export const ANALYTICS_PATH = '/tally'
+
+/**
  * Link previews (iMessage, Slack, Facebook and friends) cut descriptions off
  * around 125 characters, so every page's description stays within this.
  */

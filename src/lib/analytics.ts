@@ -1,11 +1,14 @@
 import type { PostHog } from 'posthog-js/dist/module.slim'
-import { SITE_URL } from '@/lib/seo'
+import { ANALYTICS_PATH, SITE_URL } from '@/lib/seo'
 
 /**
  * Anonymous usage counts, sent to PostHog: which pages get opened, which games
  * get started and finished, how many rounds they get to, and how often people
  * play again, share, install the app or use it offline. Never player names,
  * scores or anything typed in.
+ *
+ * Events go through our own site (ANALYTICS_PATH in seo.ts), which passes them
+ * on to PostHog.
  *
  * No cookies: PostHog keeps a random anonymous id in localStorage so a
  * returning device counts as the same visitor, but it's never tied to a
@@ -24,7 +27,8 @@ import { SITE_URL } from '@/lib/seo'
 
 /** PostHog's public project key: it can only send events, never read them. */
 export const POSTHOG_KEY = 'phc_AZhonkB8UfR9WCevhQBCJLvgwrRUkcRcCHuuvRFxRNNe'
-export const POSTHOG_HOST = 'https://us.i.posthog.com'
+/** Where PostHog's own app lives, for links back to it. Nothing is sent here. */
+export const POSTHOG_UI_HOST = 'https://us.posthog.com'
 
 /** Offline events waiting to be sent. */
 export const QUEUE_KEY = 'scoreboard-analytics-queue'
@@ -299,7 +303,9 @@ const load = async () => {
 		// The slim build: just events, without replay, surveys, autocapture and the rest.
 		const { default: posthog } = await import('posthog-js/dist/module.slim')
 		posthog.init(POSTHOG_KEY, {
-			api_host: POSTHOG_HOST,
+			// Our own address; Netlify passes it on to PostHog.
+			api_host: SITE_URL + ANALYTICS_PATH,
+			ui_host: POSTHOG_UI_HOST,
 			defaults: '2026-08-30',
 			// No cookies. The random anonymous id stays in localStorage, so a
 			// returning device counts once; no person profiles are made.

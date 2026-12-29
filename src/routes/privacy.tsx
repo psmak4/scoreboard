@@ -41,7 +41,8 @@ const PRIVACY: Point[] = [
 				website sees: browser, device type, screen size, the site you came from and a rough
 				location worked out from your IP address. If the app crashes, it also sends the
 				error and where in the code it happened, so we can fix it. Player names, scores and
-				anything you type never go along.
+				anything you type never go along. The counts go through our own site, which passes
+				them on to PostHog, so an ad blocker may not stop them.
 			</>
 		),
 	},

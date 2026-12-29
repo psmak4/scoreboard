@@ -143,6 +143,13 @@ name plus an optional `profileId`, so renaming, archiving or deleting a saved pl
 changes a game that's been played. The app also asks the browser for persistent storage
 (`src/lib/persistent-storage.ts`) the first time something is saved.
 
+## Usage counts
+
+The live site sends anonymous usage counts (`src/lib/analytics.ts`) to `/tally` on its own address,
+and a Netlify rule in the built `_redirects` passes them on to PostHog, so ad blockers don't hide
+them. The path is `ANALYTICS_PATH` in `src/lib/seo.ts`; `seo-plugin.ts` writes the rule. Anything
+that changes what gets sent also needs the Privacy & terms page updated.
+
 ## Crash reports
 
 The live site's build uploads its source maps to PostHog, so a crash there points at our file and

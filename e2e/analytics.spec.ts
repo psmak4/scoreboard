@@ -1,15 +1,19 @@
+import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test'
 import { addPlayers, open, scoreNertzRound, startNertzGame, winnerBanner } from './helpers'
 
 /**
  * Analytics only run on the live site, so these tests serve the local build
- * at https://thescoreboard.games and catch everything bound for PostHog
- * before it leaves the browser. Nothing is ever really sent.
+ * at https://thescoreboard.games and catch the usage counts before they leave
+ * the browser. Nothing is ever really sent.
  */
 
 const LIVE = 'https://thescoreboard.games'
-const POSTHOG = /^https:\/\/us(-assets)?\.i\.posthog\.com\//
+/** Our own path for usage counts; Netlify passes it on to PostHog. */
+const TALLY = `${LIVE}/tally/`
+/** PostHog itself, which the browser should never talk to directly. */
+const POSTHOG = /^https:\/\/([^/]+\.)?posthog\.com\//
 const QUEUE_KEY = 'scoreboard-analytics-queue'
 
 type SentEvent = { event: string; properties: Record<string, unknown>; timestamp?: string }
@@ -36,6 +40,7 @@ const eventsIn = (request: Request): SentEvent[] => {
 const asLiveSite = async (page: Page, context: BrowserContext, baseURL: string) => {
 	const sent: SentEvent[] = []
 	const bodies: string[] = []
+	const direct: string[] = []
 	await page.addInitScript(() => {
 		// Automated browsers are skipped on purpose; this one stands in for a person.
 		Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
@@ -48,12 +53,17 @@ const asLiveSite = async (page: Page, context: BrowserContext, baseURL: string) 
 		await route.fulfill({ response: await route.fetch({ url }) })
 	})
 	await context.route(POSTHOG, async (route) => {
+		direct.push(route.request().url())
+		await route.abort()
+	})
+	// Added last, so it goes before the site's own route above.
+	await context.route(`${TALLY}**`, async (route) => {
 		const events = eventsIn(route.request())
 		sent.push(...events)
 		bodies.push(JSON.stringify(events))
 		await route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":1}' })
 	})
-	return { sent, bodies }
+	return { sent, bodies, direct }
 }
 
 const named = (sent: SentEvent[], event: string) => sent.filter((e) => e.event === event)
@@ -71,7 +81,7 @@ test('the live site counts pages and games, anonymously and without cookies', as
 	context,
 	baseURL,
 }) => {
-	const { sent, bodies } = await asLiveSite(page, context, baseURL!)
+	const { sent, bodies, direct } = await asLiveSite(page, context, baseURL!)
 
 	await open(page, `${LIVE}/`)
 	await expect.poll(() => named(sent, '$pageview').length, { timeout: 15_000 }).toBe(1)
@@ -111,6 +121,9 @@ test('the live site counts pages and games, anonymously and without cookies', as
 	await expect.poll(() => named(sent, 'game_started').length).toBe(2)
 	// Saved game pages all count as one.
 	expect(named(sent, '$pageview').map((e) => e.properties.$pathname)).toContain('/nertz/:id')
+
+	// Everything went through our own site, nothing straight to PostHog.
+	expect(direct).toEqual([])
 
 	// Never a name, a saved game's id or a score.
 	const everything = bodies.join('\n')
@@ -193,12 +206,21 @@ test('events from while offline wait on the device and go out on reconnect', asy
 	expect(await page.evaluate((key) => localStorage.getItem(key), QUEUE_KEY)).toBeNull()
 })
 
+test('the site passes usage counts on to PostHog', () => {
+	const rules = readFileSync(new URL('../dist/_redirects', import.meta.url), 'utf8').split('\n')
+	const rule = rules.indexOf('/tally/* https://us.i.posthog.com/:splat 200!')
+	expect(rule).toBeGreaterThanOrEqual(0)
+	// Netlify takes the first match, so it has to come before the catch-all.
+	expect(rule).toBeLessThan(rules.indexOf('/* /index.html 200'))
+})
+
 test('local builds and tests send nothing', async ({ page }) => {
-	const toPostHog: string[] = []
+	const counted: string[] = []
 	page.on('request', (request) => {
-		if (POSTHOG.test(request.url())) toPostHog.push(request.url())
+		const url = request.url()
+		if (POSTHOG.test(url) || new URL(url).pathname.startsWith('/tally/')) counted.push(url)
 	})
 	await startNertzGame(page)
 	await page.waitForTimeout(3000)
-	expect(toPostHog).toEqual([])
+	expect(counted).toEqual([])
 })
