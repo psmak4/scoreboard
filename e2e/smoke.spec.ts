@@ -5,13 +5,14 @@ import { open } from './helpers'
 /**
  * A quick pass over every page: it loads, nothing throws, and each game can
  * start a new game. Game pages come from the built _redirects (each game gets
- * a `/<game>/*` rule), so a new game is covered without touching this file.
+ * a `/<game>/*` rule to its own HTML file), so a new game is covered without touching this file.
  */
 const GAME_PATHS = readFileSync(new URL('../dist/_redirects', import.meta.url), 'utf8')
 	.split('\n')
-	.map((line) => line.trim().split(/\s+/)[0])
-	.filter((from) => /^\/[a-z0-9-]+\/\*$/.test(from ?? ''))
-	.map((from) => from.slice(0, -2))
+	.map((line) => line.trim().split(/\s+/))
+	// Rules to another site (usage counts go to PostHog) aren't pages of ours.
+	.filter(([from, to]) => /^\/[a-z0-9-]+\/\*$/.test(from ?? '') && to?.startsWith('/'))
+	.map(([from]) => from!.slice(0, -2))
 
 /** Fails the test on any uncaught error or console error. */
 const watchForErrors = (page: Page) => {

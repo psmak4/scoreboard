@@ -7,7 +7,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
 import { createServer, type Plugin } from 'vite'
 import { buildDefines } from './build-info.ts'
-import { HOME_TITLE, SITE_URL } from './src/lib/seo.ts'
+import { ANALYTICS_PATH, HOME_TITLE, SITE_URL } from './src/lib/seo.ts'
 import { themeScript } from './src/lib/theme.ts'
 
 /**
@@ -33,6 +33,8 @@ import { themeScript } from './src/lib/theme.ts'
  * marked noindex.
  */
 
+/** PostHog's address for incoming events (US cloud). */
+const POSTHOG_HOST = 'https://us.i.posthog.com'
 /** Where the site lived before thescoreboard.games; redirected there in production. */
 const OLD_SITE_URL = 'https://the-scoreboard-app.netlify.app'
 const MARKER = /<!-- seo:[^>]*-->/
@@ -332,10 +334,16 @@ export const seoPlugin = (): Plugin => {
 									`${OLD_SITE_URL.replace('https', scheme)}/* ${base}/:splat 301!`,
 							)
 						: []
+				// Usage counts, passed on to PostHog (see ANALYTICS_PATH). It has to be
+				// here and not in netlify.toml: Netlify reads _redirects first, and the
+				// fall back below would swallow it.
+				const analytics = `${ANALYTICS_PATH}/* ${POSTHOG_HOST}/:splat 200!`
 				this.emitFile({
 					type: 'asset',
 					fileName: '_redirects',
-					source: [...oldHost, ...rewrites, '/* /index.html 200', ''].join('\n'),
+					source: [...oldHost, analytics, ...rewrites, '/* /index.html 200', ''].join(
+						'\n',
+					),
 				})
 			} finally {
 				await server.close()
