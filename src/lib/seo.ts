@@ -58,7 +58,12 @@ export const SCORE_SHEETS_TITLE = `Free printable score sheets for card and dice
 export const SCORE_SHEETS_DESCRIPTION =
 	'Free printable score sheets for Yahtzee, Phase 10, Spades, Cribbage, Hearts and more, with the scoring rules on every page.'
 
-type GameLike = { name: string; blurb: string; about?: { description: string; title?: string } }
+type GameLike = {
+	name: string
+	blurb: string
+	about?: { description: string; title?: string }
+	scoreSheetTitle?: string
+}
 
 export const gameTitle = (game: Pick<GameLike, 'name' | 'about'>) =>
 	`${game.about?.title ?? `${game.name} Score Keeper`} | ${SITE_NAME}`
@@ -72,8 +77,8 @@ export const howToPlayTitle = (game: Pick<GameLike, 'name'>) =>
 	`How to play ${game.name}: rules & scoring | ${SITE_NAME}`
 
 /** A game's printable score sheet, like "Printable Nertz score sheet (free PDF) | Scoreboard". */
-export const scoreSheetTitle = (game: Pick<GameLike, 'name'>) =>
-	`Printable ${game.name} score sheet (free PDF) | ${SITE_NAME}`
+export const scoreSheetTitle = (game: Pick<GameLike, 'name' | 'scoreSheetTitle'>) =>
+	`${game.scoreSheetTitle ?? `Printable ${game.name} score sheet (free PDF)`} | ${SITE_NAME}`
 
 /** The tab title for a path, like "Nertz Score Keeper | Scoreboard" on /nertz/abc. */
 export const titleForPath = (pathname: string, games: readonly (GameLike & { path: string })[]) => {

@@ -10,9 +10,9 @@ import {
 } from '@/lib/score-sheet'
 
 /** Paper stays paper: black ink on white in dark mode too, and on the printer. */
-const INK = '#1a1a2e'
-const LINE = 'rgba(26, 26, 46, 0.35)'
-const FAINT = 'rgba(26, 26, 46, 0.55)'
+export const INK = '#1a1a2e'
+export const LINE = 'rgba(26, 26, 46, 0.35)'
+export const FAINT = 'rgba(26, 26, 46, 0.55)'
 
 /** The sheet's width on screen, in CSS pixels: a printed page's width less its margins. */
 export const PAPER_WIDTH = 720

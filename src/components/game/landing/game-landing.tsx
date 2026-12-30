@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import DeleteGameDialog from '@/components/game/delete-game-dialog'
 import GameHero from '@/components/game/landing/game-hero'
@@ -42,6 +43,8 @@ type Props<G extends BaseGame> = {
 	onDeleteGame: (id: string) => void
 	/** Game-specific records, shown as extra Hall of fame tiles. */
 	extraStats?: ExtraStat[]
+	/** More to read at the bottom of the landing page, like how to keep score. */
+	children?: ReactNode
 	/** "history" shows every saved game at /<game>/games instead of the landing page. */
 	view?: GameView
 }
@@ -61,6 +64,7 @@ const GameLanding = <G extends BaseGame>({
 	onDeleteGame,
 	extraStats,
 	view = 'landing',
+	children,
 }: Props<G>) => {
 	const navigate = useNavigate()
 	const { about, path, name, color, Art } = game
@@ -232,6 +236,8 @@ const GameLanding = <G extends BaseGame>({
 					)}
 				</section>
 			)}
+
+			{children}
 		</div>
 	)
 }

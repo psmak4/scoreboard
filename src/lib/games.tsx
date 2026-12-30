@@ -78,6 +78,8 @@ export type GameAbout = {
 	 * Card) or searches use other words too (Phase 10). The site name is added after it.
 	 */
 	title?: string
+	/** Smaller words after the name in the page's main heading, for what people search for. */
+	headingSuffix?: string
 	/** A fun one-liner under the name in the hero banner. */
 	tagline: string
 	/** Short chips in the hero banner, like "2+ players". */
@@ -151,6 +153,8 @@ export type GameEntry = {
 	 * only Wild Card (any game at all) doesn't.
 	 */
 	howToPlay?: () => Promise<HowToPlay>
+	/** The score sheet page title's lead, when searches use other words than "Printable <name> score sheet". */
+	scoreSheetTitle?: string
 	/** Loads its printable score sheet for /<game>/score-sheet. Every game has one. */
 	scoreSheet?: () => Promise<ScoreSheet>
 	/**
@@ -481,6 +485,7 @@ export const GAMES: readonly GameEntry[] = [
 		Art: EuchreArt,
 		about: {
 			title: 'Euchre Scoreboard: Free Score Keeper App',
+			headingSuffix: 'scoreboard and score keeper',
 			tagline: 'Call trump, go alone if you dare, and never get euchred.',
 			facts: ['4 players', '2 teams of partners', 'Race to 10'],
 			HeroArt: EuchreHeroArt,
@@ -506,6 +511,7 @@ export const GAMES: readonly GameEntry[] = [
 		},
 		howToPlay: () => guide(import('@/components/euchre/how-to-play')),
 		scoreSheet: () => sheetOf(import('@/components/euchre/score-sheet')),
+		scoreSheetTitle: 'Euchre Score Sheets & Tally Cards: Free Printable',
 		storageKey: useEuchreStore.persist.getOptions().name!,
 		saved: savedGames(useEuchreStore, summarizeEuchre),
 		List: lazy(() => import('@/routes/euchre/list')),

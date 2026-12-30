@@ -32,6 +32,9 @@ export type RulesSection = {
 	notes?: string[]
 }
 
+/** A question tables ask, answered. */
+export type Question = { question: string; answer: string }
+
 export type HowToPlay = {
 	/** For search results and link previews. At most `MAX_DESCRIPTION_LENGTH` characters. */
 	description: string
@@ -40,7 +43,7 @@ export type HowToPlay = {
 	/** The guide itself, top to bottom. Most start with setup and end with variations. */
 	sections: RulesSection[]
 	/** Questions tables argue about, answered. */
-	faq: { question: string; answer: string }[]
+	faq: Question[]
 }
 
 /** The page's address for a game at `path`, like "/nertz/how-to-play". */

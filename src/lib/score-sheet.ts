@@ -6,7 +6,7 @@
  * Each game's sheet lives in `src/components/<game>/score-sheet.ts` and loads
  * only when its page opens (see `scoreSheet` in the game registry).
  */
-import type { RulesTable } from '@/lib/how-to-play'
+import type { Question, RulesSection, RulesTable } from '@/lib/how-to-play'
 import { SITE_URL } from '@/lib/seo'
 
 /** One row of the grid. */
@@ -38,6 +38,33 @@ export type SheetColumns =
 /** A blank at the top of the sheet, like "Playing to 100". */
 export type SheetField = { label: string; value?: string }
 
+/** A run of columns on a small card, like a team's Points and Total. */
+export type CardColumns = {
+	/** Heads the group, with room to write a name. Leave out for plain columns. */
+	label?: string
+	columns: string[]
+}
+
+/** Another way to print the sheet: four small cards on one page, to share or cut apart. */
+export type SheetCards = {
+	/** What the page's picker calls it, like "Tally cards". */
+	name: string
+	/** One line about it beside the Print button. */
+	hint: string
+	/** The heading on each card. */
+	title: string
+	/** Blanks at the top of each card, like "Name". */
+	fields: string[]
+	rowHeading: string
+	/** Numbered from 1. At most `MAX_CARD_ROWS`. */
+	rows: number
+	groups: CardColumns[]
+	/** Blanks under the grid, like "Winner". */
+	totals: string[]
+	/** The scoring in one short line. */
+	reminder: string
+}
+
 export type ScoreSheet = {
 	/** For search results and link previews. At most `MAX_DESCRIPTION_LENGTH` characters. */
 	description: string
@@ -56,12 +83,22 @@ export type ScoreSheet = {
 	fields?: SheetField[]
 	/** "How scoring works" on paper: three to five short lines. */
 	reminders: string[]
+	/** More layouts to pick from, after the full-page sheet. */
+	cards?: SheetCards[]
+	/** What the picker calls the full-page sheet. Only needed with `cards`. */
+	sheetName?: string
+	/** Help under the sheet on the page (never printed). */
+	guide?: { sections: RulesSection[]; faq: Question[] }
 	/** A quick-reference table beside the reminders, like Phase 10's ten phases. */
 	table?: RulesTable
 }
 
 /** The most player columns any sheet offers. */
 export const MAX_SHEET_PLAYERS = 8
+
+/** Four cards share one page, so each has room for this many rows. */
+export const CARDS_PER_PAGE = 4
+export const MAX_CARD_ROWS = 14
 
 /** The page's address for a game at `path`, like "/nertz/score-sheet". */
 export const scoreSheetPath = (path: string) => `${path}/score-sheet`
