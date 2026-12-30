@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GAMES } from '@/lib/games'
 import {
+	MAX_CARD_ROWS,
 	MAX_SHEET_PLAYERS,
 	defaultColumnCount,
 	isSheetScan,
@@ -70,6 +71,10 @@ describe('score sheets', () => {
 
 			const rows = [...sheetRows(sheet), ...sheetFooter(sheet)]
 			expect(rows.length).toBeLessThanOrEqual(sheet.table ? MAX_ROWS_WITH_TABLE : MAX_ROWS)
+			for (const cards of sheet.cards ?? []) {
+				expect(cards.rows).toBeLessThanOrEqual(MAX_CARD_ROWS)
+				expect(cards.groups.flatMap((g) => g.columns).length).toBeLessThanOrEqual(4)
+			}
 			// Labels key the rows, so they must be unique.
 			const labels = rows.map((row) => row.label)
 			expect(new Set(labels).size).toBe(labels.length)

@@ -1,3 +1,4 @@
+import KeepScoreGuide from '@/components/euchre/keep-score-guide'
 import GameLanding from '@/components/game/landing/game-landing'
 import type { ExtraStat } from '@/components/game/landing/stats-card'
 import type { GameListProps } from '@/lib/games'
@@ -53,7 +54,9 @@ const EuchreList = ({ game, view }: GameListProps) => {
 			onNewGame={addGame}
 			onDeleteGame={deleteGame}
 			extraStats={euchreStats(games)}
-		/>
+		>
+			<KeepScoreGuide />
+		</GameLanding>
 	)
 }
 

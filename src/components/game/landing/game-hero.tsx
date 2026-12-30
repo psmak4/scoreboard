@@ -27,7 +27,17 @@ const GameHero = ({ name, color, about }: Props) => {
 							</li>
 						))}
 					</ul>
-					<h1 className="mt-3 text-6xl leading-none sm:text-7xl">{name}</h1>
+					<h1 className="mt-3 text-6xl leading-none sm:text-7xl">
+						{name}
+						{about.headingSuffix && (
+							<>
+								{' '}
+								<span className="mt-1 block text-2xl sm:text-3xl">
+									{about.headingSuffix}
+								</span>
+							</>
+						)}
+					</h1>
 					<p className="mt-3 max-w-md text-xl leading-snug font-extrabold">
 						{about.tagline}
 					</p>

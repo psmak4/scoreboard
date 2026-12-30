@@ -1,6 +1,8 @@
 import { ArrowLeftIcon, BookOpenIcon, PrinterIcon, SmartphoneIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { CommonQuestions, GuideSection } from '@/components/game/guide-section'
+import ScoreCardsPaper from '@/components/game/score-cards-paper'
 import ScoreSheetPaper, { PAPER_WIDTH } from '@/components/game/score-sheet-paper'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { gameFromPath, track } from '@/lib/analytics'
@@ -70,6 +72,37 @@ const ColumnPicker = ({
 	</div>
 )
 
+/** Picks between the full-page sheet and the four-to-a-page cards. */
+const LayoutPicker = ({
+	names,
+	value,
+	onChange,
+}: {
+	names: string[]
+	value: number
+	onChange: (value: number) => void
+}) => (
+	<div role="radiogroup" aria-label="Layout" className="flex flex-wrap items-center gap-2">
+		{names.map((name, i) => (
+			<button
+				key={name}
+				type="button"
+				role="radio"
+				aria-checked={i === value}
+				onClick={() => onChange(i)}
+				className={cn(
+					'min-h-10 rounded-xl border-3 border-ink px-3 font-heading text-lg outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
+					i === value
+						? 'bg-primary text-primary-foreground shadow-[3px_3px_0_var(--ink)]'
+						: 'bg-card',
+				)}
+			>
+				{name}
+			</button>
+		))}
+	</div>
+)
+
 /**
  * A game's printable score sheet at /<game>/score-sheet: a preview of the
  * page with a player count to pick and a Print button (which also saves a
@@ -79,6 +112,9 @@ const ScoreSheetPage = ({ game, sheet }: { game: GameEntry; sheet: ScoreSheet })
 	const { name, color, path } = game
 	const { columns } = sheet
 	const [count, setCount] = useState(defaultColumnCount(columns))
+	// 0 is the full-page sheet, then each of the sheet's card layouts.
+	const [layout, setLayout] = useState(0)
+	const cards = sheet.cards?.[layout - 1]
 	const { ref, zoom } = useFitZoom()
 	const others = GAMES.filter((other) => other.scoreSheet && other.path !== path)
 
@@ -122,7 +158,21 @@ const ScoreSheetPage = ({ game, sheet }: { game: GameEntry; sheet: ScoreSheet })
 				className="pop-sm flex flex-col gap-4 rounded-2xl bg-card p-4 sm:flex-row sm:items-center sm:justify-between print:hidden"
 				aria-label="Print options"
 			>
-				{columns.kind === 'players' && columns.min < columns.max ? (
+				{sheet.cards ? (
+					<div className="space-y-2">
+						<LayoutPicker
+							names={[
+								sheet.sheetName ?? 'Full page',
+								...sheet.cards.map((c) => c.name),
+							]}
+							value={layout}
+							onChange={setLayout}
+						/>
+						<p className="font-bold text-muted-foreground">
+							{cards?.hint ?? sheet.intro}
+						</p>
+					</div>
+				) : columns.kind === 'players' && columns.min < columns.max ? (
 					<ColumnPicker
 						min={columns.min}
 						max={columns.max}
@@ -147,16 +197,35 @@ const ScoreSheetPage = ({ game, sheet }: { game: GameEntry; sheet: ScoreSheet })
 				className="overflow-x-auto pr-1.5 pb-1.5 print:overflow-visible print:p-0"
 			>
 				<div className="pop mx-auto w-fit rounded-xl bg-white p-3 print:rounded-none print:border-0 print:p-0 print:shadow-none">
-					<ScoreSheetPaper
-						name={name}
-						path={path}
-						color={color}
-						sheet={sheet}
-						columns={count}
-						zoom={zoom < 1 ? zoom : undefined}
-					/>
+					{cards ? (
+						<ScoreCardsPaper
+							name={name}
+							path={path}
+							color={color}
+							cards={cards}
+							zoom={zoom < 1 ? zoom : undefined}
+						/>
+					) : (
+						<ScoreSheetPaper
+							name={name}
+							path={path}
+							color={color}
+							sheet={sheet}
+							columns={count}
+							zoom={zoom < 1 ? zoom : undefined}
+						/>
+					)}
 				</div>
 			</div>
+
+			{sheet.guide && (
+				<div className="space-y-6 print:hidden">
+					{sheet.guide.sections.map((section) => (
+						<GuideSection key={section.id} section={section} color={color} />
+					))}
+					<CommonQuestions faq={sheet.guide.faq} />
+				</div>
+			)}
 
 			<section
 				className="pop space-y-4 rounded-3xl bg-sun p-5 text-ink sm:p-6 print:hidden"

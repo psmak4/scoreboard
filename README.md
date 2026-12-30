@@ -128,7 +128,8 @@ tomato "S" tile in `favicon.svg`.
    the registry entry's `scoreSheet` at it (round games: `ROUND_GAME_SCORE_SHEET`). That adds the
    printable `/<game>/score-sheet` page with its QR code, its prerendered HTML, sharing image and
    sitemap entry, the "Score sheet" button on the rules card and a tile on `/score-sheets`.
-   `score-sheet.test.ts` checks it fits one page.
+   `score-sheet.test.ts` checks it fits one page. Optional extras (see Euchre): `cards` for
+   four-to-a-page layouts and `guide` for help and questions under the sheet.
 8. **Saved players:** seat players with `newPlayer(seat, ...)` and rematch/group tables with
    `seatTable`, keep the optional `profileId` on the game's player type, and pass it through
    `summarizeGame` (use `profileField`) so the Hall of fame follows saved players across games.
