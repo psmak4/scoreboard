@@ -1,4 +1,5 @@
 import { ArrowLeftIcon, PrinterIcon } from 'lucide-react'
+import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { CommonQuestions, GuideSection } from '@/components/game/guide-section'
 import { RuleList } from '@/components/game/landing/rules-card'
@@ -13,7 +14,7 @@ const linkClass =
 
 /**
  * A game's full rules at /<game>/how-to-play: setup, a turn, scoring, winning,
- * variations and common questions, then how this app keeps score for it and
+ * variations, common questions and sources, then how this app keeps score for it and
  * a way in to start a game.
  */
 const HowToPlayPage = ({ game, rules }: { game: GameEntry; rules: HowToPlay }) => {
@@ -85,6 +86,18 @@ const HowToPlayPage = ({ game, rules }: { game: GameEntry; rules: HowToPlay }) =
 			))}
 
 			<CommonQuestions faq={rules.faq} />
+
+			<p className="px-1 font-bold">
+				Sources:{' '}
+				{rules.sources.map(({ label, url }, i) => (
+					<Fragment key={url}>
+						{i > 0 && ', '}
+						<a href={url} target="_blank" rel="noreferrer" className={linkClass}>
+							{label}
+						</a>
+					</Fragment>
+				))}
+			</p>
 
 			<section
 				id="keep-score"

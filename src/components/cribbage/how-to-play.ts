@@ -101,6 +101,14 @@ const rules: HowToPlay = {
 			answer: 'The dealer, every hand. That’s why the deal alternates, and why you throw good cards into your own crib and bad ones into your opponent’s.',
 		},
 	],
+	sources: [
+		{
+			label: 'American Cribbage Congress',
+			url: 'https://www.cribbage.org/NewSite/rules/rulebook_2020.pdf',
+		},
+		{ label: 'Bicycle', url: 'https://bicyclecards.com/rules/cribbage' },
+		{ label: 'Pagat', url: 'https://www.pagat.com/adders/crib6.html' },
+	],
 }
 
 export default rules

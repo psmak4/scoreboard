@@ -12,7 +12,7 @@ const rules: HowToPlay = {
 			bullets: [
 				'3 to 6 players, best with 4. Everyone plays for themselves.',
 				'A standard 52-card deck. Aces are high.',
-				'With 3, 5 or 6 players, take out a few low clubs, diamonds or spades (never the 2 of clubs, a heart or the queen of spades) so everyone gets the same number of cards.',
+				'Take out low cards so everyone gets the same number: the 2 of diamonds with 3 players, or the 2 of diamonds and 2 of clubs with 5. With 6, take out four low clubs and diamonds.',
 			],
 		},
 		{
@@ -28,7 +28,7 @@ const rules: HowToPlay = {
 			id: 'playing',
 			title: 'Playing the tricks',
 			bullets: [
-				'Whoever has the 2 of clubs leads it to the first trick.',
+				'Whoever has the 2 of clubs leads it to the first trick. If you took it out, the lowest club left leads.',
 				'Follow the suit led if you can. If you can’t, play anything, which is your chance to dump hearts or the queen of spades on someone.',
 				'The highest card of the suit led wins the trick. There’s no trump.',
 				'Nobody can play a heart or the queen of spades on the first trick, unless they have nothing else.',
@@ -78,7 +78,7 @@ const rules: HowToPlay = {
 	faq: [
 		{
 			question: 'Does the queen of spades break hearts?',
-			answer: 'In most games, yes: once the queen of spades has been played, hearts can be led. Agree on this before you start.',
+			answer: 'It depends on the table. Bicycle’s rules say yes: once the queen has been discarded, hearts can be led. Others say only a heart breaks hearts, so agree before you start.',
 		},
 		{
 			question: 'Can I lead the queen of spades?',
@@ -88,6 +88,10 @@ const rules: HowToPlay = {
 			question: 'What if I take every heart but someone else gets the queen?',
 			answer: 'No moon. You score your 13 hearts, and they score 13 for the queen.',
 		},
+	],
+	sources: [
+		{ label: 'Bicycle', url: 'https://bicyclecards.com/rules/hearts' },
+		{ label: 'Pagat', url: 'https://www.pagat.com/reverse/hearts.html' },
 	],
 }
 

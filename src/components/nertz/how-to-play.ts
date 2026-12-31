@@ -38,14 +38,14 @@ const rules: HowToPlay = {
 				'An empty work pile can be filled with any card, usually the top of your Nertz pile.',
 				'Turn your stock three cards at a time onto a waste pile. The top waste card can go to the center or onto a work pile.',
 				'When you run through your stock, turn the waste pile over and keep going.',
-				'When your Nertz pile is empty, shout “Nertz!” and the hand stops for everyone.',
+				'When your Nertz pile is empty, you can shout “Nertz!” and the hand stops for everyone.',
 			],
 		},
 		{
 			id: 'stuck',
 			title: 'When everyone’s stuck',
 			paragraphs: [
-				'Sometimes nobody can move. If everyone agrees they’re stuck, each player moves the top card of their stock to the bottom and play starts again. If that still doesn’t free anything, end the hand and score it as it stands.',
+				'Sometimes nobody can move. If everyone agrees they’re stuck, each player turns their waste pile back over into their stock, moves the top card to the bottom, and play starts again. If that still doesn’t free anything, end the hand and score it as it stands.',
 			],
 		},
 		{
@@ -95,9 +95,10 @@ const rules: HowToPlay = {
 		},
 		{
 			question: 'Do I have to shout “Nertz” to end the hand?',
-			answer: 'Yes. Emptying your Nertz pile ends the hand only when you call it, and everyone stops right away.',
+			answer: 'Yes. Emptying your Nertz pile ends the hand only when you call it, and everyone stops right away. You can hold off and keep playing cards to the center for more points.',
 		},
 	],
+	sources: [{ label: 'Pagat', url: 'https://www.pagat.com/patience/nerts.html' }],
 }
 
 export default rules

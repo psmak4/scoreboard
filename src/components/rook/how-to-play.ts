@@ -59,7 +59,7 @@ const rules: HowToPlay = {
 				'The player left of the dealer leads the first trick.',
 				'Follow the color led if you can. If you can’t, play anything, including trump.',
 				'Cards rank 14 high down to 5 low. The highest trump wins the trick, otherwise the highest card of the color led. The winner leads next.',
-				'The Rook bird is the highest trump. You can play it at any time, even when you could follow the color led. If the Rook is led, everyone plays trump if they can.',
+				'The Rook bird is the highest trump. You can play it at any time, even when you could follow the color led. If the Rook is led, everyone plays trump if they can. If trump is led and the Rook is your only trump, you have to play it.',
 				'Whoever wins the last trick also takes the five cards from the nest, counters and all.',
 			],
 		},
@@ -83,7 +83,7 @@ const rules: HowToPlay = {
 			id: 'winning',
 			title: 'Winning',
 			paragraphs: [
-				'The first team to reach 300 points at the end of a hand wins. If both teams get there on the same hand, the higher score wins. Many families play to 500 instead.',
+				'The first team to reach 300 points at the end of a hand wins. If both teams get there on the same hand, the higher score wins; if they’re tied, play another hand. Many families play to 500 instead.',
 			],
 		},
 		{
@@ -94,7 +94,7 @@ const rules: HowToPlay = {
 				'Last-trick bonus: add 20 points for taking the last trick, for 200 in a hand.',
 				'The Rook as the lowest trump, or ranked between the 10 and the 11, and played only when you can’t follow color.',
 				'Stuck dealer: if everyone passes, the dealer has to take the bid at the minimum.',
-				'Call partner: in a five-player game, the high bidder names a card, and whoever holds it is their secret partner for the hand.',
+				'Call Partner: four players with no fixed teams. The high bidder names a card, and whoever holds it is their partner for the hand.',
 			],
 		},
 	],
@@ -115,6 +115,13 @@ const rules: HowToPlay = {
 			question: 'Is the Rook a trump card?',
 			answer: 'Yes. Whatever color is trump, the Rook bird belongs to it and beats every other card.',
 		},
+	],
+	sources: [
+		{
+			label: 'Hasbro’s Rook rules',
+			url: 'https://www.hasbro.com/common/documents/dad2886e1c4311ddbd0b0800200c9a66/A4D5F85C19B9F36910434A2037C24C78.pdf',
+		},
+		{ label: 'Pagat', url: 'https://www.pagat.com/kt5/rook.html' },
 	],
 }
 

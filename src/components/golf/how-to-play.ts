@@ -30,7 +30,7 @@ const rules: HowToPlay = {
 			paragraphs: ['Take one card, from the draw pile or the top of the discard pile. Then:'],
 			bullets: [
 				'Swap it for any one of your six cards, face up or face down. The new card goes in face up and the old one goes on the discard pile face up.',
-				'Or, if you drew from the draw pile and don’t want it, discard it and flip one of your face-down cards.',
+				'Or, if you drew from the draw pile and don’t want it, discard it. Your cards stay as they are.',
 				'A card taken from the discard pile must be swapped in; you can’t just put it back.',
 			],
 		},
@@ -38,7 +38,7 @@ const rules: HowToPlay = {
 			id: 'ending-a-hole',
 			title: 'Ending a hole',
 			paragraphs: [
-				'When a player has all six cards face up, every other player gets one more turn. Then everyone turns their remaining cards face up and scores their hand.',
+				'The hole ends as soon as a player has all six cards face up. Everyone else turns their remaining cards face up and scores their hand. Many tables give every other player one more turn first, so agree before you start.',
 			],
 		},
 		{
@@ -70,6 +70,8 @@ const rules: HowToPlay = {
 			id: 'variations',
 			title: 'Popular variations',
 			bullets: [
+				'One last turn: when someone’s cards are all face up, every other player gets one more turn before scoring.',
+				'Flip on a discard: if you draw from the pile and don’t want the card, discard it and turn one of your face-down cards up.',
 				'Four-card golf: a 2-by-2 grid. At the start, peek at your bottom two cards once instead of flipping two.',
 				'Jokers in the deck count −2 each, but a pair of jokers usually still cancels to 0.',
 				'Some tables let a pair of 2s keep its −4 rather than cancelling.',
@@ -84,12 +86,16 @@ const rules: HowToPlay = {
 		},
 		{
 			question: 'Do I have to flip a card if I discard the one I drew?',
-			answer: 'In most rules, yes: you either swap or flip. Some tables make flipping optional once you’re down to one face-down card.',
+			answer: 'Not in the basic rules: you discard it and your turn is over. Flipping one of your face-down cards is a common house rule, and it speeds the game up.',
 		},
 		{
 			question: 'Do kings in a column still count as a pair?',
 			answer: 'Yes, but a pair of kings is 0 either way, so a lone king is just as good.',
 		},
+	],
+	sources: [
+		{ label: 'Pagat', url: 'https://www.pagat.com/draw/golf.html' },
+		{ label: 'Bicycle', url: 'https://bicyclecards.com/rules/six-card-golf' },
 	],
 }
 
