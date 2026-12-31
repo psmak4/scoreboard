@@ -81,7 +81,7 @@ const rules: HowToPlay = {
 			bullets: [
 				'Oklahoma Gin: the first upcard sets the knock limit for the hand, and a spade upcard doubles the score.',
 				'Big gin: knocking with all 11 cards in melds after drawing scores a bigger bonus, often 31.',
-				'Some tables score gin at 20 and an undercut at 10 or 20.',
+				'Lower bonuses: many rulebooks give 20 for gin, 10 for an undercut and 20 for each hand won, instead of 25 for each.',
 			],
 		},
 	],
@@ -98,6 +98,10 @@ const rules: HowToPlay = {
 			question: 'Can I take the discard and throw it right back?',
 			answer: 'No. You can’t discard the card you just picked up from the discard pile in the same turn.',
 		},
+	],
+	sources: [
+		{ label: 'Pagat', url: 'https://www.pagat.com/rummy/ginrummy.html' },
+		{ label: 'Wikipedia (25-point bonuses)', url: 'https://en.wikipedia.org/wiki/Gin_rummy' },
 	],
 }
 

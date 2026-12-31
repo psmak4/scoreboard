@@ -33,8 +33,8 @@ const rules: HowToPlay = {
 			title: 'Playing a trick',
 			steps: [
 				'The leader plays any card. Everyone else plays one card in turn.',
-				'The first numbered card sets the suit. You must follow it if you can, but you can always play a special card instead.',
-				'If you can’t follow, play anything, including a black trump card.',
+				'If the trick opens with a numbered card, that’s the suit to follow. If it opens with an escape, the next numbered card sets it. If it opens with a pirate, a mermaid or the Skull King, there’s no suit to follow.',
+				'Follow the suit if you can, or play a special card instead. If you can’t follow, play anything, including a black trump card.',
 				'The winner takes the trick and leads the next one. Play until every card is played.',
 			],
 		},
@@ -99,7 +99,7 @@ const rules: HowToPlay = {
 			bullets: [
 				'Loot: plays like an escape. Whoever wins the trick forms an alliance with the loot player, and if both make their bids, each gets 20.',
 				'Kraken: nobody wins the trick. It’s set aside, and the player who would have won leads next.',
-				'White Whale: special cards in the trick do nothing, and the highest number wins regardless of suit. If only specials were played, the trick is set aside.',
+				'White Whale: special cards in the trick do nothing, and the highest number wins regardless of suit. If two numbers tie, the first one played wins. If only specials were played, the trick is set aside and whoever played the whale leads next.',
 			],
 		},
 		{
@@ -145,6 +145,12 @@ const rules: HowToPlay = {
 		{
 			question: 'Does the Tigress count as a pirate for the Skull King bonus?',
 			answer: 'Yes, when it was played as a pirate. The Skull King capturing it earns 30 like any pirate.',
+		},
+	],
+	sources: [
+		{
+			label: 'Grandpa Beck’s Skull King rulebook',
+			url: 'https://cdn.shopify.com/s/files/1/0565/3230/4053/files/sk_rulebook_optimized.pdf',
 		},
 	],
 }

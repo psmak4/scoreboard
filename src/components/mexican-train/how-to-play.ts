@@ -48,7 +48,8 @@ const rules: HowToPlay = {
 			id: 'doubles',
 			title: 'Doubles',
 			paragraphs: [
-				'When you play a double, set it sideways and play again. The double has to be covered with a matching tile before anyone can play anywhere else. If you can’t cover it, draw; if you still can’t, put your marker on your train and the next player has to cover it.',
+				'When you play a double, set it sideways and play one more tile, on the double or on any other train you’re allowed to use. If you can’t, draw; if you still can’t, put your marker on your train.',
+				'If your turn ends with a double left uncovered, the next player has to cover it before anything else can be played, even if it’s on someone else’s train. If they can’t, they draw, then mark their own train and pass the job along.',
 			],
 		},
 		{
@@ -62,7 +63,7 @@ const rules: HowToPlay = {
 			id: 'scoring',
 			title: 'Scoring',
 			paragraphs: [
-				'Everyone adds up the pips (dots) on the dominoes left in their hand. Going out scores 0. A double-blank counts 0, though many tables make it 50.',
+				'Everyone adds up the pips (dots) on the dominoes left in their hand. Going out scores 0. A double-blank counts 0, though some tables make it 50.',
 			],
 		},
 		{
@@ -77,15 +78,15 @@ const rules: HowToPlay = {
 			title: 'Popular variations',
 			bullets: [
 				'Smaller sets: a double-9 set plays 10 rounds, a double-6 set 7.',
-				'Call out “one tile left” by tapping it on the table; forget, and draw two.',
-				'Some tables require a double to be satisfied on the same turn by the player who played it, or it costs a draw.',
+				'Call out “one tile left” by tapping it on the table. Forget, and some tables make you draw two.',
+				'Some tables make you cover your own double before you can play anywhere else. Others don’t make anyone cover it.',
 			],
 		},
 	],
 	faq: [
 		{
 			question: 'Can I play on the Mexican train before starting my own?',
-			answer: 'Yes, in most rules. Some tables require you to start your own train first; agree before the round.',
+			answer: 'It depends on the table. Some rules let you, and others only open the Mexican train after everyone’s first turn, so agree before the round.',
 		},
 		{
 			question: 'What if I can’t cover a double someone else played?',
@@ -94,6 +95,17 @@ const rules: HowToPlay = {
 		{
 			question: 'Do I count the dominoes or the dots?',
 			answer: 'The dots. A 6-5 in your hand costs 11 points.',
+		},
+	],
+	sources: [
+		{ label: 'Pagat', url: 'https://www.pagat.com/domino/train.html' },
+		{
+			label: 'Masters of Games',
+			url: 'https://www.mastersofgames.com/rules/mexican-train-dominoes-rules.htm',
+		},
+		{
+			label: 'Puremco',
+			url: 'https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/41%20Mexican%20Train%20Instructions.pdf',
 		},
 	],
 }

@@ -29,7 +29,7 @@ const rules: HowToPlay = {
 			title: 'The upper section',
 			paragraphs: [
 				'Ones, Twos, Threes, Fours, Fives and Sixes: score the total of only the dice showing that number. Three 4s in the Fours box scores 12.',
-				'If your six upper boxes add up to 63 or more, you get a 35-point bonus. 63 is three of each number, so a four-of-a-kind here makes up for a pair somewhere else.',
+				'If your six upper boxes add up to 63 or more, you get a 35-point bonus. 63 is three of each number, so an extra 6 up here can make up for coming up short on a smaller number.',
 			],
 		},
 		{
@@ -59,6 +59,9 @@ const rules: HowToPlay = {
 				'If the matching upper box (Fives for five 5s) is empty, you must score it there.',
 				'If that’s full, score it in any empty lower box. Full house and the straights score their full value.',
 				'If the lower section is full too, scratch any empty upper box.',
+			],
+			notes: [
+				'Hasbro’s newer short rules fill 3 or 4 of a kind first, before the other lower boxes. Pick one version before you play.',
 			],
 		},
 		{
@@ -90,6 +93,16 @@ const rules: HowToPlay = {
 		{
 			question: 'What counts as a straight?',
 			answer: 'A large straight is 1-2-3-4-5 or 2-3-4-5-6. A small straight is any four in a row, like 3-4-5-6, and the fifth die can be anything.',
+		},
+	],
+	sources: [
+		{
+			label: 'Hasbro’s Yahtzee rules',
+			url: 'https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/Yahtzee%20Instructions.pdf',
+		},
+		{
+			label: 'The Yahtzee Manifesto (joker rules)',
+			url: 'https://www.yahtzeemanifesto.com/yahtzee-rules.php',
 		},
 	],
 }

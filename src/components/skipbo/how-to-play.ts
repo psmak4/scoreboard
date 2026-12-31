@@ -70,7 +70,7 @@ const rules: HowToPlay = {
 			id: 'teams',
 			title: 'Playing in teams',
 			paragraphs: [
-				'With four or six players you can play as partners sitting across from each other. You can play from your partner’s stockpile and discard piles as well as your own, but not their hand. A team wins when both partners’ stockpiles are empty.',
+				'With four or six players you can play as partners. You can play from your partner’s stockpile and discard piles as well as your own, but not their hand. Your partner stays quiet unless you ask them to make a play. A team wins when both partners’ stockpiles are empty.',
 			],
 		},
 	],
@@ -86,6 +86,12 @@ const rules: HowToPlay = {
 		{
 			question: 'Can I play to a building pile without ending my turn?',
 			answer: 'Yes. Your turn only ends when you discard, or when you play your last stockpile card and win.',
+		},
+	],
+	sources: [
+		{
+			label: 'Mattel’s Skip-Bo rules',
+			url: 'https://service.mattel.com/instruction_sheets/42050-0920.pdf',
 		},
 	],
 }

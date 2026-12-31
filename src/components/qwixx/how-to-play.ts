@@ -109,6 +109,12 @@ const rules: HowToPlay = {
 			answer: 'The rules don’t break ties, so tied players share the win. Some tables replay, or give it to whoever has fewer penalties.',
 		},
 	],
+	sources: [
+		{
+			label: 'Official Qwixx rules',
+			url: 'https://cdn.shopify.com/s/files/1/0009/5698/9500/files/qwixx-rules-en.pdf',
+		},
+	],
 }
 
 export default rules

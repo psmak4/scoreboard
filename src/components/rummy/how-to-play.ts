@@ -73,6 +73,8 @@ const rules: HowToPlay = {
 			title: 'Popular variations',
 			bullets: [
 				'Aces high or low: some tables allow Q-K-A runs, or even K-A-2 around the corner.',
+				'One meld a turn: some rules let you lay down only one new set or run each turn.',
+				'Going rummy earns a flat 10-point bonus instead of doubling, or nothing extra.',
 				'Rummy 500: everyone scores the cards they melded, minus the cards left in hand.',
 				'Each player scores their own deadwood against themselves, and the lowest total wins.',
 				'You must discard to go out, so you can’t finish by melding your last card.',
@@ -92,6 +94,10 @@ const rules: HowToPlay = {
 			question: 'Can I take a card from deep in the discard pile?',
 			answer: 'Not in basic Rummy, only the top card. Picking up deeper cards (along with everything above them) is a Rummy 500 rule.',
 		},
+	],
+	sources: [
+		{ label: 'Bicycle', url: 'https://bicyclecards.com/how-to-play/rummy-rum/' },
+		{ label: 'Pagat', url: 'https://www.pagat.com/rummy/rummy.html' },
 	],
 }
 

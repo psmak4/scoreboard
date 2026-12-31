@@ -92,7 +92,7 @@ const rules: HowToPlay = {
 			title: 'Popular variations',
 			bullets: [
 				'Play to 50 for a quick game, or 150 for a long one.',
-				'Some tables skip the doubling rule, or only double when the ender is tied for the lowest.',
+				'Some tables skip the doubling rule, or don’t double when the ender ties for the lowest.',
 				'Some tables also clear a matching row of four.',
 			],
 		},
@@ -109,6 +109,12 @@ const rules: HowToPlay = {
 		{
 			question: 'Can I look at my face-down cards?',
 			answer: 'No. You only see a card when you turn it over, or when it goes to the discard pile after you swap it out.',
+		},
+	],
+	sources: [
+		{
+			label: 'Magilano’s Skyjo rules',
+			url: 'https://www.philibertnet.com/fr/product/attachment/5943',
 		},
 	],
 }

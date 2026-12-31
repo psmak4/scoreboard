@@ -8,9 +8,9 @@ export const FARKLE_ABOUT: GameAbout = {
 	HeroArt: FarkleHeroArt,
 	scoring: [
 		'A single 1 is 100 and a single 5 is 50.',
-		'Three of a kind is 100 × the number, and three 1s are 1,000.',
+		'Three of a kind is 100 × the number, except three 1s, which are 300.',
 		'Four of a kind 1,000, five of a kind 2,000, six of a kind 3,000.',
-		'A 1–6 straight or three pairs 1,500, two triplets 2,500.',
+		'A 1–6 straight, three pairs, or four of a kind with a pair 1,500. Two triplets 2,500.',
 		'Roll nothing that scores and you Farkle: the turn’s points are gone.',
 	],
 	houseRules: [

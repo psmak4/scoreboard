@@ -45,6 +45,13 @@ describe('how-to-play guides', () => {
 				].filter((piece) => piece && piece.length > 0)
 				expect(pieces.length, section.title).toBeGreaterThan(0)
 			}
+			// Every guide says where its rules come from.
+			expect(rules.sources.length).toBeGreaterThanOrEqual(1)
+			for (const { label, url } of rules.sources) {
+				expect(label.length).toBeGreaterThan(2)
+				expect(url).toMatch(/^https:\/\//)
+			}
+			expect(new Set(rules.sources.map(({ url }) => url)).size).toBe(rules.sources.length)
 			// Every guide ends a game the same way: a section on how to win.
 			expect(ids).toContain('winning')
 		})

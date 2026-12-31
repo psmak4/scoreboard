@@ -11,7 +11,7 @@ const rules: HowToPlay = {
 			title: 'What you need',
 			bullets: [
 				'2 to 10 players.',
-				'An Uno deck: 108 cards in four colors, with numbers 0 to 9, Skip, Reverse and Draw Two cards, plus Wilds and Wild Draw Fours.',
+				'An Uno deck: 108 cards (112 in many newer boxes) in four colors, with numbers 0 to 9, Skip, Reverse and Draw Two cards, plus Wilds and Wild Draw Fours.',
 			],
 		},
 		{
@@ -19,7 +19,7 @@ const rules: HowToPlay = {
 			title: 'Setup',
 			steps: [
 				'Deal seven cards to each player.',
-				'Put the rest face down as the draw pile and turn the top card over to start the discard pile. If it’s an action card, it takes effect on the first player (a Wild Draw Four goes back in the deck).',
+				'Put the rest face down as the draw pile and turn the top card over to start the discard pile. If it’s a Skip or Draw Two, it hits the first player. A Reverse means the dealer goes first and play moves right. On a Wild, the first player picks the color. A Wild Draw Four goes back in the deck.',
 				'The player left of the dealer goes first, and play moves to the left.',
 			],
 		},
@@ -98,6 +98,12 @@ const rules: HowToPlay = {
 		{
 			question: 'Can I play a Wild when I have a card that matches?',
 			answer: 'A plain Wild, yes, any time. A Wild Draw Four only when you have nothing matching the color, or you risk a challenge.',
+		},
+	],
+	sources: [
+		{
+			label: 'Mattel’s Uno rules',
+			url: 'https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/Uno%20Instructions.pdf',
 		},
 	],
 }

@@ -119,7 +119,8 @@ tomato "S" tile in `favicon.svg`.
    Rummy, Gin Rummy, Rummikub and Skip-Bo, add the game's key to `ROUND_GAME_ABOUT` in `games.tsx`;
    the shared round-game list picks it up.
 6. **How to play (every game gets one):** add `src/components/<game>/how-to-play.ts` exporting a
-   `HowToPlay` (see `src/lib/how-to-play.ts`: description, intro, sections, common questions) and
+   `HowToPlay` (see `src/lib/how-to-play.ts`: description, intro, sections, common questions and
+   the sources you checked the rules against) and
    point the registry entry's `howToPlay` at it (round games: `ROUND_GAME_HOW_TO_PLAY`). That adds
    `/<game>/how-to-play`, its prerendered HTML, sharing image and sitemap entry, the "How to play"
    button on the rules card, the in-game "Rules" link and a tile on `/how-to-play`.

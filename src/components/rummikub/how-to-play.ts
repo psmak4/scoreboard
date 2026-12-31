@@ -46,7 +46,7 @@ const rules: HowToPlay = {
 				'Play one or more tiles from your rack onto the table, either as new sets or added to sets already there.',
 				'Once you’ve made your first meld, you can rearrange the table however you like: split runs, move tiles between sets, swap out tiles. Every set has to be valid when your turn ends, and you must have played at least one tile from your rack.',
 				'Can’t play, or don’t want to? Draw one tile from the pool and your turn ends.',
-				'To take a joker from the table, replace it with the tile it stands for and use it in a new set that same turn.',
+				'To take a joker from the table, replace it with the tile it stands for and use it in a new set that same turn, along with at least one tile from your rack. You can’t do this until you’ve made your first meld.',
 			],
 		},
 		{
@@ -74,7 +74,7 @@ const rules: HowToPlay = {
 			id: 'winning',
 			title: 'Winning',
 			paragraphs: [
-				'Play a set number of rounds (four is common) or until someone reaches a target. The highest total wins.',
+				'Officially, you play as many rounds as there are players, and whoever wins the most rounds wins the game. If that’s a tie, the higher score wins. Many tables skip the counting and give it to the highest total score, which is how our score keeper does it.',
 			],
 		},
 	],
@@ -85,12 +85,19 @@ const rules: HowToPlay = {
 		},
 		{
 			question: 'What if I can’t put the table back together?',
-			answer: 'Return the tiles you moved to where they were, take back the tiles you played, and draw three tiles as a penalty.',
+			answer: 'Return the tiles you moved to where they were, take back the tiles you played, and draw three tiles as a penalty. The official rules give you one minute a turn.',
 		},
 		{
 			question: 'Can a group have two tiles of the same color?',
 			answer: 'No. Every tile in a group has to be a different color, so a group is at most four tiles.',
 		},
+	],
+	sources: [
+		{
+			label: 'Official Rummikub rules',
+			url: 'https://rummikub.com/wp-content/uploads/2019/12/2600-English.pdf',
+		},
+		{ label: 'Pagat', url: 'https://www.pagat.com/rummy/rummikub.html' },
 	],
 }
 

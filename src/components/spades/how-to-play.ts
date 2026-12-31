@@ -75,17 +75,18 @@ const rules: HowToPlay = {
 			id: 'variations',
 			title: 'Popular variations',
 			bullets: [
-				'Play to 300 for a shorter game, or let a team lose at −200.',
-				'Jokers in, with a big and little joker as the two highest spades (remove the 2s of hearts and diamonds).',
+				'Play to 300 for a shorter game, or end it when a team falls to −500.',
+				'Jokers in, with a big and little joker as the two highest spades (take out the 2s of hearts and clubs).',
 				'The 2 of clubs leads the first trick.',
-				'A team bid of 10 or more (a “Boston” for all 13) can score a 200 or 500 bonus.',
+				'Ten for 200: a team bid of 10 scores 200 instead of 100, or loses 200. Some tables pay extra for taking all 13 tricks, a “Boston.”',
+				'Some rules score 0 when you miss your bid, instead of taking points off.',
 			],
 		},
 	],
 	faq: [
 		{
 			question: 'Can partners talk about their hands during bidding?',
-			answer: 'No. Each player just says a number. Table talk about your cards is against the rules.',
+			answer: 'Not about the cards you hold. Each player just says a number, though some tables let partners hint loosely at how many tricks they expect.',
 		},
 		{
 			question: 'Why do bags cost points?',
@@ -95,6 +96,10 @@ const rules: HowToPlay = {
 			question: 'What happens when a nil bidder is forced to take a trick?',
 			answer: 'The nil fails for −100 (or −200 blind). Those tricks also count as bags for the team, but don’t help the partner make their bid.',
 		},
+	],
+	sources: [
+		{ label: 'Pagat', url: 'https://www.pagat.com/boston/spades.html' },
+		{ label: 'Bicycle', url: 'https://bicyclecards.com/how-to-play/spades/' },
 	],
 }
 

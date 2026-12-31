@@ -53,7 +53,7 @@ const rules: HowToPlay = {
 			id: 'playing',
 			title: 'Playing the tricks',
 			bullets: [
-				'The player left of the dealer leads the first trick (or left of a lone caller, skipping the partner).',
+				'The player left of the dealer leads the first trick. If their partner is going alone, the player across from the dealer leads instead.',
 				'Follow the suit led if you can. Remember the left bower belongs to the trump suit.',
 				'If you can’t follow suit, play anything, including trump.',
 				'The highest trump wins the trick, otherwise the highest card of the suit led. The winner leads next.',
@@ -85,6 +85,8 @@ const rules: HowToPlay = {
 			title: 'Popular variations',
 			bullets: [
 				'Stick the dealer: if everyone passes twice, the dealer has to name trump.',
+				'When someone goes alone, some tables have the player on their left lead first.',
+				'If you order up your partner’s card, some tables make you play that hand alone.',
 				'Defending alone: a defender can also play without their partner and scores 4 for a euchre.',
 				'Some tables play to 5, 7 or 11, or add a joker (the “benny”) as the highest trump.',
 			],
@@ -103,6 +105,10 @@ const rules: HowToPlay = {
 			question: 'What does “euchred” mean?',
 			answer: 'The calling team failed to take three tricks. The defenders score 2 points for stopping them.',
 		},
+	],
+	sources: [
+		{ label: 'Bicycle', url: 'https://bicyclecards.com/rules/euchre' },
+		{ label: 'Pagat', url: 'https://www.pagat.com/euchre/euchre.html' },
 	],
 }
 

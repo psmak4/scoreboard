@@ -33,13 +33,14 @@ const rules: HowToPlay = {
 				rows: [
 					['Single 1', '100'],
 					['Single 5', '50'],
-					['Three 1s', '1,000'],
+					['Three 1s', '300'],
 					['Three of a kind (2s to 6s)', '100 × the number'],
 					['Four of a kind', '1,000'],
 					['Five of a kind', '2,000'],
 					['Six of a kind', '3,000'],
 					['Straight 1–6', '1,500'],
 					['Three pairs', '1,500'],
+					['Four of a kind + a pair', '1,500'],
 					['Two triplets', '2,500'],
 				],
 			},
@@ -65,10 +66,10 @@ const rules: HowToPlay = {
 				'Farkle has as many scoring tables as it has tables. Agree on yours before the first roll.',
 			],
 			bullets: [
+				'Three 1s are worth 1,000 at many tables, instead of the boxed game’s 300.',
 				'Four of a kind doubles three of a kind instead of a flat 1,000 (four 4s = 800).',
 				'Three Farkles in a row cost 1,000 points.',
 				'Some tables play to 5,000, or drop the minimum to get on the board.',
-				'Four of a kind with a pair counts 1,500.',
 			],
 		},
 	],
@@ -84,6 +85,16 @@ const rules: HowToPlay = {
 		{
 			question: 'Can I build on a three of a kind with a later roll?',
 			answer: 'No. A fourth 4 in a later roll doesn’t turn three 4s into four of a kind, and on its own a 4 doesn’t score.',
+		},
+	],
+	sources: [
+		{
+			label: 'Patch Products’ Farkle rules',
+			url: 'https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/18%20Farkle%20Instructions.pdf',
+		},
+		{
+			label: 'Dice Game Depot (house rules)',
+			url: 'https://www.dicegamedepot.com/farkle-rules/',
 		},
 	],
 }

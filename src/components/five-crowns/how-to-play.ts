@@ -109,6 +109,12 @@ const rules: HowToPlay = {
 			answer: 'No. Everyone lays down only their own books and runs. There’s no playing on anyone else’s.',
 		},
 	],
+	sources: [
+		{
+			label: 'Five Crowns rules from its maker',
+			url: 'https://fgbradleys.com/wp-content/uploads/rules/Five%20Crowns%20-%20rules.pdf',
+		},
+	],
 }
 
 export default rules

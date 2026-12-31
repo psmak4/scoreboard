@@ -35,6 +35,9 @@ export type RulesSection = {
 /** A question tables ask, answered. */
 export type Question = { question: string; answer: string }
 
+/** Where a guide's rules were checked: a publisher's rulebook, or a site like Pagat. */
+export type RulesSource = { label: string; url: string }
+
 export type HowToPlay = {
 	/** For search results and link previews. At most `MAX_DESCRIPTION_LENGTH` characters. */
 	description: string
@@ -44,6 +47,8 @@ export type HowToPlay = {
 	sections: RulesSection[]
 	/** Questions tables argue about, answered. */
 	faq: Question[]
+	/** The rules this guide was checked against. Only list one you've read and that backs it up. */
+	sources: RulesSource[]
 }
 
 /** The page's address for a game at `path`, like "/nertz/how-to-play". */

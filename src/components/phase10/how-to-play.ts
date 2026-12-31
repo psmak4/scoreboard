@@ -60,8 +60,9 @@ const rules: HowToPlay = {
 			id: 'wilds-skips',
 			title: 'Wilds and Skips',
 			bullets: [
-				'A Wild can stand in for any number or color in a set, run or color phase. Once played, it can’t be swapped out.',
+				'A Wild can stand in for any number or color in a set, run or color phase. Use as many as you like, as long as the phase has at least one number card. Once played, a Wild can’t be swapped out.',
 				'Discard a Skip to make any player of your choice lose their next turn. A Skip can’t be picked up from the discard pile or used in a phase.',
+				'You can’t pile on: once a player is skipped, they have to get a normal turn before anyone skips them again.',
 				'If the first card turned up for the discard pile is a Skip, the first player is skipped.',
 			],
 		},
@@ -99,6 +100,7 @@ const rules: HowToPlay = {
 			id: 'variations',
 			title: 'Popular variations',
 			bullets: [
+				'Ten rounds: everyone moves up a phase every hand, made or not, and the lowest total wins. This one is in Mattel’s rules.',
 				'Even or odd phases only, for a game half as long.',
 				'Pick your phase: complete all ten in any order you like, tracking them on paper.',
 				'No hitting on other players’ phases, only your own.',
@@ -117,6 +119,16 @@ const rules: HowToPlay = {
 		{
 			question: 'What if I don’t make my phase?',
 			answer: 'You stay on that phase next hand and score whatever is left in your hand. Falling behind is common; the points decide close games.',
+		},
+	],
+	sources: [
+		{
+			label: 'Mattel’s Phase 10 rules',
+			url: 'https://service.mattel.com//instruction_sheets/GKD74-Eng.pdf',
+		},
+		{
+			label: 'Mattel’s 40th anniversary rules',
+			url: 'https://service.mattel.com//instruction_sheets/HHR41-Eng.pdf',
 		},
 	],
 }

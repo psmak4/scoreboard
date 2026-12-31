@@ -64,9 +64,9 @@ const rules: HowToPlay = {
 			id: 'the-pile',
 			title: 'Taking the discard pile',
 			bullets: [
-				'To take the pile, you must use its top card right away in a meld, either with two matching naturals from your hand or by adding it to one of your side’s melds. Then the whole pile is yours.',
-				'The pile is frozen while it has a wild card in it, and for your side until you’ve made your first meld. A frozen pile can only be taken with two natural cards matching the top card.',
-				'A black 3 on top blocks the next player from taking the pile at all.',
+				'To take the pile, you must use its top card right away in a meld, either with two matching naturals from your hand, with one matching natural and a wild card, or by adding it to one of your side’s melds. Then the whole pile is yours.',
+				'The pile is frozen while it has a wild card in it (or a red 3 turned up at the start), and for your side until you’ve made your first meld. A frozen pile can only be taken with two natural cards matching the top card.',
+				'A black 3 or a wild card on top blocks the next player from taking the pile at all.',
 			],
 		},
 		{
@@ -114,6 +114,10 @@ const rules: HowToPlay = {
 			question: 'Do two-player games draw one card or two?',
 			answer: 'Two-player Canasta usually draws two cards from the stock and discards one, and needs two canastas to go out.',
 		},
+	],
+	sources: [
+		{ label: 'Pagat', url: 'https://www.pagat.com/rummy/canasta.html' },
+		{ label: 'Bicycle', url: 'https://bicyclecards.com/rules/canasta' },
 	],
 }
 
