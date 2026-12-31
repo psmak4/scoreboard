@@ -22,15 +22,15 @@ const SECTIONS: RulesSection[] = [
 		notes: ['A lone caller who takes 3 or 4 tricks still scores 1, so tap Made it.'],
 	},
 	{
-		id: 'two-fives',
-		title: 'Keeping score with two fives',
+		id: 'score-with-cards',
+		title: 'Keeping score with cards',
 		paragraphs: [
-			'The traditional Euchre scoreboard is a pair of fives from the cards you took out of the deck. Each team takes two and shows its score by how many pips are uncovered.',
+			'Many tables keep score with two low cards they took out of the deck. Each team gets a pair and shows its score by how many pips are uncovered. Which pair depends on where you learned to play: a 6 and a 4 is common, and some tables use two 5s or a 2 and a 3.',
 		],
 		bullets: [
-			'0 points: both cards face down.',
-			'1 to 5 points: one five face up, with the other card face down on top, covering the pips you haven’t earned.',
-			'6 to 10 points: both face up. One shows all five pips and the other slides out to show the rest.',
+			'With a 6 and a 4: lay the 4 face down on the face-up 6 and slide it to uncover 1 to 6 pips. From 7, turn the 4 face up and add its pips to the 6.',
+			'With two 5s: do the same with one 5 on the other for 1 to 5 points. From 6, turn the top 5 face up and add its pips.',
+			'At 0, keep both cards face down.',
 		],
 		notes: [
 			'It works until someone bumps the table. The scoreboard here remembers every hand, so you can check or fix one later.',

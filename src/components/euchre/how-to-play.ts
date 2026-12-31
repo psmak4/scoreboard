@@ -77,7 +77,7 @@ const rules: HowToPlay = {
 			id: 'winning',
 			title: 'Winning',
 			paragraphs: [
-				'The first team to 10 points wins. Traditionally, tables keep score with two 5s per team, turning cards to show the points.',
+				'The first team to 10 points wins. Many tables keep score with two low cards per team, overlapped so the pips showing match the points. A 6 and a 4 is common, some tables use two 5s, and it varies by region.',
 			],
 		},
 		{
